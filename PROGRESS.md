@@ -5,10 +5,12 @@ Status describes the strongest evidence obtained so far. Implementation, compila
 | Area | Status | Notes |
 | --- | --- | --- |
 | Environment | Tested | Omarchy, GCC 16.2, GLFW 3.5, NVIDIA OpenGL 4.6 via glxinfo |
-| Build, scene, window | In progress | New local project, no existing Vaelith checkout |
-| Renderer | Not started | |
-| Editor | Not started | |
-| Gameplay and runtime | Not started | |
-| Advanced rendering | Not started | |
+| Dependency build | Compiled | Fixed missing minizip include hint on Arch. Checksums in cmake/sources.lock |
+| Window and OpenGL | Tested | Two native Wayland GLFW lifecycles, 320 × 200 center pixel RGB 32,127,223 on NVIDIA. GTK warns when GLFW initializes twice in one process. |
+| ECS and serialization | In progress | Value-owned entity records and TRS hierarchy |
+| Renderer | In progress | |
+| Editor | In progress | |
+| Gameplay and runtime | In progress | |
+| Advanced rendering | In progress | |
 | Extended systems | Not started | |
-| Tests and guides | Not started | |
+| Tests and guides | In progress | |

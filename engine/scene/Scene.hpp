@@ -34,6 +34,11 @@ struct SpriteRenderer {
     int layer = 0, columns = 1, rows = 1, frame = 0;
     float fps = 0;
 };
+struct Tilemap {
+    std::string texture;
+    int width = 1, height = 1, columns = 1, rows = 1, layer = -1;
+    std::vector<int> tiles{0}; // top row first, -1 empty, 1 unit cells centered about origin
+};
 struct Camera {
     bool primary = true, orthographic = false;
     float fov = 55, orthoHeight = 12, nearClip = 0.05f, farClip = 500;
@@ -103,6 +108,7 @@ struct Entity {
     Transform transform;
     std::optional<MeshRenderer> mesh;
     std::optional<SpriteRenderer> sprite;
+    std::optional<Tilemap> tilemap;
     std::optional<Camera> camera;
     std::optional<Light> light;
     std::optional<Rigidbody> body;
