@@ -1,0 +1,9 @@
+/build*/
+/.deps/
+/dist/
+/.local/
+*.tmp
+*.bak
+*.ini
+*.log
+/compile_commands.json
