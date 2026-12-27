@@ -1,0 +1,84 @@
+{
+  "assets": "assets",
+  "audio": {
+    "effects": 0.800000011920929,
+    "master": 1.0,
+    "music": 0.699999988079071
+  },
+  "defaultScene": "main.scene",
+  "format": "vaelith.project",
+  "graphics": {
+    "ambient": [
+      0.1599999964237213,
+      0.1599999964237213,
+      0.1599999964237213
+    ],
+    "bloom": 0.11999999731779099,
+    "exposure": 1.0,
+    "fogColor": [
+      0.550000011920929,
+      0.6499999761581421,
+      0.7799999713897705
+    ],
+    "fogDensity": 0.0,
+    "fogStart": 40.0,
+    "fxaa": false,
+    "gamma": 2.200000047683716,
+    "objectCullDistance": 0.0,
+    "shadowCascades": 3,
+    "shadowDistance": 70.0,
+    "shadowSize": 1024,
+    "ssao": false,
+    "ssaoRadius": 1.0,
+    "ssaoStrength": 0.6000000238418579,
+    "toneMapping": true,
+    "vignette": 0.15000000596046448
+  },
+  "height": 720,
+  "inputActions": {
+    "interact": [
+      "E"
+    ],
+    "jump": [
+      "Space"
+    ],
+    "move_back": [
+      "S",
+      "Down"
+    ],
+    "move_forward": [
+      "W",
+      "Up"
+    ],
+    "move_left": [
+      "A",
+      "Left"
+    ],
+    "move_right": [
+      "D",
+      "Right"
+    ],
+    "run": [
+      "LeftShift"
+    ],
+    "view": [
+      "V"
+    ]
+  },
+  "name": "My game",
+  "network": {
+    "port": 27200,
+    "tickRate": 30
+  },
+  "physics": {
+    "gravity": [
+      0.0,
+      -9.8100004196167,
+      0.0
+    ],
+    "tickRate": 60
+  },
+  "version": 1,
+  "vsync": true,
+  "width": 1280
+}

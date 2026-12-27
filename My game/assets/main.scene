@@ -1,0 +1,254 @@
+{
+  "entities": [
+    {
+      "collider": {
+        "layer": 1,
+        "mask": 65535,
+        "size": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "trigger": false,
+        "type": 0
+      },
+      "id": 1,
+      "mesh": {
+        "castShadow": true,
+        "material": {
+          "color": [
+            0.44999998807907104,
+            0.2199999988079071,
+            0.949999988079071,
+            1.0
+          ],
+          "emission": 0.0,
+          "emissiveColor": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "emissiveMap": "",
+          "metallic": 0.0,
+          "normalMap": "",
+          "occlusionMap": "",
+          "roughness": 0.5,
+          "shading": 0,
+          "shininess": 32.0,
+          "specularMap": "",
+          "texture": "",
+          "tiling": [
+            1.0,
+            1.0
+          ]
+        },
+        "model": "",
+        "shape": 0,
+        "visible": true
+      },
+      "name": "Cube",
+      "parent": 0,
+      "transform": {
+        "position": [
+          0.0,
+          0.5,
+          0.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "body": {
+        "friction": 0.6000000238418579,
+        "lockRotation": false,
+        "mass": 1.0,
+        "restitution": 0.0,
+        "type": 0,
+        "velocity": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "collider": {
+        "layer": 1,
+        "mask": 65535,
+        "size": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "trigger": false,
+        "type": 0
+      },
+      "id": 2,
+      "mesh": {
+        "castShadow": true,
+        "material": {
+          "color": [
+            0.25,
+            0.2800000011920929,
+            0.3799999952316284,
+            1.0
+          ],
+          "emission": 0.0,
+          "emissiveColor": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "emissiveMap": "",
+          "metallic": 0.0,
+          "normalMap": "",
+          "occlusionMap": "",
+          "roughness": 0.5,
+          "shading": 0,
+          "shininess": 32.0,
+          "specularMap": "",
+          "texture": "",
+          "tiling": [
+            1.0,
+            1.0
+          ]
+        },
+        "model": "",
+        "shape": 0,
+        "visible": true
+      },
+      "name": "Ground",
+      "parent": 0,
+      "transform": {
+        "position": [
+          0.0,
+          -0.10000000149011612,
+          0.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          12.0,
+          0.20000000298023224,
+          12.0
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "light": {
+        "angle": 30.0,
+        "color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "intensity": 2.0,
+        "range": 15.0,
+        "shadows": true,
+        "type": 0
+      },
+      "name": "Sun",
+      "parent": 0,
+      "transform": {
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation": [
+          -55.0,
+          -35.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "camera": {
+        "farClip": 500.0,
+        "fov": 55.0,
+        "nearClip": 0.05000000074505806,
+        "orthoHeight": 12.0,
+        "orthographic": false,
+        "primary": true
+      },
+      "id": 4,
+      "name": "Camera",
+      "parent": 0,
+      "transform": {
+        "position": [
+          4.0,
+          3.0,
+          6.0
+        ],
+        "rotation": [
+          -19.0,
+          34.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      }
+    }
+  ],
+  "format": "vaelith.scene",
+  "graphics": {
+    "ambient": [
+      0.1599999964237213,
+      0.1599999964237213,
+      0.1599999964237213
+    ],
+    "bloom": 0.11999999731779099,
+    "exposure": 1.0,
+    "fogColor": [
+      0.550000011920929,
+      0.6499999761581421,
+      0.7799999713897705
+    ],
+    "fogDensity": 0.0,
+    "fogStart": 40.0,
+    "fxaa": false,
+    "gamma": 2.200000047683716,
+    "objectCullDistance": 0.0,
+    "shadowCascades": 3,
+    "shadowDistance": 70.0,
+    "shadowSize": 1024,
+    "sky": [
+      0.07999999821186066,
+      0.10999999940395355,
+      0.18000000715255737
+    ],
+    "skybox": "",
+    "ssao": false,
+    "ssaoRadius": 1.0,
+    "ssaoStrength": 0.6000000238418579,
+    "toneMapping": true,
+    "vignette": 0.15000000596046448
+  },
+  "gravity": [
+    0.0,
+    -9.8100004196167,
+    0.0
+  ],
+  "name": "Main",
+  "nextId": 5,
+  "version": 1
+}

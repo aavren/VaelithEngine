@@ -1,0 +1,39 @@
+{
+  "format": "vaelith.project",
+  "version": 1,
+  "name": "GameplayDemo",
+  "assets": "assets",
+  "defaultScene": "main.scene",
+  "width": 1280,
+  "height": 720,
+  "vsync": true,
+  "graphics": {
+    "shadowSize": 1024,
+    "bloom": 0.15,
+    "fxaa": true,
+    "toneMapping": true
+  },
+  "audio": {
+    "master": 0.8,
+    "music": 0.5,
+    "effects": 0.8
+  },
+  "physics": {
+    "gravity": [0, -9.81, 0],
+    "tickRate": 60
+  },
+  "network": {
+    "port": 28100,
+    "tickRate": 20
+  },
+  "inputActions": {
+    "move_forward": ["W", "Up"],
+    "move_back": ["S", "Down"],
+    "move_left": ["A", "Left"],
+    "move_right": ["D", "Right"],
+    "jump": ["Space"],
+    "run": ["LeftShift"],
+    "reset": ["R"],
+    "interact": ["E"]
+  }
+}

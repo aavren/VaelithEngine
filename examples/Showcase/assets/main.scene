@@ -1,0 +1,2750 @@
+{
+  "format": "vaelith.scene",
+  "version": 1,
+  "name": "Celestial Foundry",
+  "graphics": {
+    "sky": [
+      0.036,
+      0.051,
+      0.121
+    ],
+    "ambient": [
+      0.24,
+      0.235,
+      0.35
+    ],
+    "exposure": 0.98,
+    "shadowSize": 2048,
+    "fxaa": true,
+    "bloom": 0.23,
+    "vignette": 0.27
+  },
+  "entities": [
+    {
+      "id": 1,
+      "name": "Sunwing",
+      "parent": 0,
+      "transform": {
+        "position": [
+          0,
+          2.63,
+          0
+        ],
+        "scale": [
+          1.72,
+          1.72,
+          1.72
+        ],
+        "rotation": [
+          0,
+          195,
+          -5
+        ]
+      },
+      "mesh": {
+        "shape": 4,
+        "model": "animated.glb",
+        "material": {
+          "shading": 0,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      },
+      "animator": {
+        "clip": 0,
+        "blendClip": 1,
+        "blend": 0.12,
+        "speed": 0.85
+      }
+    },
+    {
+      "id": 2,
+      "name": "Celestial gate",
+      "parent": 0,
+      "transform": {
+        "position": [
+          0,
+          2.52,
+          -0.72
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "rotation": [
+          0,
+          18,
+          0
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "name": "Outer arc",
+      "parent": 2,
+      "transform": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          2.03,
+          2.03,
+          2.03
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 4,
+        "model": "halo.obj",
+        "material": {
+          "shading": 0,
+          "color": [
+            0.89,
+            0.412,
+            0.106,
+            1
+          ],
+          "emission": 1.3
+        }
+      }
+    },
+    {
+      "id": 4,
+      "name": "Filigree",
+      "parent": 2,
+      "transform": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1.87,
+          1.87,
+          1.87
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 4,
+        "model": "halo.obj",
+        "material": {
+          "shading": 0,
+          "color": [
+            0.048,
+            0.06,
+            0.13,
+            1
+          ],
+          "emission": 0
+        }
+      }
+    },
+    {
+      "id": 5,
+      "name": "Inner arc",
+      "parent": 2,
+      "transform": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1.73,
+          1.73,
+          1.73
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 4,
+        "model": "halo.obj",
+        "material": {
+          "shading": 0,
+          "color": [
+            0.064,
+            0.75,
+            0.88,
+            1
+          ],
+          "emission": 2
+        }
+      }
+    },
+    {
+      "id": 6,
+      "name": "Dial 01",
+      "parent": 2,
+      "transform": {
+        "position": [
+          0.0,
+          1.89,
+          0
+        ],
+        "scale": [
+          0.055,
+          0.38,
+          0.11
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 0,
+        "model": "",
+        "material": {
+          "shading": 0,
+          "color": [
+            0.89,
+            0.412,
+            0.106,
+            1
+          ],
+          "emission": 0.22
+        }
+      }
+    },
+    {
+      "id": 7,
+      "name": "Dial 02",
+      "parent": 2,
+      "transform": {
+        "position": [
+          0.4891679952437642,
+          1.825599811686339,
+          0
+        ],
+        "scale": [
+          0.055,
+          0.19,
+          0.11
+        ],
+        "rotation": [
+          0,
+          0,
+          -15
+        ]
+      },
+      "mesh": {
+        "shape": 0,
+        "model": "",
+        "material": {
+          "shading": 0,
+          "color": [
+            0.89,
+            0.412,
+            0.106,
+            1
+          ],
+          "emission": 0.22
+        }
+      }
+    },
+    {
+      "id": 8,
+      "name": "Dial 03",
+      "parent": 2,
+      "transform": {
+        "position": [
+          0.9449999999999998,
+          1.6367880131525891,
+          0
+        ],
+        "scale": [
+          0.055,
+          0.19,
+          0.11
+        ],
+        "rotation": [
+          0,
+          0,
+          -30
+        ]
+      },
+      "mesh": {
+        "shape": 0,
+        "model": "",
+        "material": {
+          "shading": 0,
+          "color": [
+            0.89,
+            0.412,
+            0.106,
+            1
+          ],
+          "emission": 0.22
+        }
+      }
+    },
+    {
+      "id": 9,
+      "name": "Dial 04",
+      "parent": 2,
+      "transform": {
+        "position": [
+          1.3364318164425746,
+          1.3364318164425748,
+          0
+        ],
+        "scale": [
+          0.055,
+          0.38,
+          0.11
+        ],
+        "rotation": [
+          0,
+          0,
+          -45
+        ]
+      },
+      "mesh": {
+        "shape": 0,
+        "model": "",
+        "material": {
+          "shading": 0,
+          "color": [
+            0.89,
+            0.412,
+            0.106,
+            1
+          ],
+          "emission": 0.22
+        }
+      }
+    },
+    {
+      "id": 10,
+      "name": "Dial 05",
+      "parent": 2,
+      "transform": {
+        "position": [
+          1.636788013152589,
+          0.9450000000000002,
+          0
+        ],
+        "scale": [
+          0.055,
+          0.19,
+          0.11
+        ],
+        "rotation": [
+          0,
+          0,
+          -60
+        ]
+      },
+      "mesh": {
+        "shape": 0,
+        "model": "",
+        "material": {
+          "shading": 0,
+          "color": [
+            0.89,
+            0.412,
+            0.106,
+            1
+          ],
+          "emission": 0.22
+        }
+      }
+    },
+    {
+      "id": 11,
+      "name": "Dial 06",
+      "parent": 2,
+      "transform": {
+        "position": [
+          1.825599811686339,
+          0.4891679952437642,
+          0
+        ],
+        "scale": [
+          0.055,
+          0.19,
+          0.11
+        ],
+        "rotation": [
+          0,
+          0,
+          -75
+        ]
+      },
+      "mesh": {
+        "shape": 0,
+        "model": "",
+        "material": {
+          "shading": 0,
+          "color": [
+            0.89,
+            0.412,
+            0.106,
+            1
+          ],
+          "emission": 0.22
+        }
+      }
+    },
+    {
+      "id": 12,
+      "name": "Dial 07",
+      "parent": 2,
+      "transform": {
+        "position": [
+          1.89,
+          1.1572912251942488e-16,
+          0
+        ],
+        "scale": [
+          0.055,
+          0.38,
+          0.11
+        ],
+        "rotation": [
+          0,
+          0,
+          -90
+        ]
+      },
+      "mesh": {
+        "shape": 0,
+        "model": "",
+        "material": {
+          "shading": 0,
+          "color": [
+            0.89,
+            0.412,
+            0.106,
+            1
+          ],
+          "emission": 0.22
+        }
+      }
+    },
+    {
+      "id": 13,
+      "name": "Dial 08",
+      "parent": 2,
+      "transform": {
+        "position": [
+          1.825599811686339,
+          -0.489167995243764,
+          0
+        ],
+        "scale": [
+          0.055,
+          0.19,
+          0.11
+        ],
+        "rotation": [
+          0,
+          0,
+          -105
+        ]
+      },
+      "mesh": {
+        "shape": 0,
+        "model": "",
+        "material": {
+          "shading": 0,
+          "color": [
+            0.89,
+            0.412,
+            0.106,
+            1
+          ],
+          "emission": 0.22
+        }
+      }
+    },
+    {
+      "id": 14,
+      "name": "Dial 09",
+      "parent": 2,
+      "transform": {
+        "position": [
+          1.6367880131525891,
+          -0.9449999999999995,
+          0
+        ],
+        "scale": [
+          0.055,
+          0.19,
+          0.11
+        ],
+        "rotation": [
+          0,
+          0,
+          -120
+        ]
+      },
+      "mesh": {
+        "shape": 0,
+        "model": "",
+        "material": {
+          "shading": 0,
+          "color": [
+            0.89,
+            0.412,
+            0.106,
+            1
+          ],
+          "emission": 0.22
+        }
+      }
+    },
+    {
+      "id": 15,
+      "name": "Dial 10",
+      "parent": 2,
+      "transform": {
+        "position": [
+          1.3364318164425748,
+          -1.3364318164425746,
+          0
+        ],
+        "scale": [
+          0.055,
+          0.38,
+          0.11
+        ],
+        "rotation": [
+          0,
+          0,
+          -135
+        ]
+      },
+      "mesh": {
+        "shape": 0,
+        "model": "",
+        "material": {
+          "shading": 0,
+          "color": [
+            0.89,
+            0.412,
+            0.106,
+            1
+          ],
+          "emission": 0.22
+        }
+      }
+    },
+    {
+      "id": 16,
+      "name": "Dial 11",
+      "parent": 2,
+      "transform": {
+        "position": [
+          0.9449999999999998,
+          -1.6367880131525891,
+          0
+        ],
+        "scale": [
+          0.055,
+          0.19,
+          0.11
+        ],
+        "rotation": [
+          0,
+          0,
+          -150
+        ]
+      },
+      "mesh": {
+        "shape": 0,
+        "model": "",
+        "material": {
+          "shading": 0,
+          "color": [
+            0.89,
+            0.412,
+            0.106,
+            1
+          ],
+          "emission": 0.22
+        }
+      }
+    },
+    {
+      "id": 17,
+      "name": "Dial 12",
+      "parent": 2,
+      "transform": {
+        "position": [
+          0.4891679952437647,
+          -1.8255998116863388,
+          0
+        ],
+        "scale": [
+          0.055,
+          0.19,
+          0.11
+        ],
+        "rotation": [
+          0,
+          0,
+          -165
+        ]
+      },
+      "mesh": {
+        "shape": 0,
+        "model": "",
+        "material": {
+          "shading": 0,
+          "color": [
+            0.89,
+            0.412,
+            0.106,
+            1
+          ],
+          "emission": 0.22
+        }
+      }
+    },
+    {
+      "id": 18,
+      "name": "Dial 13",
+      "parent": 2,
+      "transform": {
+        "position": [
+          2.3145824503884976e-16,
+          -1.89,
+          0
+        ],
+        "scale": [
+          0.055,
+          0.38,
+          0.11
+        ],
+        "rotation": [
+          0,
+          0,
+          -180
+        ]
+      },
+      "mesh": {
+        "shape": 0,
+        "model": "",
+        "material": {
+          "shading": 0,
+          "color": [
+            0.89,
+            0.412,
+            0.106,
+            1
+          ],
+          "emission": 0.22
+        }
+      }
+    },
+    {
+      "id": 19,
+      "name": "Dial 14",
+      "parent": 2,
+      "transform": {
+        "position": [
+          -0.48916799524376425,
+          -1.825599811686339,
+          0
+        ],
+        "scale": [
+          0.055,
+          0.19,
+          0.11
+        ],
+        "rotation": [
+          0,
+          0,
+          -195
+        ]
+      },
+      "mesh": {
+        "shape": 0,
+        "model": "",
+        "material": {
+          "shading": 0,
+          "color": [
+            0.89,
+            0.412,
+            0.106,
+            1
+          ],
+          "emission": 0.22
+        }
+      }
+    },
+    {
+      "id": 20,
+      "name": "Dial 15",
+      "parent": 2,
+      "transform": {
+        "position": [
+          -0.9449999999999994,
+          -1.6367880131525894,
+          0
+        ],
+        "scale": [
+          0.055,
+          0.19,
+          0.11
+        ],
+        "rotation": [
+          0,
+          0,
+          -210
+        ]
+      },
+      "mesh": {
+        "shape": 0,
+        "model": "",
+        "material": {
+          "shading": 0,
+          "color": [
+            0.89,
+            0.412,
+            0.106,
+            1
+          ],
+          "emission": 0.22
+        }
+      }
+    },
+    {
+      "id": 21,
+      "name": "Dial 16",
+      "parent": 2,
+      "transform": {
+        "position": [
+          -1.336431816442574,
+          -1.3364318164425755,
+          0
+        ],
+        "scale": [
+          0.055,
+          0.38,
+          0.11
+        ],
+        "rotation": [
+          0,
+          0,
+          -225
+        ]
+      },
+      "mesh": {
+        "shape": 0,
+        "model": "",
+        "material": {
+          "shading": 0,
+          "color": [
+            0.89,
+            0.412,
+            0.106,
+            1
+          ],
+          "emission": 0.22
+        }
+      }
+    },
+    {
+      "id": 22,
+      "name": "Dial 17",
+      "parent": 2,
+      "transform": {
+        "position": [
+          -1.6367880131525885,
+          -0.9450000000000008,
+          0
+        ],
+        "scale": [
+          0.055,
+          0.19,
+          0.11
+        ],
+        "rotation": [
+          0,
+          0,
+          -240
+        ]
+      },
+      "mesh": {
+        "shape": 0,
+        "model": "",
+        "material": {
+          "shading": 0,
+          "color": [
+            0.89,
+            0.412,
+            0.106,
+            1
+          ],
+          "emission": 0.22
+        }
+      }
+    },
+    {
+      "id": 23,
+      "name": "Dial 18",
+      "parent": 2,
+      "transform": {
+        "position": [
+          -1.825599811686339,
+          -0.489167995243764,
+          0
+        ],
+        "scale": [
+          0.055,
+          0.19,
+          0.11
+        ],
+        "rotation": [
+          0,
+          0,
+          -255
+        ]
+      },
+      "mesh": {
+        "shape": 0,
+        "model": "",
+        "material": {
+          "shading": 0,
+          "color": [
+            0.89,
+            0.412,
+            0.106,
+            1
+          ],
+          "emission": 0.22
+        }
+      }
+    },
+    {
+      "id": 24,
+      "name": "Dial 19",
+      "parent": 2,
+      "transform": {
+        "position": [
+          -1.89,
+          -3.471873675582746e-16,
+          0
+        ],
+        "scale": [
+          0.055,
+          0.38,
+          0.11
+        ],
+        "rotation": [
+          0,
+          0,
+          -270
+        ]
+      },
+      "mesh": {
+        "shape": 0,
+        "model": "",
+        "material": {
+          "shading": 0,
+          "color": [
+            0.89,
+            0.412,
+            0.106,
+            1
+          ],
+          "emission": 0.22
+        }
+      }
+    },
+    {
+      "id": 25,
+      "name": "Dial 20",
+      "parent": 2,
+      "transform": {
+        "position": [
+          -1.8255998116863392,
+          0.4891679952437633,
+          0
+        ],
+        "scale": [
+          0.055,
+          0.19,
+          0.11
+        ],
+        "rotation": [
+          0,
+          0,
+          -285
+        ]
+      },
+      "mesh": {
+        "shape": 0,
+        "model": "",
+        "material": {
+          "shading": 0,
+          "color": [
+            0.89,
+            0.412,
+            0.106,
+            1
+          ],
+          "emission": 0.22
+        }
+      }
+    },
+    {
+      "id": 26,
+      "name": "Dial 21",
+      "parent": 2,
+      "transform": {
+        "position": [
+          -1.636788013152589,
+          0.9450000000000002,
+          0
+        ],
+        "scale": [
+          0.055,
+          0.19,
+          0.11
+        ],
+        "rotation": [
+          0,
+          0,
+          -300
+        ]
+      },
+      "mesh": {
+        "shape": 0,
+        "model": "",
+        "material": {
+          "shading": 0,
+          "color": [
+            0.89,
+            0.412,
+            0.106,
+            1
+          ],
+          "emission": 0.22
+        }
+      }
+    },
+    {
+      "id": 27,
+      "name": "Dial 22",
+      "parent": 2,
+      "transform": {
+        "position": [
+          -1.336431816442575,
+          1.3364318164425744,
+          0
+        ],
+        "scale": [
+          0.055,
+          0.38,
+          0.11
+        ],
+        "rotation": [
+          0,
+          0,
+          -315
+        ]
+      },
+      "mesh": {
+        "shape": 0,
+        "model": "",
+        "material": {
+          "shading": 0,
+          "color": [
+            0.89,
+            0.412,
+            0.106,
+            1
+          ],
+          "emission": 0.22
+        }
+      }
+    },
+    {
+      "id": 28,
+      "name": "Dial 23",
+      "parent": 2,
+      "transform": {
+        "position": [
+          -0.9450000000000008,
+          1.6367880131525885,
+          0
+        ],
+        "scale": [
+          0.055,
+          0.19,
+          0.11
+        ],
+        "rotation": [
+          0,
+          0,
+          -330
+        ]
+      },
+      "mesh": {
+        "shape": 0,
+        "model": "",
+        "material": {
+          "shading": 0,
+          "color": [
+            0.89,
+            0.412,
+            0.106,
+            1
+          ],
+          "emission": 0.22
+        }
+      }
+    },
+    {
+      "id": 29,
+      "name": "Dial 24",
+      "parent": 2,
+      "transform": {
+        "position": [
+          -0.48916799524376575,
+          1.8255998116863386,
+          0
+        ],
+        "scale": [
+          0.055,
+          0.19,
+          0.11
+        ],
+        "rotation": [
+          0,
+          0,
+          -345
+        ]
+      },
+      "mesh": {
+        "shape": 0,
+        "model": "",
+        "material": {
+          "shading": 0,
+          "color": [
+            0.89,
+            0.412,
+            0.106,
+            1
+          ],
+          "emission": 0.22
+        }
+      }
+    },
+    {
+      "id": 30,
+      "name": "Observatory",
+      "parent": 0,
+      "transform": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": 31,
+      "name": "Foundation",
+      "parent": 30,
+      "transform": {
+        "position": [
+          0,
+          -0.5,
+          0
+        ],
+        "scale": [
+          9,
+          0.63,
+          9
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 3,
+        "model": "",
+        "material": {
+          "shading": 0,
+          "color": [
+            0.048,
+            0.06,
+            0.13,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": 32,
+      "name": "Inlay",
+      "parent": 30,
+      "transform": {
+        "position": [
+          0,
+          -0.18,
+          0
+        ],
+        "scale": [
+          9.12,
+          0.084,
+          9.12
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 3,
+        "model": "",
+        "material": {
+          "shading": 0,
+          "color": [
+            0.89,
+            0.412,
+            0.106,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": 33,
+      "name": "Terrace",
+      "parent": 30,
+      "transform": {
+        "position": [
+          0,
+          -0.08,
+          0
+        ],
+        "scale": [
+          8.94,
+          0.17,
+          8.94
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 3,
+        "model": "",
+        "material": {
+          "shading": 0,
+          "color": [
+            0.21,
+            0.24,
+            0.38,
+            1
+          ],
+          "texture": "basalt.png",
+          "normalMap": "basalt_normal.png",
+          "specularMap": "basalt_spec.png",
+          "tiling": [
+            3,
+            3
+          ]
+        }
+      }
+    },
+    {
+      "id": 34,
+      "name": "Step",
+      "parent": 30,
+      "transform": {
+        "position": [
+          0,
+          0.08,
+          0
+        ],
+        "scale": [
+          4.2,
+          0.16,
+          4.2
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 3,
+        "model": "",
+        "material": {
+          "shading": 0,
+          "color": [
+            0.048,
+            0.06,
+            0.13,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": 35,
+      "name": "Plinth",
+      "parent": 30,
+      "transform": {
+        "position": [
+          0,
+          0.2,
+          0
+        ],
+        "scale": [
+          3.8,
+          0.12,
+          3.8
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 3,
+        "model": "",
+        "material": {
+          "shading": 0,
+          "color": [
+            0.21,
+            0.24,
+            0.38,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": 36,
+      "name": "Lens",
+      "parent": 30,
+      "transform": {
+        "position": [
+          0,
+          0.29,
+          0
+        ],
+        "scale": [
+          3.2,
+          0.06,
+          3.2
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 3,
+        "model": "",
+        "material": {
+          "shading": 0,
+          "color": [
+            0.064,
+            0.75,
+            0.88,
+            1
+          ],
+          "emission": 0.56
+        }
+      }
+    },
+    {
+      "id": 37,
+      "name": "Pool",
+      "parent": 30,
+      "transform": {
+        "position": [
+          0,
+          0.34,
+          0
+        ],
+        "scale": [
+          3.06,
+          0.06,
+          3.06
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 3,
+        "model": "",
+        "material": {
+          "shading": 3,
+          "color": [
+            0.048,
+            0.06,
+            0.13,
+            1
+          ],
+          "metallic": 0.6,
+          "roughness": 0.21
+        }
+      }
+    },
+    {
+      "id": 38,
+      "name": "Compass",
+      "parent": 30,
+      "transform": {
+        "position": [
+          0,
+          0.051,
+          0
+        ],
+        "scale": [
+          3.85,
+          3.85,
+          0.15
+        ],
+        "rotation": [
+          90,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 4,
+        "model": "halo.obj",
+        "material": {
+          "shading": 0,
+          "color": [
+            0.89,
+            0.412,
+            0.106,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": 39,
+      "name": "West colonnade",
+      "parent": 0,
+      "transform": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": 40,
+      "name": "Pillar",
+      "parent": 39,
+      "transform": {
+        "position": [
+          -3.25,
+          1.24,
+          -2.15
+        ],
+        "scale": [
+          0.68,
+          2.48,
+          0.68
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 3,
+        "model": "",
+        "material": {
+          "shading": 3,
+          "color": [
+            0.21,
+            0.24,
+            0.38,
+            1
+          ],
+          "roughness": 0.46,
+          "metallic": 0.2
+        }
+      }
+    },
+    {
+      "id": 41,
+      "name": "Brass trim",
+      "parent": 39,
+      "transform": {
+        "position": [
+          -3.25,
+          0.11,
+          -2.15
+        ],
+        "scale": [
+          0.82,
+          0.218,
+          0.82
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 3,
+        "model": "",
+        "material": {
+          "shading": 0,
+          "color": [
+            0.89,
+            0.412,
+            0.106,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": 42,
+      "name": "Brass trim",
+      "parent": 39,
+      "transform": {
+        "position": [
+          -3.25,
+          2.39,
+          -2.15
+        ],
+        "scale": [
+          0.82,
+          0.218,
+          0.82
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 3,
+        "model": "",
+        "material": {
+          "shading": 0,
+          "color": [
+            0.89,
+            0.412,
+            0.106,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": 43,
+      "name": "Quartz",
+      "parent": 39,
+      "transform": {
+        "position": [
+          -3.25,
+          3.0300000000000002,
+          -2.15
+        ],
+        "scale": [
+          0.58,
+          0.98,
+          0.58
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 4,
+        "model": "quartz.obj",
+        "material": {
+          "shading": 2,
+          "color": [
+            0.365,
+            0.118,
+            0.97,
+            1
+          ],
+          "emission": 0.24
+        }
+      }
+    },
+    {
+      "id": 44,
+      "name": "Pillar",
+      "parent": 39,
+      "transform": {
+        "position": [
+          -3.385,
+          0.88,
+          -0.31999999999999984
+        ],
+        "scale": [
+          0.68,
+          1.76,
+          0.68
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 3,
+        "model": "",
+        "material": {
+          "shading": 3,
+          "color": [
+            0.21,
+            0.24,
+            0.38,
+            1
+          ],
+          "roughness": 0.46,
+          "metallic": 0.2
+        }
+      }
+    },
+    {
+      "id": 45,
+      "name": "Brass trim",
+      "parent": 39,
+      "transform": {
+        "position": [
+          -3.385,
+          0.11,
+          -0.31999999999999984
+        ],
+        "scale": [
+          0.82,
+          0.218,
+          0.82
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 3,
+        "model": "",
+        "material": {
+          "shading": 0,
+          "color": [
+            0.89,
+            0.412,
+            0.106,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": 46,
+      "name": "Brass trim",
+      "parent": 39,
+      "transform": {
+        "position": [
+          -3.385,
+          1.67,
+          -0.31999999999999984
+        ],
+        "scale": [
+          0.82,
+          0.218,
+          0.82
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 3,
+        "model": "",
+        "material": {
+          "shading": 0,
+          "color": [
+            0.89,
+            0.412,
+            0.106,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": 47,
+      "name": "Quartz",
+      "parent": 39,
+      "transform": {
+        "position": [
+          -3.385,
+          2.31,
+          -0.31999999999999984
+        ],
+        "scale": [
+          0.58,
+          0.98,
+          0.58
+        ],
+        "rotation": [
+          0,
+          25,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 4,
+        "model": "quartz.obj",
+        "material": {
+          "shading": 2,
+          "color": [
+            0.064,
+            0.75,
+            0.88,
+            1
+          ],
+          "emission": 0.24
+        }
+      }
+    },
+    {
+      "id": 48,
+      "name": "Pillar",
+      "parent": 39,
+      "transform": {
+        "position": [
+          -3.52,
+          0.52,
+          1.5100000000000002
+        ],
+        "scale": [
+          0.68,
+          1.04,
+          0.68
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 3,
+        "model": "",
+        "material": {
+          "shading": 3,
+          "color": [
+            0.21,
+            0.24,
+            0.38,
+            1
+          ],
+          "roughness": 0.46,
+          "metallic": 0.2
+        }
+      }
+    },
+    {
+      "id": 49,
+      "name": "Brass trim",
+      "parent": 39,
+      "transform": {
+        "position": [
+          -3.52,
+          0.11,
+          1.5100000000000002
+        ],
+        "scale": [
+          0.82,
+          0.218,
+          0.82
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 3,
+        "model": "",
+        "material": {
+          "shading": 0,
+          "color": [
+            0.89,
+            0.412,
+            0.106,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": 50,
+      "name": "Brass trim",
+      "parent": 39,
+      "transform": {
+        "position": [
+          -3.52,
+          0.9500000000000001,
+          1.5100000000000002
+        ],
+        "scale": [
+          0.82,
+          0.218,
+          0.82
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 3,
+        "model": "",
+        "material": {
+          "shading": 0,
+          "color": [
+            0.89,
+            0.412,
+            0.106,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": 51,
+      "name": "Quartz",
+      "parent": 39,
+      "transform": {
+        "position": [
+          -3.52,
+          1.59,
+          1.5100000000000002
+        ],
+        "scale": [
+          0.58,
+          0.98,
+          0.58
+        ],
+        "rotation": [
+          0,
+          50,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 4,
+        "model": "quartz.obj",
+        "material": {
+          "shading": 2,
+          "color": [
+            0.365,
+            0.118,
+            0.97,
+            1
+          ],
+          "emission": 0.24
+        }
+      }
+    },
+    {
+      "id": 52,
+      "name": "Lantern",
+      "parent": 39,
+      "transform": {
+        "position": [
+          -1.7,
+          0.45,
+          2.45
+        ],
+        "scale": [
+          0.61,
+          0.61,
+          0.61
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 1,
+        "model": "",
+        "material": {
+          "shading": 3,
+          "color": [
+            0.89,
+            0.412,
+            0.106,
+            1
+          ],
+          "metallic": 0.7,
+          "roughness": 0.24
+        }
+      }
+    },
+    {
+      "id": 53,
+      "name": "East colonnade",
+      "parent": 0,
+      "transform": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": 54,
+      "name": "Pillar",
+      "parent": 53,
+      "transform": {
+        "position": [
+          3.25,
+          1.24,
+          -2.15
+        ],
+        "scale": [
+          0.68,
+          2.48,
+          0.68
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 3,
+        "model": "",
+        "material": {
+          "shading": 3,
+          "color": [
+            0.21,
+            0.24,
+            0.38,
+            1
+          ],
+          "roughness": 0.46,
+          "metallic": 0.2
+        }
+      }
+    },
+    {
+      "id": 55,
+      "name": "Brass trim",
+      "parent": 53,
+      "transform": {
+        "position": [
+          3.25,
+          0.11,
+          -2.15
+        ],
+        "scale": [
+          0.82,
+          0.218,
+          0.82
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 3,
+        "model": "",
+        "material": {
+          "shading": 0,
+          "color": [
+            0.89,
+            0.412,
+            0.106,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": 56,
+      "name": "Brass trim",
+      "parent": 53,
+      "transform": {
+        "position": [
+          3.25,
+          2.39,
+          -2.15
+        ],
+        "scale": [
+          0.82,
+          0.218,
+          0.82
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 3,
+        "model": "",
+        "material": {
+          "shading": 0,
+          "color": [
+            0.89,
+            0.412,
+            0.106,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": 57,
+      "name": "Quartz",
+      "parent": 53,
+      "transform": {
+        "position": [
+          3.25,
+          3.0300000000000002,
+          -2.15
+        ],
+        "scale": [
+          0.58,
+          0.98,
+          0.58
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 4,
+        "model": "quartz.obj",
+        "material": {
+          "shading": 2,
+          "color": [
+            0.365,
+            0.118,
+            0.97,
+            1
+          ],
+          "emission": 0.24
+        }
+      }
+    },
+    {
+      "id": 58,
+      "name": "Pillar",
+      "parent": 53,
+      "transform": {
+        "position": [
+          3.385,
+          0.88,
+          -0.31999999999999984
+        ],
+        "scale": [
+          0.68,
+          1.76,
+          0.68
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 3,
+        "model": "",
+        "material": {
+          "shading": 3,
+          "color": [
+            0.21,
+            0.24,
+            0.38,
+            1
+          ],
+          "roughness": 0.46,
+          "metallic": 0.2
+        }
+      }
+    },
+    {
+      "id": 59,
+      "name": "Brass trim",
+      "parent": 53,
+      "transform": {
+        "position": [
+          3.385,
+          0.11,
+          -0.31999999999999984
+        ],
+        "scale": [
+          0.82,
+          0.218,
+          0.82
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 3,
+        "model": "",
+        "material": {
+          "shading": 0,
+          "color": [
+            0.89,
+            0.412,
+            0.106,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": 60,
+      "name": "Brass trim",
+      "parent": 53,
+      "transform": {
+        "position": [
+          3.385,
+          1.67,
+          -0.31999999999999984
+        ],
+        "scale": [
+          0.82,
+          0.218,
+          0.82
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 3,
+        "model": "",
+        "material": {
+          "shading": 0,
+          "color": [
+            0.89,
+            0.412,
+            0.106,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": 61,
+      "name": "Quartz",
+      "parent": 53,
+      "transform": {
+        "position": [
+          3.385,
+          2.31,
+          -0.31999999999999984
+        ],
+        "scale": [
+          0.58,
+          0.98,
+          0.58
+        ],
+        "rotation": [
+          0,
+          25,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 4,
+        "model": "quartz.obj",
+        "material": {
+          "shading": 2,
+          "color": [
+            0.064,
+            0.75,
+            0.88,
+            1
+          ],
+          "emission": 0.24
+        }
+      }
+    },
+    {
+      "id": 62,
+      "name": "Pillar",
+      "parent": 53,
+      "transform": {
+        "position": [
+          3.52,
+          0.52,
+          1.5100000000000002
+        ],
+        "scale": [
+          0.68,
+          1.04,
+          0.68
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 3,
+        "model": "",
+        "material": {
+          "shading": 3,
+          "color": [
+            0.21,
+            0.24,
+            0.38,
+            1
+          ],
+          "roughness": 0.46,
+          "metallic": 0.2
+        }
+      }
+    },
+    {
+      "id": 63,
+      "name": "Brass trim",
+      "parent": 53,
+      "transform": {
+        "position": [
+          3.52,
+          0.11,
+          1.5100000000000002
+        ],
+        "scale": [
+          0.82,
+          0.218,
+          0.82
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 3,
+        "model": "",
+        "material": {
+          "shading": 0,
+          "color": [
+            0.89,
+            0.412,
+            0.106,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": 64,
+      "name": "Brass trim",
+      "parent": 53,
+      "transform": {
+        "position": [
+          3.52,
+          0.9500000000000001,
+          1.5100000000000002
+        ],
+        "scale": [
+          0.82,
+          0.218,
+          0.82
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 3,
+        "model": "",
+        "material": {
+          "shading": 0,
+          "color": [
+            0.89,
+            0.412,
+            0.106,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": 65,
+      "name": "Quartz",
+      "parent": 53,
+      "transform": {
+        "position": [
+          3.52,
+          1.59,
+          1.5100000000000002
+        ],
+        "scale": [
+          0.58,
+          0.98,
+          0.58
+        ],
+        "rotation": [
+          0,
+          50,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 4,
+        "model": "quartz.obj",
+        "material": {
+          "shading": 2,
+          "color": [
+            0.365,
+            0.118,
+            0.97,
+            1
+          ],
+          "emission": 0.24
+        }
+      }
+    },
+    {
+      "id": 66,
+      "name": "Lantern",
+      "parent": 53,
+      "transform": {
+        "position": [
+          1.7,
+          0.45,
+          2.45
+        ],
+        "scale": [
+          0.61,
+          0.61,
+          0.61
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 1,
+        "model": "",
+        "material": {
+          "shading": 3,
+          "color": [
+            0.89,
+            0.412,
+            0.106,
+            1
+          ],
+          "metallic": 0.7,
+          "roughness": 0.24
+        }
+      }
+    },
+    {
+      "id": 67,
+      "name": "Stardust",
+      "parent": 0,
+      "transform": {
+        "position": [
+          0,
+          0.55,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "emitter": {
+        "rate": 24,
+        "shape": 2,
+        "spread": 0.94,
+        "lifetime": 2.4,
+        "startColor": [
+          0.24,
+          2.8,
+          3,
+          1
+        ],
+        "endColor": [
+          0.71,
+          0.12,
+          1,
+          0
+        ],
+        "texture": "mote.png",
+        "startSize": 0.13,
+        "velocity": [
+          0,
+          1.33,
+          0
+        ],
+        "gravity": [
+          0,
+          -0.17,
+          0
+        ]
+      }
+    },
+    {
+      "id": 68,
+      "name": "Lighting",
+      "parent": 0,
+      "transform": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": 69,
+      "name": "Key light",
+      "parent": 68,
+      "transform": {
+        "position": [
+          3,
+          5,
+          4
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "rotation": [
+          -48,
+          36,
+          0
+        ]
+      },
+      "light": {
+        "intensity": 1.65,
+        "color": [
+          1,
+          0.86,
+          0.75
+        ]
+      }
+    },
+    {
+      "id": 70,
+      "name": "Orbit light",
+      "parent": 68,
+      "transform": {
+        "position": [
+          3.5,
+          1,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "light": {
+        "type": 1,
+        "color": [
+          0.25,
+          0.36,
+          1
+        ],
+        "intensity": 4.5,
+        "range": 7
+      },
+      "script": {
+        "path": "orbit.lua"
+      }
+    },
+    {
+      "id": 71,
+      "name": "Rim light",
+      "parent": 68,
+      "transform": {
+        "position": [
+          -3,
+          4,
+          -3
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "rotation": [
+          -30,
+          -136,
+          0
+        ]
+      },
+      "light": {
+        "type": 2,
+        "color": [
+          0.97,
+          0.28,
+          0.7
+        ],
+        "intensity": 7,
+        "range": 11,
+        "angle": 46
+      }
+    },
+    {
+      "id": 72,
+      "name": "Camera",
+      "parent": 0,
+      "transform": {
+        "position": [
+          3.45,
+          5.95,
+          11.9
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "rotation": [
+          -18.767232340720952,
+          16.167717654641642,
+          0
+        ]
+      },
+      "camera": {
+        "fov": 41
+      }
+    },
+    {
+      "id": 73,
+      "name": "Pause menu",
+      "parent": 0,
+      "transform": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": 74,
+      "name": "Backdrop",
+      "parent": 73,
+      "transform": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "ui": {
+        "type": 3,
+        "text": "",
+        "action": "",
+        "anchor": [
+          0.5,
+          0.5
+        ],
+        "offset": [
+          -155.0,
+          -108
+        ],
+        "size": [
+          310,
+          216
+        ],
+        "color": [
+          0.045,
+          0.044,
+          0.094,
+          0.96
+        ],
+        "pauseOnly": true
+      }
+    },
+    {
+      "id": 75,
+      "name": "Heading",
+      "parent": 73,
+      "transform": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "ui": {
+        "type": 0,
+        "text": "Paused",
+        "action": "",
+        "anchor": [
+          0.5,
+          0.5
+        ],
+        "offset": [
+          -36.0,
+          -83
+        ],
+        "size": [
+          72,
+          28
+        ],
+        "color": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "pauseOnly": true
+      }
+    },
+    {
+      "id": 76,
+      "name": "Continue",
+      "parent": 73,
+      "transform": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "ui": {
+        "type": 2,
+        "text": "Resume",
+        "action": "resume",
+        "anchor": [
+          0.5,
+          0.5
+        ],
+        "offset": [
+          -122.0,
+          -33
+        ],
+        "size": [
+          244,
+          46
+        ],
+        "color": [
+          0.4,
+          0.27,
+          0.87,
+          1
+        ],
+        "pauseOnly": true
+      }
+    },
+    {
+      "id": 77,
+      "name": "Start over",
+      "parent": 73,
+      "transform": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "ui": {
+        "type": 2,
+        "text": "Restart",
+        "action": "restart",
+        "anchor": [
+          0.5,
+          0.5
+        ],
+        "offset": [
+          -122.0,
+          27
+        ],
+        "size": [
+          244,
+          46
+        ],
+        "color": [
+          0.19,
+          0.18,
+          0.28,
+          1
+        ],
+        "pauseOnly": true
+      }
+    }
+  ]
+}

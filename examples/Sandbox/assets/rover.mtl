@@ -1,0 +1,15 @@
+newmtl joint
+Kd .023 .037 .085
+Ns 48
+newmtl shell
+Kd .79 .84 .95
+Ns 48
+newmtl glass
+Kd .1 .9 .95
+Ns 48
+newmtl violet
+Kd .24 .094 .62
+Ns 48
+newmtl amber
+Kd 1 .31 .023
+Ns 48

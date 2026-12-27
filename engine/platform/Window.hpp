@@ -4,8 +4,10 @@ struct GLFWwindow;
 namespace vae {
 struct Options {
     fs::path project, screenshot;
-    int frames = 0, width = 0, height = 0;
-    bool hidden = false, play = false, smoke = false, noVsync = false;
+    std::string client;
+    int frames = 0, width = 0, height = 0, port = 27200, tickRate = 30;
+    bool hidden = false, play = false, smoke = false, noVsync = false, console = false, profiler = false,
+         server = false, physicsDebug = false, portSet = false, tickRateSet = false;
 };
 Options parseOptions(int argc, char** argv);
 class Window {

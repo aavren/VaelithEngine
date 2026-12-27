@@ -1,0 +1,12 @@
+newmtl bark
+Kd .22 .09 .047
+Ns 48
+newmtl pine
+Kd .027 .143 .142
+Ns 48
+newmtl needle
+Kd .032 .24 .172
+Ns 48
+newmtl tips
+Kd .092 .335 .215
+Ns 48

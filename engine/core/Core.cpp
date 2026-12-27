@@ -1,5 +1,7 @@
 #include "engine/core/Core.hpp"
+#include <GLFW/glfw3.h>
 #include <algorithm>
+#include <cctype>
 #include <cstdlib>
 #include <deque>
 #include <fstream>
@@ -102,5 +104,57 @@ void writeText(const fs::path& path, const std::string& text) {
         fs::remove(temp, ignored);
         throw;
     }
+}
+int keyCodeFromName(std::string_view name) {
+    if (name.size() == 1) {
+        auto key = static_cast<unsigned char>(name[0]);
+        if (key >= 'a' && key <= 'z')
+            key = static_cast<unsigned char>(key - 'a' + 'A');
+        if ((key >= 'A' && key <= 'Z') || (key >= '0' && key <= '9'))
+            return key;
+    }
+    std::string lower;
+    lower.reserve(name.size());
+    for (char c : name)
+        if (c != ' ' && c != '_' && c != '-')
+            lower.push_back(static_cast<char>(std::tolower(static_cast<unsigned char>(c))));
+    constexpr std::pair<std::string_view, int> keys[] = {
+        {"space", GLFW_KEY_SPACE},           {"left", GLFW_KEY_LEFT},
+        {"right", GLFW_KEY_RIGHT},           {"up", GLFW_KEY_UP},
+        {"down", GLFW_KEY_DOWN},             {"shift", GLFW_KEY_LEFT_SHIFT},
+        {"leftshift", GLFW_KEY_LEFT_SHIFT},  {"rightshift", GLFW_KEY_RIGHT_SHIFT},
+        {"ctrl", GLFW_KEY_LEFT_CONTROL},     {"leftctrl", GLFW_KEY_LEFT_CONTROL},
+        {"rightctrl", GLFW_KEY_RIGHT_CONTROL},{"alt", GLFW_KEY_LEFT_ALT},
+        {"tab", GLFW_KEY_TAB},               {"enter", GLFW_KEY_ENTER},
+        {"escape", GLFW_KEY_ESCAPE},         {"backspace", GLFW_KEY_BACKSPACE},
+        {"delete", GLFW_KEY_DELETE},         {"home", GLFW_KEY_HOME},
+        {"end", GLFW_KEY_END},               {"pageup", GLFW_KEY_PAGE_UP},
+        {"pagedown", GLFW_KEY_PAGE_DOWN},    {"insert", GLFW_KEY_INSERT}};
+    for (auto [key, code] : keys)
+        if (lower == key)
+            return code;
+    if (lower.size() >= 2 && lower[0] == 'f') {
+        int number = 0;
+        for (std::size_t i = 1; i < lower.size(); ++i) {
+            if (lower[i] < '0' || lower[i] > '9')
+                return -1;
+            number = number * 10 + (lower[i] - '0');
+        }
+        if (number >= 1 && number <= 12)
+            return GLFW_KEY_F1 + number - 1;
+    }
+    return -1;
+}
+std::map<std::string, std::vector<std::string>> defaultInputActions() {
+    return {
+        {"move_forward", {"W", "Up"}},
+        {"move_back", {"S", "Down"}},
+        {"move_left", {"A", "Left"}},
+        {"move_right", {"D", "Right"}},
+        {"jump", {"Space"}},
+        {"run", {"LeftShift"}},
+        {"interact", {"E"}},
+        {"view", {"V"}},
+    };
 }
 } // namespace vae

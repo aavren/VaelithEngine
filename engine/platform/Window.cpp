@@ -10,7 +10,7 @@
 
 namespace vae {
 namespace {
-void GLAD_API_PTR debugMessage(GLenum, GLenum type, GLuint, GLenum severity, GLsizei, const GLchar* msg,
+[[maybe_unused]] void GLAD_API_PTR debugMessage(GLenum, GLenum type, GLuint, GLenum severity, GLsizei, const GLchar* msg,
                                const void*) {
     if (severity == GL_DEBUG_SEVERITY_NOTIFICATION || type == GL_DEBUG_TYPE_PERFORMANCE)
         return;
@@ -49,12 +49,31 @@ Options parseOptions(int argc, char** argv) {
             opts.smoke = true;
         else if (arg == "--no-vsync")
             opts.noVsync = true;
+        else if (arg == "--console")
+            opts.console = true;
+        else if (arg == "--profiler")
+            opts.profiler = true;
+        else if (arg == "--physics-debug")
+            opts.physicsDebug = true;
+        else if (arg == "--server") {
+            opts.server = true;
+            if (i + 1 < argc && argv[i + 1][0] != '-') {
+                opts.port = number(next(), 65535);
+                opts.portSet = true;
+            }
+        } else if (arg == "--client")
+            opts.client = next();
+        else if (arg == "--tick-rate") {
+            opts.tickRate = number(next(), 240);
+            opts.tickRateSet = true;
+        }
         else if (arg == "--project")
             opts.project = next();
         else if (arg == "--help" || arg == "-h") {
             std::cout << argv[0]
                       << " [project.vaelith] [--frames N] [--screenshot file.png] [--width W] [--height H]"
-                         " [--play] [--hidden] [--no-vsync] [--smoke]\n";
+                         " [--play] [--hidden] [--no-vsync] [--smoke] [--console] [--profiler]"
+                         " [--physics-debug] [--server [port]] [--client host[:port]] [--tick-rate 1..240]\n";
             std::exit(0);
         } else if (!arg.starts_with('-') && opts.project.empty())
             opts.project = arg;
@@ -120,6 +139,27 @@ Window::Window(std::string title, int width, int height, bool hidden, bool vsync
             if (action == GLFW_PRESS)
                 in.clicked[button] = true;
         });
+        glfwSetCharCallback(window, [](GLFWwindow* handle, unsigned int codepoint) {
+            auto& in = static_cast<Window*>(glfwGetWindowUserPointer(handle))->current;
+            if (codepoint < 32 || codepoint == 127 || in.text.size() >= 1024)
+                return;
+            // Encode the Unicode code point as UTF-8 bytes for text input.
+            if (codepoint < 0x80)
+                in.text.push_back(char(codepoint));
+            else if (codepoint < 0x800) {
+                in.text.push_back(char(0xC0 | (codepoint >> 6)));
+                in.text.push_back(char(0x80 | (codepoint & 0x3F)));
+            } else if (codepoint < 0x10000) {
+                in.text.push_back(char(0xE0 | (codepoint >> 12)));
+                in.text.push_back(char(0x80 | ((codepoint >> 6) & 0x3F)));
+                in.text.push_back(char(0x80 | (codepoint & 0x3F)));
+            } else {
+                in.text.push_back(char(0xF0 | (codepoint >> 18)));
+                in.text.push_back(char(0x80 | ((codepoint >> 12) & 0x3F)));
+                in.text.push_back(char(0x80 | ((codepoint >> 6) & 0x3F)));
+                in.text.push_back(char(0x80 | (codepoint & 0x3F)));
+            }
+        });
         last = glfwGetTime();
     } catch (...) {
         glfwTerminate();
@@ -142,6 +182,7 @@ glm::ivec2 Window::size() const {
 float Window::poll() {
     current.pressed.fill(false);
     current.clicked.fill(false);
+    current.text.clear();
     glfwPollEvents();
     double x, y;
     glfwGetCursorPos(window, &x, &y);

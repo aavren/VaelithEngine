@@ -1,0 +1,4 @@
+newmtl quartz
+Kd 0.88 0.94 1.0
+Ks 0.8 0.8 0.9
+Ns 64

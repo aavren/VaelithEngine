@@ -3,11 +3,13 @@
 #include "engine/scene/Scene.hpp"
 #include <memory>
 #include <span>
+#include <utility>
 namespace vae {
 struct RenderOptions {
     bool grid = false, wireframe = false, bounds = false, colliders = false;
     Id selected = 0;
     std::span<const Particle> particles{};
+    bool markers = false;
 };
 struct RenderStats {
     int draws = 0, assets = 0, culled = 0;
@@ -37,6 +39,9 @@ class Renderer {
     void setAssets(const fs::path& root);
     void reload();
     unsigned texture(const std::string& relative); // image preview and HUD
+    // Cached local rest bounds and animation metadata for tooling.
+    std::pair<glm::vec3,glm::vec3> modelBounds(const std::string& relative);
+    std::vector<std::pair<std::string,float>> animationClips(const std::string& relative);
     RenderStats render(RenderTarget&, const Scene&, const View&, const RenderOptions& options = {});
 
   private:

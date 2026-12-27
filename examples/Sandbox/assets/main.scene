@@ -1,0 +1,3752 @@
+{
+  "format": "vaelith.scene",
+  "version": 1,
+  "name": "Windward Basin",
+  "graphics": {
+    "sky": [
+      0.19,
+      0.44,
+      0.74
+    ],
+    "ambient": [
+      0.29,
+      0.34,
+      0.43
+    ],
+    "exposure": 0.91,
+    "shadowSize": 2048,
+    "bloom": 0.17,
+    "fxaa": true
+  },
+  "entities": [
+    {
+      "id": 1,
+      "name": "Meadow",
+      "parent": 0,
+      "transform": {
+        "position": [
+          0,
+          -2.5,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "terrain": {
+        "seed": 318,
+        "chunkSize": 24,
+        "distance": 4,
+        "height": 4.1,
+        "frequency": 0.041,
+        "texture": "meadow.png",
+        "color": [
+          0.72,
+          0.97,
+          0.84
+        ]
+      }
+    },
+    {
+      "id": 2,
+      "name": "Landing pad",
+      "parent": 0,
+      "transform": {
+        "position": [
+          0,
+          -0.32,
+          0
+        ],
+        "scale": [
+          12,
+          0.64,
+          13
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 0,
+        "model": "",
+        "material": {
+          "shading": 0,
+          "color": [
+            0.55,
+            0.53,
+            0.62,
+            1
+          ],
+          "texture": "basalt.png",
+          "normalMap": "basalt_normal.png",
+          "tiling": [
+            3,
+            3
+          ]
+        }
+      },
+      "collider": {},
+      "body": {
+        "type": 0
+      }
+    },
+    {
+      "id": 3,
+      "name": "Player",
+      "parent": 0,
+      "transform": {
+        "position": [
+          0,
+          1,
+          2
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 4,
+        "model": "rover.obj",
+        "material": {
+          "shading": 2,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      },
+      "body": {
+        "lockRotation": true
+      },
+      "collider": {
+        "type": 2,
+        "size": [
+          0.8,
+          1.8,
+          0.8
+        ]
+      },
+      "script": {
+        "path": "player.lua"
+      },
+      "audio": {
+        "clip": "jump.wav",
+        "playOnStart": false,
+        "volume": 0.72
+      }
+    },
+    {
+      "id": 4,
+      "name": "Camera",
+      "parent": 0,
+      "transform": {
+        "position": [
+          0.8,
+          2.3,
+          5.75
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "rotation": [
+          -10,
+          7,
+          0
+        ]
+      },
+      "camera": {
+        "fov": 65,
+        "farClip": 160
+      },
+      "listener": true,
+      "audio": {
+        "clip": "drift.wav",
+        "loop": true,
+        "spatial": false,
+        "music": true,
+        "volume": 0.35
+      }
+    },
+    {
+      "id": 5,
+      "name": "Spinner",
+      "parent": 0,
+      "transform": {
+        "position": [
+          0,
+          1.1,
+          -0.77
+        ],
+        "scale": [
+          1.2,
+          1.55,
+          1.2
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 4,
+        "model": "quartz.obj",
+        "material": {
+          "shading": 2,
+          "color": [
+            0.064,
+            0.75,
+            0.88,
+            1
+          ],
+          "emission": 0.26
+        }
+      },
+      "collider": {
+        "size": [
+          0.75,
+          1.15,
+          0.75
+        ]
+      },
+      "body": {
+        "type": 2
+      },
+      "script": {
+        "path": "spin.lua"
+      },
+      "emitter": {
+        "shape": 2,
+        "rate": 42,
+        "lifetime": 1.8,
+        "velocity": [
+          0,
+          1.35,
+          0
+        ],
+        "texture": "mote.png",
+        "startColor": [
+          0.2,
+          2,
+          2.6,
+          0.9
+        ],
+        "endColor": [
+          0.38,
+          0.2,
+          1,
+          0
+        ],
+        "spread": 0.59,
+        "startSize": 0.19
+      }
+    },
+    {
+      "id": 6,
+      "name": "Physics props",
+      "parent": 0,
+      "transform": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": 7,
+      "name": "Ball",
+      "parent": 6,
+      "transform": {
+        "position": [
+          -2.2,
+          1.65,
+          -3.6
+        ],
+        "scale": [
+          0.87,
+          0.87,
+          0.87
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 1,
+        "model": "",
+        "material": {
+          "shading": 0,
+          "color": [
+            0.89,
+            0.412,
+            0.106,
+            1
+          ]
+        }
+      },
+      "collider": {
+        "type": 1
+      },
+      "body": {
+        "mass": 0.85,
+        "restitution": 0.7
+      }
+    },
+    {
+      "id": 8,
+      "name": "Crate",
+      "parent": 6,
+      "transform": {
+        "position": [
+          2.7,
+          2.52,
+          -2.16
+        ],
+        "scale": [
+          0.87,
+          0.87,
+          0.87
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 0,
+        "model": "",
+        "material": {
+          "shading": 0,
+          "color": [
+            0.6,
+            0.19,
+            0.09,
+            1
+          ]
+        }
+      },
+      "collider": {
+        "type": 0
+      },
+      "body": {
+        "mass": 0.85,
+        "restitution": 0.14
+      }
+    },
+    {
+      "id": 9,
+      "name": "Ball",
+      "parent": 6,
+      "transform": {
+        "position": [
+          1.0,
+          3.3899999999999997,
+          -3.6
+        ],
+        "scale": [
+          0.87,
+          0.87,
+          0.87
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 1,
+        "model": "",
+        "material": {
+          "shading": 0,
+          "color": [
+            0.89,
+            0.412,
+            0.106,
+            1
+          ]
+        }
+      },
+      "collider": {
+        "type": 1
+      },
+      "body": {
+        "mass": 0.85,
+        "restitution": 0.7
+      }
+    },
+    {
+      "id": 10,
+      "name": "Crate",
+      "parent": 6,
+      "transform": {
+        "position": [
+          2.7,
+          4.26,
+          -1.28
+        ],
+        "scale": [
+          0.87,
+          0.87,
+          0.87
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 0,
+        "model": "",
+        "material": {
+          "shading": 0,
+          "color": [
+            0.6,
+            0.19,
+            0.09,
+            1
+          ]
+        }
+      },
+      "collider": {
+        "type": 0
+      },
+      "body": {
+        "mass": 0.85,
+        "restitution": 0.14
+      }
+    },
+    {
+      "id": 11,
+      "name": "Ball",
+      "parent": 6,
+      "transform": {
+        "position": [
+          -0.6000000000000001,
+          5.13,
+          -3.6
+        ],
+        "scale": [
+          0.87,
+          0.87,
+          0.87
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 1,
+        "model": "",
+        "material": {
+          "shading": 0,
+          "color": [
+            0.89,
+            0.412,
+            0.106,
+            1
+          ]
+        }
+      },
+      "collider": {
+        "type": 1
+      },
+      "body": {
+        "mass": 0.85,
+        "restitution": 0.7
+      }
+    },
+    {
+      "id": 12,
+      "name": "Crate",
+      "parent": 6,
+      "transform": {
+        "position": [
+          2.7,
+          6.0,
+          -0.3999999999999999
+        ],
+        "scale": [
+          0.87,
+          0.87,
+          0.87
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 0,
+        "model": "",
+        "material": {
+          "shading": 0,
+          "color": [
+            0.6,
+            0.19,
+            0.09,
+            1
+          ]
+        }
+      },
+      "collider": {
+        "type": 0
+      },
+      "body": {
+        "mass": 0.85,
+        "restitution": 0.14
+      }
+    },
+    {
+      "id": 13,
+      "name": "Ball",
+      "parent": 6,
+      "transform": {
+        "position": [
+          -2.2,
+          6.869999999999999,
+          -3.6
+        ],
+        "scale": [
+          0.87,
+          0.87,
+          0.87
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 1,
+        "model": "",
+        "material": {
+          "shading": 0,
+          "color": [
+            0.89,
+            0.412,
+            0.106,
+            1
+          ]
+        }
+      },
+      "collider": {
+        "type": 1
+      },
+      "body": {
+        "mass": 0.85,
+        "restitution": 0.7
+      }
+    },
+    {
+      "id": 14,
+      "name": "Crate",
+      "parent": 6,
+      "transform": {
+        "position": [
+          2.7,
+          7.74,
+          0.48
+        ],
+        "scale": [
+          0.87,
+          0.87,
+          0.87
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 0,
+        "model": "",
+        "material": {
+          "shading": 0,
+          "color": [
+            0.6,
+            0.19,
+            0.09,
+            1
+          ]
+        }
+      },
+      "collider": {
+        "type": 0
+      },
+      "body": {
+        "mass": 0.85,
+        "restitution": 0.14
+      }
+    },
+    {
+      "id": 15,
+      "name": "Step",
+      "parent": 0,
+      "transform": {
+        "position": [
+          -3.7,
+          0.32,
+          -4.75
+        ],
+        "scale": [
+          1.42,
+          0.64,
+          1.32
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 0,
+        "model": "",
+        "material": {
+          "shading": 0,
+          "color": [
+            0.21,
+            0.24,
+            0.38,
+            1
+          ]
+        }
+      },
+      "collider": {},
+      "body": {
+        "type": 0
+      }
+    },
+    {
+      "id": 16,
+      "name": "Step",
+      "parent": 0,
+      "transform": {
+        "position": [
+          -3.9000000000000004,
+          0.65,
+          -3.45
+        ],
+        "scale": [
+          1.42,
+          1.3,
+          1.32
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 0,
+        "model": "",
+        "material": {
+          "shading": 0,
+          "color": [
+            0.21,
+            0.24,
+            0.38,
+            1
+          ]
+        }
+      },
+      "collider": {},
+      "body": {
+        "type": 0
+      }
+    },
+    {
+      "id": 17,
+      "name": "Step",
+      "parent": 0,
+      "transform": {
+        "position": [
+          -4.1000000000000005,
+          0.98,
+          -2.15
+        ],
+        "scale": [
+          1.42,
+          1.96,
+          1.32
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 0,
+        "model": "",
+        "material": {
+          "shading": 0,
+          "color": [
+            0.21,
+            0.24,
+            0.38,
+            1
+          ]
+        }
+      },
+      "collider": {},
+      "body": {
+        "type": 0
+      }
+    },
+    {
+      "id": 18,
+      "name": "Step",
+      "parent": 0,
+      "transform": {
+        "position": [
+          3.7,
+          0.32,
+          -4.75
+        ],
+        "scale": [
+          1.42,
+          0.64,
+          1.32
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 0,
+        "model": "",
+        "material": {
+          "shading": 0,
+          "color": [
+            0.21,
+            0.24,
+            0.38,
+            1
+          ]
+        }
+      },
+      "collider": {},
+      "body": {
+        "type": 0
+      }
+    },
+    {
+      "id": 19,
+      "name": "Step",
+      "parent": 0,
+      "transform": {
+        "position": [
+          3.9000000000000004,
+          0.65,
+          -3.45
+        ],
+        "scale": [
+          1.42,
+          1.3,
+          1.32
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 0,
+        "model": "",
+        "material": {
+          "shading": 0,
+          "color": [
+            0.21,
+            0.24,
+            0.38,
+            1
+          ]
+        }
+      },
+      "collider": {},
+      "body": {
+        "type": 0
+      }
+    },
+    {
+      "id": 20,
+      "name": "Step",
+      "parent": 0,
+      "transform": {
+        "position": [
+          4.1000000000000005,
+          0.98,
+          -2.15
+        ],
+        "scale": [
+          1.42,
+          1.96,
+          1.32
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 0,
+        "model": "",
+        "material": {
+          "shading": 0,
+          "color": [
+            0.21,
+            0.24,
+            0.38,
+            1
+          ]
+        }
+      },
+      "collider": {},
+      "body": {
+        "type": 0
+      }
+    },
+    {
+      "id": 21,
+      "name": "Campfire sparks",
+      "parent": 0,
+      "transform": {
+        "position": [
+          -3.7,
+          0.7,
+          -2.1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "emitter": {
+        "velocity": [
+          0,
+          3,
+          0
+        ],
+        "gravity": [
+          0,
+          -3.5,
+          0
+        ],
+        "spread": 0.9,
+        "rate": 22,
+        "startColor": [
+          4,
+          1,
+          0.04,
+          1
+        ],
+        "endColor": [
+          1,
+          0.05,
+          0,
+          0
+        ],
+        "startSize": 0.18,
+        "endSize": 0.03,
+        "lifetime": 2.4
+      }
+    },
+    {
+      "id": 22,
+      "name": "Smoke",
+      "parent": 0,
+      "transform": {
+        "position": [
+          -3.7,
+          0.76,
+          -2.1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "emitter": {
+        "velocity": [
+          0.38,
+          0.84,
+          0
+        ],
+        "gravity": [
+          0,
+          0,
+          0
+        ],
+        "spread": 0.14,
+        "rate": 10,
+        "startColor": [
+          0.3,
+          0.32,
+          0.38,
+          0.48
+        ],
+        "endColor": [
+          0.3,
+          0.3,
+          0.32,
+          0
+        ],
+        "startSize": 0.6,
+        "endSize": 1.7,
+        "lifetime": 2.4
+      }
+    },
+    {
+      "id": 23,
+      "name": "Cedar grove",
+      "parent": 0,
+      "transform": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": 24,
+      "name": "Cedar 01",
+      "parent": 23,
+      "transform": {
+        "position": [
+          0,
+          -3.3843078650739624,
+          14
+        ],
+        "scale": [
+          2.0256011773155427,
+          2.0256011773155427,
+          2.0256011773155427
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 4,
+        "model": "cedar.obj",
+        "material": {
+          "shading": 2,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": 25,
+      "name": "Cedar 02",
+      "parent": 23,
+      "transform": {
+        "position": [
+          35,
+          -0.9621159221400186,
+          -38
+        ],
+        "scale": [
+          1.464469102225897,
+          1.464469102225897,
+          1.464469102225897
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 4,
+        "model": "cedar.obj",
+        "material": {
+          "shading": 2,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": 26,
+      "name": "Cedar 03",
+      "parent": 23,
+      "transform": {
+        "position": [
+          -51,
+          -0.7286527764715933,
+          3
+        ],
+        "scale": [
+          1.487146204564437,
+          1.487146204564437,
+          1.487146204564437
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 4,
+        "model": "cedar.obj",
+        "material": {
+          "shading": 2,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": 27,
+      "name": "Cedar 04",
+      "parent": 23,
+      "transform": {
+        "position": [
+          29,
+          0.05321709167704469,
+          23
+        ],
+        "scale": [
+          2.271126650443998,
+          2.271126650443998,
+          2.271126650443998
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 4,
+        "model": "cedar.obj",
+        "material": {
+          "shading": 2,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": 28,
+      "name": "Cedar 05",
+      "parent": 23,
+      "transform": {
+        "position": [
+          -3,
+          -3.4820436177768004,
+          -19
+        ],
+        "scale": [
+          0.8635854919600808,
+          0.8635854919600808,
+          0.8635854919600808
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 4,
+        "model": "cedar.obj",
+        "material": {
+          "shading": 2,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": 29,
+      "name": "Cedar 06",
+      "parent": 23,
+      "transform": {
+        "position": [
+          -11,
+          -1.9124352512832936,
+          15
+        ],
+        "scale": [
+          0.8559806008101636,
+          0.8559806008101636,
+          0.8559806008101636
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 4,
+        "model": "cedar.obj",
+        "material": {
+          "shading": 2,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": 30,
+      "name": "Cedar 07",
+      "parent": 23,
+      "transform": {
+        "position": [
+          29,
+          -1.711697415255211,
+          -6
+        ],
+        "scale": [
+          0.9968281112043075,
+          0.9968281112043075,
+          0.9968281112043075
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 4,
+        "model": "cedar.obj",
+        "material": {
+          "shading": 2,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": 31,
+      "name": "Cedar 08",
+      "parent": 23,
+      "transform": {
+        "position": [
+          -13,
+          -1.8419008138950959,
+          -8
+        ],
+        "scale": [
+          1.2931513100181167,
+          1.2931513100181167,
+          1.2931513100181167
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 4,
+        "model": "cedar.obj",
+        "material": {
+          "shading": 2,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": 32,
+      "name": "Cedar 09",
+      "parent": 23,
+      "transform": {
+        "position": [
+          7,
+          -1.038218030220441,
+          27
+        ],
+        "scale": [
+          2.210639710323098,
+          2.210639710323098,
+          2.210639710323098
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 4,
+        "model": "cedar.obj",
+        "material": {
+          "shading": 2,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": 33,
+      "name": "Cedar 10",
+      "parent": 23,
+      "transform": {
+        "position": [
+          5,
+          -2.5811914522446955,
+          -10
+        ],
+        "scale": [
+          1.8398902240585588,
+          1.8398902240585588,
+          1.8398902240585588
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 4,
+        "model": "cedar.obj",
+        "material": {
+          "shading": 2,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": 34,
+      "name": "Cedar 11",
+      "parent": 23,
+      "transform": {
+        "position": [
+          -46,
+          -3.473735048451108,
+          16
+        ],
+        "scale": [
+          1.9735880101302015,
+          1.9735880101302015,
+          1.9735880101302015
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 4,
+        "model": "cedar.obj",
+        "material": {
+          "shading": 2,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": 35,
+      "name": "Cedar 12",
+      "parent": 23,
+      "transform": {
+        "position": [
+          16,
+          -1.8223818778424392,
+          7
+        ],
+        "scale": [
+          1.0443509694757354,
+          1.0443509694757354,
+          1.0443509694757354
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 4,
+        "model": "cedar.obj",
+        "material": {
+          "shading": 2,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": 36,
+      "name": "Cedar 13",
+      "parent": 23,
+      "transform": {
+        "position": [
+          -10,
+          -2.6762275375220543,
+          -24
+        ],
+        "scale": [
+          0.8104994857506166,
+          0.8104994857506166,
+          0.8104994857506166
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 4,
+        "model": "cedar.obj",
+        "material": {
+          "shading": 2,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": 37,
+      "name": "Cedar 14",
+      "parent": 23,
+      "transform": {
+        "position": [
+          -18,
+          -1.801081417507521,
+          49
+        ],
+        "scale": [
+          2.02272017877353,
+          2.02272017877353,
+          2.02272017877353
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 4,
+        "model": "cedar.obj",
+        "material": {
+          "shading": 2,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": 38,
+      "name": "Cedar 15",
+      "parent": 23,
+      "transform": {
+        "position": [
+          40,
+          -2.238312527470711,
+          -20
+        ],
+        "scale": [
+          1.8412160714715216,
+          1.8412160714715216,
+          1.8412160714715216
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 4,
+        "model": "cedar.obj",
+        "material": {
+          "shading": 2,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": 39,
+      "name": "Cedar 16",
+      "parent": 23,
+      "transform": {
+        "position": [
+          -50,
+          -1.5813513174513267,
+          -14
+        ],
+        "scale": [
+          1.4221519805566474,
+          1.4221519805566474,
+          1.4221519805566474
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 4,
+        "model": "cedar.obj",
+        "material": {
+          "shading": 2,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": 40,
+      "name": "Cedar 17",
+      "parent": 23,
+      "transform": {
+        "position": [
+          7,
+          -2.577097014553863,
+          11
+        ],
+        "scale": [
+          1.3728347439781303,
+          1.3728347439781303,
+          1.3728347439781303
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 4,
+        "model": "cedar.obj",
+        "material": {
+          "shading": 2,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": 41,
+      "name": "Cedar 18",
+      "parent": 23,
+      "transform": {
+        "position": [
+          6,
+          -3.5961015158512026,
+          -29
+        ],
+        "scale": [
+          2.0934879887859434,
+          2.0934879887859434,
+          2.0934879887859434
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 4,
+        "model": "cedar.obj",
+        "material": {
+          "shading": 2,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": 42,
+      "name": "Cedar 19",
+      "parent": 23,
+      "transform": {
+        "position": [
+          -9,
+          -2.6947462359153156,
+          6
+        ],
+        "scale": [
+          2.1695933752316767,
+          2.1695933752316767,
+          2.1695933752316767
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 4,
+        "model": "cedar.obj",
+        "material": {
+          "shading": 2,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": 43,
+      "name": "Cedar 20",
+      "parent": 23,
+      "transform": {
+        "position": [
+          25,
+          -0.682417005716341,
+          4
+        ],
+        "scale": [
+          0.841626574238272,
+          0.841626574238272,
+          0.841626574238272
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 4,
+        "model": "cedar.obj",
+        "material": {
+          "shading": 2,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": 44,
+      "name": "Cedar 21",
+      "parent": 23,
+      "transform": {
+        "position": [
+          -23,
+          -0.5376925806956636,
+          -28
+        ],
+        "scale": [
+          2.1957380552777517,
+          2.1957380552777517,
+          2.1957380552777517
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 4,
+        "model": "cedar.obj",
+        "material": {
+          "shading": 2,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": 45,
+      "name": "Cedar 22",
+      "parent": 23,
+      "transform": {
+        "position": [
+          -3,
+          -1.2042366024946882,
+          36
+        ],
+        "scale": [
+          1.9767124971443322,
+          1.9767124971443322,
+          1.9767124971443322
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 4,
+        "model": "cedar.obj",
+        "material": {
+          "shading": 2,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": 46,
+      "name": "Cedar 23",
+      "parent": 23,
+      "transform": {
+        "position": [
+          22,
+          -2.3258994672919777,
+          -20
+        ],
+        "scale": [
+          1.4336474409280762,
+          1.4336474409280762,
+          1.4336474409280762
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 4,
+        "model": "cedar.obj",
+        "material": {
+          "shading": 2,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": 47,
+      "name": "Cedar 24",
+      "parent": 23,
+      "transform": {
+        "position": [
+          -12,
+          -3.7782923311956798,
+          0
+        ],
+        "scale": [
+          2.195316789131918,
+          2.195316789131918,
+          2.195316789131918
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 4,
+        "model": "cedar.obj",
+        "material": {
+          "shading": 2,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": 48,
+      "name": "Cedar 25",
+      "parent": 23,
+      "transform": {
+        "position": [
+          25,
+          -0.196055248452081,
+          24
+        ],
+        "scale": [
+          1.0140422193772327,
+          1.0140422193772327,
+          1.0140422193772327
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 4,
+        "model": "cedar.obj",
+        "material": {
+          "shading": 2,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": 49,
+      "name": "Cedar 26",
+      "parent": 23,
+      "transform": {
+        "position": [
+          -1,
+          -3.6628197023890943,
+          -19
+        ],
+        "scale": [
+          1.6605543019969433,
+          1.6605543019969433,
+          1.6605543019969433
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 4,
+        "model": "cedar.obj",
+        "material": {
+          "shading": 2,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": 50,
+      "name": "Cedar 27",
+      "parent": 23,
+      "transform": {
+        "position": [
+          -26,
+          -2.7987136680069065,
+          31
+        ],
+        "scale": [
+          2.321462913118025,
+          2.321462913118025,
+          2.321462913118025
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 4,
+        "model": "cedar.obj",
+        "material": {
+          "shading": 2,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": 51,
+      "name": "Cedar 28",
+      "parent": 23,
+      "transform": {
+        "position": [
+          29,
+          -1.732981853038817,
+          -4
+        ],
+        "scale": [
+          1.6757200255418387,
+          1.6757200255418387,
+          1.6757200255418387
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 4,
+        "model": "cedar.obj",
+        "material": {
+          "shading": 2,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": 52,
+      "name": "Cedar 29",
+      "parent": 23,
+      "transform": {
+        "position": [
+          -33,
+          -1.867717240111205,
+          -24
+        ],
+        "scale": [
+          0.9007447277536782,
+          0.9007447277536782,
+          0.9007447277536782
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 4,
+        "model": "cedar.obj",
+        "material": {
+          "shading": 2,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": 53,
+      "name": "Cedar 30",
+      "parent": 23,
+      "transform": {
+        "position": [
+          10,
+          -0.24439627840881384,
+          50
+        ],
+        "scale": [
+          1.4105863066594595,
+          1.4105863066594595,
+          1.4105863066594595
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 4,
+        "model": "cedar.obj",
+        "material": {
+          "shading": 2,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": 54,
+      "name": "Cedar 31",
+      "parent": 23,
+      "transform": {
+        "position": [
+          28,
+          -0.29968833950874485,
+          -44
+        ],
+        "scale": [
+          2.2001878143275206,
+          2.2001878143275206,
+          2.2001878143275206
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 4,
+        "model": "cedar.obj",
+        "material": {
+          "shading": 2,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": 55,
+      "name": "Cedar 32",
+      "parent": 23,
+      "transform": {
+        "position": [
+          -45,
+          -2.421095292937186,
+          12
+        ],
+        "scale": [
+          1.0267425477791083,
+          1.0267425477791083,
+          1.0267425477791083
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 4,
+        "model": "cedar.obj",
+        "material": {
+          "shading": 2,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": 56,
+      "name": "Cedar 33",
+      "parent": 23,
+      "transform": {
+        "position": [
+          27,
+          -0.6962361333165301,
+          14
+        ],
+        "scale": [
+          1.5777457624132607,
+          1.5777457624132607,
+          1.5777457624132607
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 4,
+        "model": "cedar.obj",
+        "material": {
+          "shading": 2,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": 57,
+      "name": "Cedar 34",
+      "parent": 23,
+      "transform": {
+        "position": [
+          -8,
+          -2.7785241959423637,
+          -23
+        ],
+        "scale": [
+          1.570717022505101,
+          1.570717022505101,
+          1.570717022505101
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 4,
+        "model": "cedar.obj",
+        "material": {
+          "shading": 2,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": 58,
+      "name": "Cedar 35",
+      "parent": 23,
+      "transform": {
+        "position": [
+          -10,
+          -2.2759700408451167,
+          22
+        ],
+        "scale": [
+          1.7380842745468061,
+          1.7380842745468061,
+          1.7380842745468061
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 4,
+        "model": "cedar.obj",
+        "material": {
+          "shading": 2,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": 59,
+      "name": "Cedar 36",
+      "parent": 23,
+      "transform": {
+        "position": [
+          38,
+          -1.8370953492060993,
+          -16
+        ],
+        "scale": [
+          1.888412314891223,
+          1.888412314891223,
+          1.888412314891223
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 4,
+        "model": "cedar.obj",
+        "material": {
+          "shading": 2,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": 60,
+      "name": "Cedar 37",
+      "parent": 23,
+      "transform": {
+        "position": [
+          -42,
+          -1.9784159005216817,
+          -16
+        ],
+        "scale": [
+          2.069872233409238,
+          2.069872233409238,
+          2.069872233409238
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 4,
+        "model": "cedar.obj",
+        "material": {
+          "shading": 2,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": 61,
+      "name": "Cedar 38",
+      "parent": 23,
+      "transform": {
+        "position": [
+          12,
+          -0.7942164362218198,
+          23
+        ],
+        "scale": [
+          1.8384578955151853,
+          1.8384578955151853,
+          1.8384578955151853
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 4,
+        "model": "cedar.obj",
+        "material": {
+          "shading": 2,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": 62,
+      "name": "Cedar 39",
+      "parent": 23,
+      "transform": {
+        "position": [
+          12,
+          -1.4871866740769508,
+          -42
+        ],
+        "scale": [
+          0.9190360963751005,
+          0.9190360963751005,
+          0.9190360963751005
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 4,
+        "model": "cedar.obj",
+        "material": {
+          "shading": 2,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": 63,
+      "name": "Cedar 40",
+      "parent": 23,
+      "transform": {
+        "position": [
+          -34,
+          -1.7617820585267587,
+          20
+        ],
+        "scale": [
+          1.5373672500020374,
+          1.5373672500020374,
+          1.5373672500020374
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 4,
+        "model": "cedar.obj",
+        "material": {
+          "shading": 2,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": 64,
+      "name": "Cedar 41",
+      "parent": 23,
+      "transform": {
+        "position": [
+          16,
+          -2.132441987695799,
+          4
+        ],
+        "scale": [
+          1.2656571373642553,
+          1.2656571373642553,
+          1.2656571373642553
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 4,
+        "model": "cedar.obj",
+        "material": {
+          "shading": 2,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": 65,
+      "name": "Cedar 42",
+      "parent": 23,
+      "transform": {
+        "position": [
+          -24,
+          -0.5174196690107364,
+          -36
+        ],
+        "scale": [
+          1.8647926955425898,
+          1.8647926955425898,
+          1.8647926955425898
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 4,
+        "model": "cedar.obj",
+        "material": {
+          "shading": 2,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": 66,
+      "name": "Cedar 43",
+      "parent": 23,
+      "transform": {
+        "position": [
+          -5,
+          -1.2782869440386389,
+          33
+        ],
+        "scale": [
+          2.243881135545224,
+          2.243881135545224,
+          2.243881135545224
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 4,
+        "model": "cedar.obj",
+        "material": {
+          "shading": 2,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": 67,
+      "name": "Cedar 44",
+      "parent": 23,
+      "transform": {
+        "position": [
+          28,
+          -1.821071975520776,
+          -22
+        ],
+        "scale": [
+          0.8270691836905194,
+          0.8270691836905194,
+          0.8270691836905194
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 4,
+        "model": "cedar.obj",
+        "material": {
+          "shading": 2,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": 68,
+      "name": "Cedar 45",
+      "parent": 23,
+      "transform": {
+        "position": [
+          -38,
+          -1.392352515302919,
+          -3
+        ],
+        "scale": [
+          1.6179527378120395,
+          1.6179527378120395,
+          1.6179527378120395
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 4,
+        "model": "cedar.obj",
+        "material": {
+          "shading": 2,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": 69,
+      "name": "Cedar 46",
+      "parent": 23,
+      "transform": {
+        "position": [
+          30,
+          -0.5322774595911539,
+          33
+        ],
+        "scale": [
+          1.7961026906410713,
+          1.7961026906410713,
+          1.7961026906410713
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 4,
+        "model": "cedar.obj",
+        "material": {
+          "shading": 2,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": 70,
+      "name": "Cedar 47",
+      "parent": 23,
+      "transform": {
+        "position": [
+          1,
+          -3.1676886413415604,
+          -43
+        ],
+        "scale": [
+          0.8930385345733504,
+          0.8930385345733504,
+          0.8930385345733504
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 4,
+        "model": "cedar.obj",
+        "material": {
+          "shading": 2,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": 71,
+      "name": "Cedar 48",
+      "parent": 23,
+      "transform": {
+        "position": [
+          -28,
+          -2.626609746813255,
+          29
+        ],
+        "scale": [
+          1.159971286788178,
+          1.159971286788178,
+          1.159971286788178
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 4,
+        "model": "cedar.obj",
+        "material": {
+          "shading": 2,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": 72,
+      "name": "Cedar 49",
+      "parent": 23,
+      "transform": {
+        "position": [
+          17,
+          -2.540045411698915,
+          -1
+        ],
+        "scale": [
+          2.0118206859824905,
+          2.0118206859824905,
+          2.0118206859824905
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 4,
+        "model": "cedar.obj",
+        "material": {
+          "shading": 2,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": 73,
+      "name": "Cedar 50",
+      "parent": 23,
+      "transform": {
+        "position": [
+          -35,
+          -2.322719112406247,
+          -29
+        ],
+        "scale": [
+          2.3330412566992935,
+          2.3330412566992935,
+          2.3330412566992935
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 4,
+        "model": "cedar.obj",
+        "material": {
+          "shading": 2,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": 74,
+      "name": "Cedar 51",
+      "parent": 23,
+      "transform": {
+        "position": [
+          3,
+          -1.8221225996085044,
+          25
+        ],
+        "scale": [
+          2.3239126337969553,
+          2.3239126337969553,
+          2.3239126337969553
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 4,
+        "model": "cedar.obj",
+        "material": {
+          "shading": 2,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": 75,
+      "name": "Cedar 52",
+      "parent": 23,
+      "transform": {
+        "position": [
+          23,
+          -1.7079188217796157,
+          -31
+        ],
+        "scale": [
+          1.8978806570095872,
+          1.8978806570095872,
+          1.8978806570095872
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 4,
+        "model": "cedar.obj",
+        "material": {
+          "shading": 2,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": 76,
+      "name": "Cedar 53",
+      "parent": 23,
+      "transform": {
+        "position": [
+          -45,
+          -1.6975597381683478,
+          8
+        ],
+        "scale": [
+          2.1390524586550903,
+          2.1390524586550903,
+          2.1390524586550903
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 4,
+        "model": "cedar.obj",
+        "material": {
+          "shading": 2,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": 77,
+      "name": "Cedar 54",
+      "parent": 23,
+      "transform": {
+        "position": [
+          12,
+          -3.162442164260419,
+          7
+        ],
+        "scale": [
+          1.7953760189876968,
+          1.7953760189876968,
+          1.7953760189876968
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 4,
+        "model": "cedar.obj",
+        "material": {
+          "shading": 2,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": 78,
+      "name": "Cedar 55",
+      "parent": 23,
+      "transform": {
+        "position": [
+          -9,
+          -2.9602707799147305,
+          -35
+        ],
+        "scale": [
+          1.8485892064544593,
+          1.8485892064544593,
+          1.8485892064544593
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 4,
+        "model": "cedar.obj",
+        "material": {
+          "shading": 2,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": 79,
+      "name": "Cedar 56",
+      "parent": 23,
+      "transform": {
+        "position": [
+          -12,
+          -2.270775439167081,
+          23
+        ],
+        "scale": [
+          2.3368592012519493,
+          2.3368592012519493,
+          2.3368592012519493
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 4,
+        "model": "cedar.obj",
+        "material": {
+          "shading": 2,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": 80,
+      "name": "Cedar 57",
+      "parent": 23,
+      "transform": {
+        "position": [
+          18,
+          -2.708230193329989,
+          -6
+        ],
+        "scale": [
+          2.1258201373747285,
+          2.1258201373747285,
+          2.1258201373747285
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 4,
+        "model": "cedar.obj",
+        "material": {
+          "shading": 2,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": 81,
+      "name": "Cedar 58",
+      "parent": 23,
+      "transform": {
+        "position": [
+          -18,
+          -1.315774550413321,
+          -8
+        ],
+        "scale": [
+          0.9600406748172512,
+          0.9600406748172512,
+          0.9600406748172512
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 4,
+        "model": "cedar.obj",
+        "material": {
+          "shading": 2,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": 82,
+      "name": "Cedar 59",
+      "parent": 23,
+      "transform": {
+        "position": [
+          6,
+          -2.5573023773117636,
+          14
+        ],
+        "scale": [
+          2.235100967333574,
+          2.235100967333574,
+          2.235100967333574
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 4,
+        "model": "cedar.obj",
+        "material": {
+          "shading": 2,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": 83,
+      "name": "Cedar 60",
+      "parent": 23,
+      "transform": {
+        "position": [
+          4,
+          -2.5975968249168497,
+          -12
+        ],
+        "scale": [
+          1.2624744458707968,
+          1.2624744458707968,
+          1.2624744458707968
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 4,
+        "model": "cedar.obj",
+        "material": {
+          "shading": 2,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": 84,
+      "name": "Cedar 61",
+      "parent": 23,
+      "transform": {
+        "position": [
+          -38,
+          -2.1722518736622964,
+          19
+        ],
+        "scale": [
+          1.2933683041308786,
+          1.2933683041308786,
+          1.2933683041308786
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 4,
+        "model": "cedar.obj",
+        "material": {
+          "shading": 2,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": 85,
+      "name": "Cedar 62",
+      "parent": 23,
+      "transform": {
+        "position": [
+          48,
+          -3.7759106149149133,
+          15
+        ],
+        "scale": [
+          2.1358874812334623,
+          2.1358874812334623,
+          2.1358874812334623
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 4,
+        "model": "cedar.obj",
+        "material": {
+          "shading": 2,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": 86,
+      "name": "Cedar 63",
+      "parent": 23,
+      "transform": {
+        "position": [
+          -15,
+          -1.1240234596638157,
+          -26
+        ],
+        "scale": [
+          1.910771616385916,
+          1.910771616385916,
+          1.910771616385916
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 4,
+        "model": "cedar.obj",
+        "material": {
+          "shading": 2,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": 87,
+      "name": "Cedar 64",
+      "parent": 23,
+      "transform": {
+        "position": [
+          -10,
+          -1.6740161337224555,
+          45
+        ],
+        "scale": [
+          1.8946713603489556,
+          1.8946713603489556,
+          1.8946713603489556
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 4,
+        "model": "cedar.obj",
+        "material": {
+          "shading": 2,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": 88,
+      "name": "Cedar 65",
+      "parent": 23,
+      "transform": {
+        "position": [
+          42,
+          -2.636786656726689,
+          -28
+        ],
+        "scale": [
+          1.2955597466178375,
+          1.2955597466178375,
+          1.2955597466178375
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "mesh": {
+        "shape": 4,
+        "model": "cedar.obj",
+        "material": {
+          "shading": 2,
+          "color": [
+            1,
+            1,
+            1,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "id": 89,
+      "name": "Sun",
+      "parent": 0,
+      "transform": {
+        "position": [
+          3,
+          7,
+          -4
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "rotation": [
+          -51,
+          -31,
+          0
+        ]
+      },
+      "light": {
+        "intensity": 1.45,
+        "color": [
+          1,
+          0.91,
+          0.74
+        ]
+      }
+    },
+    {
+      "id": 90,
+      "name": "Firelight",
+      "parent": 0,
+      "transform": {
+        "position": [
+          -3.7,
+          1.4,
+          -2.1
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "light": {
+        "type": 1,
+        "intensity": 4,
+        "color": [
+          1,
+          0.21,
+          0.03
+        ],
+        "range": 4
+      }
+    },
+    {
+      "id": 91,
+      "name": "Health frame",
+      "parent": 0,
+      "transform": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "ui": {
+        "type": 3,
+        "offset": [
+          20,
+          20
+        ],
+        "size": [
+          226,
+          76
+        ],
+        "color": [
+          0.048,
+          0.052,
+          0.11,
+          0.84
+        ]
+      }
+    },
+    {
+      "id": 92,
+      "name": "Status",
+      "parent": 0,
+      "transform": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "ui": {
+        "text": "Third person",
+        "offset": [
+          37,
+          32
+        ],
+        "anchor": [
+          0,
+          0
+        ],
+        "fontSize": 18
+      }
+    },
+    {
+      "id": 93,
+      "name": "Health",
+      "parent": 0,
+      "transform": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "ui": {
+        "type": 4,
+        "offset": [
+          37,
+          65
+        ],
+        "size": [
+          192,
+          12
+        ],
+        "color": [
+          0.26,
+          0.91,
+          0.69,
+          1
+        ],
+        "value": 1
+      }
+    },
+    {
+      "id": 94,
+      "name": "Aim",
+      "parent": 0,
+      "transform": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "ui": {
+        "type": 1,
+        "offset": [
+          -6,
+          -6
+        ],
+        "anchor": [
+          0.5,
+          0.5
+        ],
+        "size": [
+          12,
+          12
+        ],
+        "image": "mote.png"
+      }
+    },
+    {
+      "id": 95,
+      "name": "Hints frame",
+      "parent": 0,
+      "transform": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "ui": {
+        "type": 3,
+        "anchor": [
+          0.5,
+          1
+        ],
+        "offset": [
+          -295,
+          -65
+        ],
+        "size": [
+          590,
+          43
+        ],
+        "color": [
+          0.04,
+          0.04,
+          0.08,
+          0.84
+        ]
+      }
+    },
+    {
+      "id": 96,
+      "name": "Controls",
+      "parent": 0,
+      "transform": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "ui": {
+        "text": "WASD   Move      Space   Jump      V   Camera      E   Crystal      Esc   Pause",
+        "offset": [
+          -276,
+          -53
+        ],
+        "anchor": [
+          0.5,
+          1
+        ],
+        "fontSize": 16
+      }
+    },
+    {
+      "id": 97,
+      "name": "Pause menu",
+      "parent": 0,
+      "transform": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": 98,
+      "name": "Backdrop",
+      "parent": 97,
+      "transform": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "ui": {
+        "type": 3,
+        "text": "",
+        "action": "",
+        "anchor": [
+          0.5,
+          0.5
+        ],
+        "offset": [
+          -155.0,
+          -108
+        ],
+        "size": [
+          310,
+          216
+        ],
+        "color": [
+          0.045,
+          0.044,
+          0.094,
+          0.96
+        ],
+        "pauseOnly": true
+      }
+    },
+    {
+      "id": 99,
+      "name": "Heading",
+      "parent": 97,
+      "transform": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "ui": {
+        "type": 0,
+        "text": "Paused",
+        "action": "",
+        "anchor": [
+          0.5,
+          0.5
+        ],
+        "offset": [
+          -36.0,
+          -83
+        ],
+        "size": [
+          72,
+          28
+        ],
+        "color": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "pauseOnly": true
+      }
+    },
+    {
+      "id": 100,
+      "name": "Continue",
+      "parent": 97,
+      "transform": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "ui": {
+        "type": 2,
+        "text": "Resume",
+        "action": "resume",
+        "anchor": [
+          0.5,
+          0.5
+        ],
+        "offset": [
+          -122.0,
+          -33
+        ],
+        "size": [
+          244,
+          46
+        ],
+        "color": [
+          0.4,
+          0.27,
+          0.87,
+          1
+        ],
+        "pauseOnly": true
+      }
+    },
+    {
+      "id": 101,
+      "name": "Start over",
+      "parent": 97,
+      "transform": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ]
+      },
+      "ui": {
+        "type": 2,
+        "text": "Restart",
+        "action": "restart",
+        "anchor": [
+          0.5,
+          0.5
+        ],
+        "offset": [
+          -122.0,
+          27
+        ],
+        "size": [
+          244,
+          46
+        ],
+        "color": [
+          0.19,
+          0.18,
+          0.28,
+          1
+        ],
+        "pauseOnly": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+# LeakSanitizer suppressions for desktop/GLFW dependencies initialized on Wayland.
+# Vaelith code is still checked; these libraries keep process-lifetime caches.
+leak:libfontconfig
+leak:libdbus-1
+leak:libglib-2.0
+leak:libgobject-2.0
+leak:libgdk-3
+leak:libgtk-3
+leak:libdecor
+leak:libglfw
+leak:libwayland-client
+leak:libwayland-server
+leak:libexpat
+leak:libpango
+leak:libatspi
+leak:libatk-bridge

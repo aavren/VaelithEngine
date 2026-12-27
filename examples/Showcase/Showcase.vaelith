@@ -1,0 +1,10 @@
+{
+  "format": "vaelith.project",
+  "version": 1,
+  "name": "Showcase",
+  "assets": "assets",
+  "defaultScene": "main.scene",
+  "width": 1280,
+  "height": 720,
+  "vsync": true
+}

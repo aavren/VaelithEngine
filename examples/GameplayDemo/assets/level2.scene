@@ -1,0 +1,293 @@
+{
+  "format": "vaelith.scene",
+  "version": 1,
+  "name": "Crystal Vault",
+  "nextId": 7,
+  "graphics": {
+    "sky": [
+      0.06,
+      0.09,
+      0.16
+    ],
+    "ambient": [
+      0.22,
+      0.22,
+      0.24
+    ],
+    "exposure": 1.0,
+    "gamma": 2.2,
+    "bloom": 0.15,
+    "vignette": 0.12,
+    "toneMapping": true,
+    "fxaa": true,
+    "shadowSize": 1024
+  },
+  "gravity": [
+    0,
+    -9.81,
+    0
+  ],
+  "entities": [
+    {
+      "id": 1,
+      "name": "Camera",
+      "parent": 0,
+      "transform": {
+        "position": [
+          0,
+          5,
+          11
+        ],
+        "rotation": [
+          -24,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "camera": {
+        "primary": true,
+        "fov": 55
+      }
+    },
+    {
+      "id": 2,
+      "name": "Sun",
+      "parent": 0,
+      "transform": {
+        "position": [
+          0,
+          8,
+          0
+        ],
+        "rotation": [
+          -50,
+          -30,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "light": {
+        "type": 0,
+        "color": [
+          1,
+          0.96,
+          0.88
+        ],
+        "intensity": 2.2,
+        "shadows": true
+      }
+    },
+    {
+      "id": 3,
+      "name": "Ground",
+      "parent": 0,
+      "transform": {
+        "position": [
+          0,
+          -0.5,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          30,
+          1,
+          30
+        ]
+      },
+      "mesh": {
+        "shape": 0,
+        "material": {
+          "shading": 0,
+          "color": [
+            0.18,
+            0.28,
+            0.32,
+            1
+          ]
+        }
+      },
+      "collider": {
+        "type": 0,
+        "size": [
+          1,
+          1,
+          1
+        ],
+        "layer": 1,
+        "mask": 65535
+      },
+      "body": {
+        "type": 0
+      }
+    },
+    {
+      "id": 4,
+      "name": "Player",
+      "parent": 0,
+      "transform": {
+        "position": [
+          -4,
+          1,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "mesh": {
+        "shape": 3,
+        "material": {
+          "shading": 0,
+          "color": [
+            0.95,
+            0.55,
+            0.15,
+            1
+          ]
+        }
+      },
+      "body": {
+        "type": 1,
+        "friction": 0.2,
+        "lockRotation": true
+      },
+      "collider": {
+        "type": 2,
+        "size": [
+          0.8,
+          1.8,
+          0.8
+        ],
+        "layer": 1,
+        "mask": 65535
+      },
+      "character": {
+        "walkSpeed": 4.5,
+        "runSpeed": 7.5,
+        "jumpSpeed": 5.8,
+        "acceleration": 40,
+        "airControl": 0.4
+      },
+      "script": {
+        "path": "player.lua"
+      }
+    },
+    {
+      "id": 5,
+      "name": "Goal",
+      "parent": 0,
+      "transform": {
+        "position": [
+          4,
+          1.2,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1.5,
+          2,
+          0.2
+        ]
+      },
+      "mesh": {
+        "shape": 1,
+        "material": {
+          "shading": 0,
+          "color": [
+            1,
+            0.8,
+            0.25,
+            1
+          ],
+          "emission": 0.7
+        }
+      },
+      "collider": {
+        "type": 0,
+        "size": [
+          1,
+          1,
+          1
+        ],
+        "trigger": true,
+        "layer": 1,
+        "mask": 65535
+      },
+      "script": {
+        "path": "goal.lua"
+      }
+    },
+    {
+      "id": 6,
+      "name": "Crate",
+      "parent": 0,
+      "prefab": "crate.prefab",
+      "transform": {
+        "position": [
+          -1,
+          0.5,
+          2
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "mesh": {
+        "shape": 0,
+        "material": {
+          "shading": 0,
+          "color": [
+            0.5,
+            0.35,
+            0.2,
+            1
+          ]
+        }
+      },
+      "collider": {
+        "type": 0,
+        "size": [
+          1,
+          1,
+          1
+        ],
+        "layer": 1,
+        "mask": 65535
+      },
+      "body": {
+        "type": 0
+      }
+    }
+  ]
+}

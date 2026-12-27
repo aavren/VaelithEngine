@@ -2,7 +2,9 @@
 #include <array>
 #include <filesystem>
 #include <glm/glm.hpp>
+#include <map>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace vae {
@@ -34,5 +36,11 @@ struct Input {
     std::array<bool, 8> buttons{}, clicked{};
     glm::vec2 mouse{0}, delta{0}, viewport{1};
     float wheel = 0;
+    std::string text; // printable characters typed this frame
 };
+// Resolve a friendly key name such as "W", "space" or "leftshift" to a GLFW key code.
+// Returns -1 for unknown names.
+int keyCodeFromName(std::string_view name);
+// Built-in action bindings used when a project does not override them.
+std::map<std::string, std::vector<std::string>> defaultInputActions();
 } // namespace vae

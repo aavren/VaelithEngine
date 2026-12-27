@@ -76,6 +76,9 @@ void files(const fs::path& dir) {
     e.emitter.emplace().shape = EmissionShape::Sphere;
     e.animator.emplace().speed = 3;
     e.script.emplace().path = "spin.lua";
+    e.network.emplace().id = 17;
+    e.network->owner = 2;
+    e.network->interpolate = false;
     e.terrain.emplace().seed = 57;
     e.ui.emplace().text = "Save me!";
     auto gone = scene.create().id;
@@ -86,7 +89,8 @@ void files(const fs::path& dir) {
     auto& r = *restored.find(e.id);
     check(r.parent == 1 && r.mesh->material.texture == "sky.png" && r.collider->trigger &&
               r.tilemap->tiles[0] == 3 && r.ui->text == "Save me!" && r.terrain->seed == 57 && r.listener &&
-              r.body->mass == 4 && r.animator->speed == 3,
+              r.body->mass == 4 && r.animator->speed == 3 && r.network && r.network->id == 17 &&
+              r.network->owner == 2 && !r.network->interpolate,
           "component persistence");
     check(restored.create().id > gone, "deleted ID reused after save");
     auto prefab = p.root() / "test.prefab";

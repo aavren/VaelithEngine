@@ -44,13 +44,48 @@ if(EXISTS "${PROJECT_SOURCE_DIR}/runtime/main.cpp")
     vaelith_app(vaelith_runtime runtime/main.cpp)
 endif()
 
+vaelith_app(vaelith_network examples/Multiplayer/main.cpp)
+
 if(BUILD_TESTING)
-    foreach(name core gameplay graphics network window terrain)
+    set(VAELITH_TEST_ENVIRONMENT "${VAELITH_TEST_ENVIRONMENT}")
+    if(VAELITH_SANITIZE)
+        list(APPEND VAELITH_TEST_ENVIRONMENT
+            "LSAN_OPTIONS=suppressions=${PROJECT_SOURCE_DIR}/cmake/lsan.supp")
+    endif()
+    foreach(name core console gameplay graphics network window terrain)
         if(EXISTS "${PROJECT_SOURCE_DIR}/tests/${name}.cpp")
             vaelith_app(${name}_tests tests/${name}.cpp)
             add_test(NAME ${name} COMMAND ${name}_tests)
             set_tests_properties(${name} PROPERTIES WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}"
-                ENVIRONMENT "ALSOFT_DRIVERS=null" TIMEOUT 90)
+                ENVIRONMENT "${VAELITH_TEST_ENVIRONMENT}" TIMEOUT 90)
         endif()
     endforeach()
+    if(TARGET vaelith_editor)
+        add_test(NAME editor_smoke COMMAND vaelith_editor --hidden --smoke --frames 18)
+        set_tests_properties(editor_smoke PROPERTIES WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}"
+            ENVIRONMENT "${VAELITH_TEST_ENVIRONMENT}" TIMEOUT 90)
+    endif()
+    if(TARGET vaelith_runtime)
+        add_test(NAME runtime_smoke COMMAND vaelith_runtime --hidden --smoke --frames 24 --project
+            "${PROJECT_SOURCE_DIR}/examples/Showcase/Showcase.vaelith")
+        set_tests_properties(runtime_smoke PROPERTIES WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}"
+            ENVIRONMENT "${VAELITH_TEST_ENVIRONMENT}" TIMEOUT 90)
+        add_test(NAME gameplay_runtime_smoke COMMAND vaelith_runtime --hidden --smoke --frames 24
+            --physics-debug --profiler --project
+            "${PROJECT_SOURCE_DIR}/examples/GameplayDemo/GameplayDemo.vaelith")
+        set_tests_properties(gameplay_runtime_smoke PROPERTIES WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}"
+            ENVIRONMENT "${VAELITH_TEST_ENVIRONMENT}" TIMEOUT 90)
+        find_package(Python3 COMPONENTS Interpreter)
+        if(Python3_FOUND)
+            add_test(NAME export_smoke COMMAND "${Python3_EXECUTABLE}"
+                "${PROJECT_SOURCE_DIR}/tools/export_smoke.py" "$<TARGET_FILE:vaelith_runtime>")
+            set_tests_properties(export_smoke PROPERTIES WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}"
+                ENVIRONMENT "${VAELITH_TEST_ENVIRONMENT}" TIMEOUT 150)
+        endif()
+    endif()
+    if(TARGET vaelith_network)
+        add_test(NAME network_smoke COMMAND vaelith_network --hidden --smoke --frames 90)
+        set_tests_properties(network_smoke PROPERTIES WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}"
+            ENVIRONMENT "${VAELITH_TEST_ENVIRONMENT}" TIMEOUT 90)
+    endif()
 endif()

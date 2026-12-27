@@ -2,12 +2,38 @@
 #include "engine/core/Core.hpp"
 #include "engine/scene/Scene.hpp"
 namespace vae {
+struct ProjectGraphics {
+    int shadowSize = 1024, shadowCascades = 3;
+    float shadowDistance = 70;
+    float bloom = 0.12f, exposure = 1, gamma = 2.2f, vignette = 0.15f;
+    glm::vec3 ambient{0.16f};
+    float ssaoRadius = 1.0f, ssaoStrength = 0.6f;
+    float fogDensity = 0, fogStart = 40;
+    glm::vec3 fogColor{0.55f, 0.65f, 0.78f};
+    float objectCullDistance = 0;
+    bool fxaa = false, toneMapping = true, ssao = false;
+};
+struct ProjectAudio {
+    float master = 1, music = 0.7f, effects = 0.8f;
+};
+struct ProjectPhysics {
+    glm::vec3 gravity{0, -9.81f, 0};
+    int tickRate = 60;
+};
+struct ProjectNetwork {
+    int port = 27200, tickRate = 30;
+};
 // File operations throw std::runtime_error with details. Only replace live state after success.
 struct Project {
     fs::path file; // absolute .vaelith file
     std::string name = "New Project", assets = "assets", defaultScene = "main.scene";
     int width = 1280, height = 720;
     bool vsync = true;
+    ProjectGraphics graphics;
+    ProjectAudio audio;
+    ProjectPhysics physics;
+    ProjectNetwork network;
+    std::map<std::string, std::vector<std::string>> inputActions = defaultInputActions();
     fs::path root() const { return file.parent_path() / assets; }
     fs::path start() const { return root() / defaultScene; }
     void save() const;
@@ -17,10 +43,16 @@ struct Project {
 Scene starterScene();
 void saveScene(const Scene&, const fs::path&);
 Scene loadScene(const fs::path&);
+void carryPersistent(Scene& from, Scene& to);
 std::string serialize(const Scene&);
 Scene deserialize(const std::string&);
 void saveMaterial(const Material&, const fs::path&);
 Material loadMaterial(const fs::path&);
+struct PrefabOverrides {
+    std::optional<std::string> name;
+    std::optional<Transform> transform;
+};
 void savePrefab(const Scene&, Id, const fs::path&);
-Id instantiate(Scene&, const fs::path&);
+Id instantiate(Scene&, const fs::path&, const PrefabOverrides& = {}, const fs::path& assetsRoot = {});
+bool updatePrefabInstance(Scene&, Id root, const fs::path&);
 } // namespace vae
