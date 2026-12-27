@@ -45,7 +45,7 @@ if(EXISTS "${PROJECT_SOURCE_DIR}/runtime/main.cpp")
 endif()
 
 if(BUILD_TESTING)
-    foreach(name core gameplay graphics network window)
+    foreach(name core gameplay graphics network window terrain)
         if(EXISTS "${PROJECT_SOURCE_DIR}/tests/${name}.cpp")
             vaelith_app(${name}_tests tests/${name}.cpp)
             add_test(NAME ${name} COMMAND ${name}_tests)
