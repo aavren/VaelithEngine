@@ -120,6 +120,13 @@ struct NativeScript::Impl final : vaelith::Host {
         if (auto* entity = game.scene.find(target); entity && entity->body)
             entity->body->velocity = value;
     }
+    void moveHorizontal(ObjectId target, float x, float z) override {
+        auto* entity = game.scene.find(target);
+        if (entity && entity->body && entity->body->type == BodyType::Dynamic) {
+            entity->body->velocity.x = x;
+            entity->body->velocity.z = z;
+        }
+    }
     bool move(ObjectId target, Vec3 direction, bool run) override {
         return game.physics.characterMove(target, direction, run);
     }

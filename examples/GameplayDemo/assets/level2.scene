@@ -189,7 +189,7 @@
         "airControl": 0.4
       },
       "script": {
-        "path": "player.lua"
+        "path": "player.cpp"
       }
     },
     {
@@ -238,7 +238,7 @@
         "mask": 65535
       },
       "script": {
-        "path": "goal.lua"
+        "path": "goal.cpp"
       }
     },
     {

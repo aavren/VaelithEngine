@@ -99,6 +99,7 @@ struct Object {
     std::string Text() const;
     void SetProgress(float value) const;
     void SetVelocity(Vec3 velocity) const;
+    void Move(float x, float z) const;
     bool MoveCharacter(Vec3 direction, bool run = false) const;
     bool Jump(float speed = 0) const;
     void PlayAudio() const;
@@ -118,6 +119,7 @@ struct Host {
     virtual std::string text(ObjectId) = 0;
     virtual void progress(ObjectId, float) = 0;
     virtual void velocity(ObjectId, Vec3) = 0;
+    virtual void moveHorizontal(ObjectId, float, float) = 0;
     virtual bool move(ObjectId, Vec3, bool) = 0;
     virtual bool jump(ObjectId, float) = 0;
     virtual void audio(ObjectId, bool) = 0;
@@ -170,6 +172,9 @@ inline void Object::SetProgress(float value) const {
 }
 inline void Object::SetVelocity(Vec3 value) const {
     vaelith::host->velocity(id, value);
+}
+inline void Object::Move(float x, float z) const {
+    vaelith::host->moveHorizontal(id, x, z);
 }
 inline bool Object::MoveCharacter(Vec3 direction, bool run) const {
     return vaelith::host->move(id, direction, run);

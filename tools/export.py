@@ -54,6 +54,8 @@ def export(project, destination, player):
             shutil.copytree(ROOT / folder, stage / folder)
         shutil.copytree(ROOT / 'third_party/licenses', stage / 'licenses')
         shutil.copy2(ROOT / 'third_party/glad/LICENSE', stage / 'licenses/glad.txt')
+        (stage / 'docs').mkdir()
+        shutil.copy2(ROOT / 'docs/vaelith.png', stage / 'docs/vaelith.png')
         shutil.copy2(ROOT / 'docs/Dependencies.md', stage / 'DEPENDENCIES.md')
         (stage / 'README.txt').write_text(
             f"{metadata['name']}\n\nRun ./play on Linux with OpenGL 4.6.\n"

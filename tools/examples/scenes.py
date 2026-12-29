@@ -105,7 +105,7 @@ def showcase():
     lights=s.add('Lighting')
     s.add('Key light',(3,5,4),rot=(-48,36,0),parent=lights,light=dict(intensity=1.65,color=(1,.86,.75)))
     s.add('Orbit light',(3.5,1,0),parent=lights,light=dict(type=1,color=(.25,.36,1),intensity=4.5,range=7),
-          script=dict(path='orbit.lua'))
+          script=dict(path='orbit.cpp'))
     s.add('Rim light',(-3,4,-3),rot=(-30,-136,0),parent=lights,
           light=dict(type=2,color=(.97,.28,.7),intensity=7,range=11,angle=46))
     eye=(3.45,5.95,11.9)
@@ -131,13 +131,13 @@ def sandbox():
            material=dict(texture='basalt.png',normalMap='basalt_normal.png',tiling=(3,3)),
            collider={},body=dict(type=0))
     s.mesh('Player',MODEL,(0,1,2),(1,1,1),WHITE,TOON,'rover.obj',
-           body=dict(lockRotation=True),collider=dict(type=2,size=(.8,1.8,.8)),script=dict(path='player.lua'),
+           body=dict(lockRotation=True),collider=dict(type=2,size=(.8,1.8,.8)),script=dict(path='player.cpp'),
            audio=dict(clip='jump.wav',playOnStart=False,volume=.72))
     s.add('Camera',(.8,2.3,5.75),rot=(-10,7,0),camera=dict(fov=65,farClip=160),listener=True,
           audio=dict(clip='drift.wav',loop=True,spatial=False,music=True,volume=.35))
     s.mesh('Spinner',MODEL,(0,1.1,-.77),(1.2,1.55,1.2),AQUA,TOON,'quartz.obj',
            material=dict(emission=.26),collider=dict(size=(.75,1.15,.75)),body=dict(type=2),
-           script=dict(path='spin.lua'),emitter=dict(shape=2,rate=42,lifetime=1.8,velocity=(0,1.35,0),
+           script=dict(path='spin.cpp'),emitter=dict(shape=2,rate=42,lifetime=1.8,velocity=(0,1.35,0),
            texture='mote.png',startColor=(.2,2,2.6,.9),endColor=(.38,.2,1,0),spread=.59,startSize=.19))
     props=s.add('Physics props')
     for i in range(8):
@@ -180,7 +180,7 @@ def two_d():
     s.add('Camera',(0,0,10),camera=dict(orthographic=True,orthoHeight=10))
     s.add('Dusk',(0,0,-3),(20,10,1),sprite=dict(texture='dusk.png',layer=-8))
     s.add('Hero',(-6,-2.5,0),sprite=dict(texture='courier.png',columns=4,fps=6,layer=3),
-          body=dict(lockRotation=True,friction=0),collider=dict(size=(.72,.96,1)),script=dict(path='player.lua'))
+          body=dict(lockRotation=True,friction=0),collider=dict(size=(.72,.96,1)),script=dict(path='player.cpp'))
     s.add('Floor',(0,-4,0),tilemap=dict(texture='tiles.png',width=20,height=2,columns=4,tiles=[1,2]*10+[0]*20),
           collider=dict(size=(20,2,1)))
     for i,(x,y) in enumerate([(-3.3,-2.1),(.1,-.72),(3.6,.6)]):

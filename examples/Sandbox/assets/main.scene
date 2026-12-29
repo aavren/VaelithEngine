@@ -145,7 +145,7 @@
         ]
       },
       "script": {
-        "path": "player.lua"
+        "path": "player.cpp"
       },
       "audio": {
         "clip": "jump.wav",
@@ -233,7 +233,7 @@
         "type": 2
       },
       "script": {
-        "path": "spin.lua"
+        "path": "spin.cpp"
       },
       "emitter": {
         "shape": 2,

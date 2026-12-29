@@ -1,6 +1,6 @@
 # Gameplay
 
-The editor and standalone player both run [Simulation](../engine/game/Simulation.cpp). A play session owns its Bullet world, Lua states, audio resources and particles. The editor runs it on a copy of the scene so stopping play restores the authored version.
+The editor and standalone player both run [Simulation](../engine/game/Simulation.cpp). A play session owns its Bullet world, script instances, audio resources and particles. The editor runs it on a copy of the scene so stopping play restores the authored version.
 
 ## Try the examples
 
@@ -8,16 +8,18 @@ Open a project from `examples` in the editor and press F5. Click the Game panel 
 
 | Project | Controls | Scripts |
 | --- | --- | --- |
-| Sandbox | WASD moves, Shift runs, mouse looks, Space jumps, V switches views and E toggles the spinner under the camera's aim. | [player.lua](../examples/Sandbox/assets/player.lua) and [spin.lua](../examples/Sandbox/assets/spin.lua) |
-| TwoD | A and D or arrow keys move. Space or Up jumps. Collect three stars and press R to replay. Falling below the course respawns the hero. | [player.lua](../examples/TwoD/assets/player.lua) |
-| Showcase | A point light orbits the scene. The script runs automatically. | [orbit.lua](../examples/Showcase/assets/orbit.lua) |
-| GameplayDemo | WASD or arrows move, Shift runs, Space jumps and R resets. Collect both gems, enter the purple gate and reach the golden goal in the Crystal Vault. The HUD and score survive the scene change. | [player.lua](../examples/GameplayDemo/assets/player.lua), [gem.lua](../examples/GameplayDemo/assets/gem.lua), [portal.lua](../examples/GameplayDemo/assets/portal.lua), [goal.lua](../examples/GameplayDemo/assets/goal.lua) |
+| Sandbox | WASD moves, Shift runs, mouse looks, Space jumps, V switches views and E toggles the spinner under the camera's aim. | [player.cpp](../examples/Sandbox/assets/player.cpp) and [spin.cpp](../examples/Sandbox/assets/spin.cpp) |
+| TwoD | A and D or arrow keys move. Space or Up jumps. Collect three stars and press R to replay. Falling below the course respawns the hero. | [player.cpp](../examples/TwoD/assets/player.cpp) |
+| Showcase | A point light orbits the scene. The script runs automatically. | [orbit.cpp](../examples/Showcase/assets/orbit.cpp) |
+| GameplayDemo | WASD or arrows move, Shift runs, Space jumps and R resets. Collect both gems, enter the purple gate and reach the golden goal in the Crystal Vault. The HUD and score survive the scene change. | [player.cpp](../examples/GameplayDemo/assets/player.cpp), [gem.cpp](../examples/GameplayDemo/assets/gem.cpp), [portal.cpp](../examples/GameplayDemo/assets/portal.cpp), [goal.cpp](../examples/GameplayDemo/assets/goal.cpp) |
 
 In Sandbox, the camera follows the player's right shoulder. A new collision with a ball or crate costs 20% health. The bar recovers after 1.5 seconds without another hit. Running out of health or falling below the terrain returns the player to the starting position.
 
-GameplayDemo combines character control, project input actions, trigger contacts, a prefab crate, a two-scene switch, a persistent HUD entity and project settings. The persistent HUD stores its text in the scene component; scripts restart with fresh Lua state when the scene changes, so durable state belongs in entities or components as the demo does with `get_text` and `set_text`.
+GameplayDemo combines character control, project input actions, trigger contacts, a prefab crate, a two-scene switch, a persistent HUD entity and project settings. The persistent HUD stores its text in the scene component; scripts restart with fresh state when the scene changes, so durable state belongs in entities or components as the demo does with `Text()` and `SetText()`.
 
-## Write a script
+## Lua compatibility
+
+For C++ scripts see [Getting started](../GETTING_STARTED.md).
 
 Save this as `spin.lua` under the project's asset directory. Give a cube a Script component with the path `spin.lua` and press Play. For a solid rotating obstacle, give it a box collider and a kinematic Rigidbody.
 

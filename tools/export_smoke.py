@@ -35,7 +35,9 @@ def main():
             print("Export smoke failed while running the packaged player.", file=sys.stderr)
             return 1
         expected = destination / "assets" / "main.scene"
-        if not expected.is_file() or not (destination / "game.vaelith").is_file():
+        if (not expected.is_file() or not (destination / "game.vaelith").is_file()
+                or not (destination / ".vaelith-native" / "player.cpp.so").is_file()
+                or "[error]" in launch.stderr):
             print("Export smoke: packaged assets are incomplete.", file=sys.stderr)
             return 1
         print("Export smoke passed: GameplayDemo exported and the packaged player ran 30 frames.")

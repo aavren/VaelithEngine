@@ -189,7 +189,7 @@
         "airControl": 0.4
       },
       "script": {
-        "path": "player.lua"
+        "path": "player.cpp"
       }
     },
     {
@@ -280,7 +280,7 @@
         "mask": 65535
       },
       "script": {
-        "path": "gem.lua"
+        "path": "gem.cpp"
       }
     },
     {
@@ -329,7 +329,7 @@
         "mask": 65535
       },
       "script": {
-        "path": "gem.lua"
+        "path": "gem.cpp"
       }
     },
     {
@@ -378,7 +378,7 @@
         "mask": 65535
       },
       "script": {
-        "path": "portal.lua"
+        "path": "portal.cpp"
       }
     },
     {
