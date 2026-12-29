@@ -4,29 +4,31 @@
 #include <string_view>
 
 namespace vae::editor::ui {
-// Matte graphite. Dark cyan is reserved for selection and interaction, not for fills everywhere.
-inline constexpr ImU32 base = IM_COL32(17,19,20,255);             // #111314
-inline constexpr ImU32 panel = IM_COL32(25,28,29,255);            // #191C1D
-inline constexpr ImU32 control = IM_COL32(36,40,41,255);          // #242829
-inline constexpr ImU32 rule = IM_COL32(44,50,51,255);             // #2C3233
-inline constexpr ImU32 hover = IM_COL32(46,51,52,255);
-inline constexpr ImU32 accent = IM_COL32(48,73,76,255);           // #30494C
-inline constexpr ImU32 accentHover = IM_COL32(60,85,88,255);      // #3C5558
-inline constexpr ImU32 mark = IM_COL32(138,164,166,255);          // readable desaturated cyan for icons and carets
-inline constexpr ImU32 text = IM_COL32(191,198,199,255);          // #BFC6C7
-inline constexpr ImU32 muted = IM_COL32(129,137,139,255);         // #81898B
-inline constexpr ImU32 caret = IM_COL32(226,230,230,255);
-inline constexpr ImU32 selection = accent;
-inline constexpr ImU32 selectionHover = accentHover;
+// Obsidian. Neutral graphite, with muted purple only for selection and focus.
+inline constexpr ImU32 base = IM_COL32(17,17,17,255);             // #111111
+inline constexpr ImU32 panel = IM_COL32(25,25,25,255);            // #191919
+inline constexpr ImU32 control = IM_COL32(36,36,36,255);          // #242424
+inline constexpr ImU32 rule = IM_COL32(53,53,53,255);             // #353535
+inline constexpr ImU32 hover = IM_COL32(44,44,44,255);
+inline constexpr ImU32 selection = IM_COL32(48,41,54,255);        // #302936
+inline constexpr ImU32 selectionHover = IM_COL32(58,50,66,255);
+inline constexpr ImU32 accent = IM_COL32(81,68,95,255);           // #51445F
+inline constexpr ImU32 accentHover = IM_COL32(98,83,111,255);     // #62536F
+inline constexpr ImU32 mark = IM_COL32(128,112,143,255);          // #80708F focus
+inline constexpr ImU32 text = IM_COL32(197,197,197,255);          // #C5C5C5
+inline constexpr ImU32 muted = IM_COL32(133,133,133,255);         // #858585
+inline constexpr ImU32 caret = IM_COL32(228,228,228,255);
 inline constexpr ImU32 purple = mark;
 inline constexpr ImU32 cyan = mark;
-inline constexpr ImU32 green = IM_COL32(118,154,128,255);
-inline constexpr ImU32 orange = IM_COL32(184,154,112,255);
-inline constexpr ImU32 red = IM_COL32(190,118,118,255);
-inline constexpr ImU32 blue = IM_COL32(124,148,166,255);
+inline constexpr ImU32 green = IM_COL32(122,148,124,255);
+inline constexpr ImU32 orange = IM_COL32(176,148,112,255);
+inline constexpr ImU32 red = IM_COL32(184,116,116,255);
+inline constexpr ImU32 blue = IM_COL32(126,136,154,255);
 extern ImFont* heading;
 extern ImFont* mono;
-void applyStyle(float scale = 1.0f);
+void applyStyle(float scale = 1.0f, float codeScale = 1.0f);
+void requestScale(float scale, float codeScale);
+bool applyPendingScale();
 enum class Icon {
     Mark, Cursor, Move, Rotate, Scale, World, Snap, Undo, Redo, Play, Pause, Stop, Save, Folder,
     Document, Scene, Cube, Sphere, Light, Camera, Audio, Script, Sprite, Particle, Material, Terrain,

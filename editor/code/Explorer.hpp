@@ -30,7 +30,7 @@ class Explorer {
     fs::path assets;
     std::vector<Node> tree;
     std::vector<fs::path> sources;
-    std::string filter;
+    std::string filter, listing;
     fs::path selected;
     double nextScan = 0;
     fs::path openRequest;

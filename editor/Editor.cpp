@@ -1,4 +1,5 @@
 #include "editor/Editor.hpp"
+#include "editor/ui/Style.hpp"
 #include <GLFW/glfw3.h>
 #include <ImGuizmo.h>
 #include <algorithm>
@@ -179,7 +180,6 @@ void Editor::startPlay(){
         simulation.volumes(prefs.master,prefs.music,prefs.effects);
         mode=Mode::Play;
         focusGame=true;
-        showGameTab=true;
         focusScene=false;
         panels.game=true;
         gameFocused=true;
@@ -210,7 +210,7 @@ void Editor::stop(){
     simulation.stop();
     playing.reset();
     mode=Mode::Edit;
-    focusGame=gameFocused=showGameTab=false;
+    focusGame=gameFocused=false;
     panels.scene=true;
     focusScene=true;
     gameInput={};
@@ -325,16 +325,8 @@ bool Editor::frame(float dt,int frameIndex){
     // Open the requested tab before drawing its contents, even if it was closed.
     if(focusPanel && workspace==Workspace::Code) codeChrome.insert(focusPanel);
     if(focusPanel){ImGui::SetWindowFocus(focusPanel);focusPanel=nullptr;}
-    if(workspace==Workspace::Code && panels.code){
-        ImGui::SetNextWindowFocus();
-        code.panel(panels.code);
-    }
-    if(showGameTab && panels.game){
-        ImGui::SetNextWindowFocus();
-        gamePanel();
-    }
     if(panels.scene) scenePanel();
-    if(panels.game && !showGameTab) gamePanel();
+    if(panels.game) gamePanel();
     if(!profile.sceneActive && (look || pan)){
         look=pan=false;
         if(!capture) window.captureMouse(false);
@@ -345,7 +337,7 @@ bool Editor::frame(float dt,int frameIndex){
     if(panels.assets && (sceneChrome || codeChrome.contains("Assets"))) assetsPanel();
     if(panels.problems) code.problems(panels.problems);
     if(panels.output) code.output(panels.output);
-    if(panels.code && workspace!=Workspace::Code) code.panel(panels.code);
+    if(panels.code) code.panel(panels.code);
     if(auto change=code.takeChange(); change.kind!=FileChange::Kind::None)
         attempt([this,change]{applyCodeChange(change);});
     if(panels.console) consolePanel();
@@ -356,9 +348,12 @@ bool Editor::frame(float dt,int frameIndex){
     if(panels.terrain) terrainPanel();
     if(panels.preferences) preferences();
     if(panels.help) controls();
+    if(panels.about) about();
     dialogs();
     if(editing() && !ImGui::IsAnyItemActive() && !ImGui::IsMouseDown(0) && !ImGuizmo::IsUsing())
         doc.commit();
+    if(!ImGui::IsAnyItemActive())
+        ui::requestScale(prefs.scale,prefs.codeScale);
     if(frameIndex==1 && editing() && !options.codeFile.empty()) ImGui::SetWindowFocus("Code");
     std::string modeTag=editing()?"EDIT":mode==Mode::Pause?"PAUSED":"PLAY";
     std::string title="["+modeTag+"] "+(doc.dirty()?"*":"")+doc.scene.name+"   /   "+project.name+"    |    Vaelith Editor";

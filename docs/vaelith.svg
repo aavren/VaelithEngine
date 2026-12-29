@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 20 20">
-  <title>Vaelith</title>
-  <rect width="20" height="20" rx="1" fill="#6fabae"/>
-  <path fill="#101214" d="M2 3H6L12 17H8ZM14 3H18L13 15L11 10Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 32 32" role="img" aria-label="Vaelith">
+  <title>Vaelith Engine</title>
+  <path fill="#51445F" d="M4 3h7l6 26h-7z"/>
+  <path fill="#51445F" d="M21 3h7L22 29h-7z"/>
 </svg>

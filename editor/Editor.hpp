@@ -19,7 +19,7 @@ enum class Tool { Select, Translate, Rotate, Scale };
 enum class FileTask { None, ProjectOpen, ProjectNew, SceneOpen, SceneSaveAs, Import, Material, Script,
                       SceneCreate, Prefab, Folder, AttachScript, LuaScript };
 struct Preferences {
-    float speed=6, sensitivity=0.15f,scale=1;
+    float speed=6, sensitivity=0.15f,scale=1,codeScale=1;
     float moveSnap=.5f,rotateSnap=15,scaleSnap=.1f;
     float master=1,music=.7f,effects=.8f;
     bool grid=true,markers=true,local=false,snap=false;
@@ -79,7 +79,7 @@ struct TerrainEditor {
 struct PanelFlags {
     bool hierarchy=true,inspector=true,assets=true,console=true,profiler=false,scene=true,game=true;
     bool graphics=false,settings=false,preferences=false,help=false,multiplayer=false,terrain=false;
-    bool code=true, problems=true, output=true;
+    bool code=true, problems=true, output=true, about=false;
 };
 enum class Workspace { Scene, Code };
 class Editor {
@@ -119,7 +119,7 @@ private:
     bool previewAnimation=false,previewLoop=true;
     Id previewEntity=0;
     float previewDuration=0,previewTime=0,previewSpeed=1;
-    bool capture=false,focusGame=false,focusScene=false,gameFocused=false,showGameTab=false;
+    bool capture=false,focusGame=false,focusScene=false,gameFocused=false;
     Input gameInput;
     bool shouldQuit=false,resetLayout=false,reload=false;
     std::string netAddress="127.0.0.1";
@@ -180,7 +180,6 @@ private:
     void gameAction(const std::string&);
     void shortcuts();
     void layout();
-    void syncWorkspace();
     void applyCodeChange(const FileChange&);
     void menuBar();
     void toolbar();
@@ -220,6 +219,7 @@ private:
     void terrainPanel();
     void preferences();
     void controls();
+    void about();
     void consolePanel();
     static int consoleInputCallback(ImGuiInputTextCallbackData*);
     void command(std::string text);

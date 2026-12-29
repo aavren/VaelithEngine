@@ -51,6 +51,12 @@ void Explorer::refresh(bool force) {
 
 void Explorer::scan() {
     sources = listCodeFiles(assets);
+    std::string signature;
+    for (auto& file : sources)
+        signature += file.generic_string() + '\n';
+    if (signature == listing && !tree.empty())
+        return;
+    listing = std::move(signature);
     tree.clear();
     if (assets.empty())
         return;

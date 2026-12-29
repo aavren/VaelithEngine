@@ -42,6 +42,8 @@ public:
         ImGui::DestroyContext();
     }
     void begin(){
+        if(ui::applyPendingScale())
+            ImGui_ImplOpenGL3_DestroyFontsTexture();
         ImGui_ImplOpenGL3_NewFrame();
         ImGui_ImplGlfw_NewFrame();
         ImGui::NewFrame();
@@ -53,7 +55,7 @@ public:
         glViewport(0,0,size.x,size.y);
         glDisable(GL_SCISSOR_TEST);
         glDisable(GL_FRAMEBUFFER_SRGB);
-        glClearColor(0.067f,0.075f,0.078f,1);
+        glClearColor(0.067f,0.067f,0.067f,1);
         glClear(GL_COLOR_BUFFER_BIT);
         ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
     }

@@ -1,5 +1,6 @@
 #include "editor/ui/Style.hpp"
 #include "engine/core/Core.hpp"
+#include <backends/imgui_impl_opengl3.h>
 #include <misc/cpp/imgui_stdlib.h>
 #include <algorithm>
 #include <cctype>
@@ -19,8 +20,32 @@ ImFont* font(const fs::path& file, float size, ImFont* fallback) {
     return result ? result : fallback;
 }
 }
-void applyStyle(float scale) {
+float appliedScale = 1, appliedCodeScale = 1;
+bool scalePending = false;
+float pendingScale = 1, pendingCodeScale = 1;
+void requestScale(float scale, float codeScale) {
+    pendingScale = std::clamp(scale, 0.75f, 2.f);
+    pendingCodeScale = std::clamp(codeScale, 0.75f, 2.f);
+    scalePending = true;
+}
+bool applyPendingScale() {
+    if (!scalePending)
+        return false;
+    scalePending = false;
+    if (pendingScale == appliedScale && pendingCodeScale == appliedCodeScale)
+        return false;
+    applyStyle(pendingScale, pendingCodeScale);
+    if (ImGui::GetIO().BackendRendererUserData)
+        ImGui_ImplOpenGL3_DestroyFontsTexture();
+    return true;
+}
+void applyStyle(float scale, float codeScale) {
+    scale = std::clamp(scale, 0.75f, 2.f);
+    codeScale = std::clamp(codeScale, 0.75f, 2.f);
+    appliedScale = scale;
+    appliedCodeScale = codeScale;
     auto& io=ImGui::GetIO();
+    io.Fonts->Clear();
     auto regular=font(resourceRoot()/"fonts/NotoSans-Regular.ttf",16*scale,nullptr);
     if (!regular)
         regular=font("/usr/share/fonts/noto/NotoSans-Regular.ttf",16*scale,nullptr);
@@ -28,8 +53,9 @@ void applyStyle(float scale) {
         regular=io.Fonts->AddFontDefault();
     io.FontDefault=regular;
     heading=font("/usr/share/fonts/noto/NotoSans-Bold.ttf",16*scale,regular);
-    mono=font("/usr/share/fonts/noto/NotoSansMono-Regular.ttf",15*scale,regular);
+    mono=font("/usr/share/fonts/noto/NotoSansMono-Regular.ttf",15*scale*codeScale,regular);
     auto& s=ImGui::GetStyle();
+    s=ImGuiStyle();
     ImGui::StyleColorsDark();
     s.WindowPadding={8,7};
     s.FramePadding={6,3};
@@ -37,12 +63,12 @@ void applyStyle(float scale) {
     s.ItemInnerSpacing={4,3};
     s.IndentSpacing=17;
     s.CellPadding={5,3};
-    s.WindowRounding=2;
-    s.FrameRounding=2;
-    s.PopupRounding=2;
-    s.ChildRounding=2;
-    s.GrabRounding=2;
-    s.TabRounding=2;
+    s.WindowRounding=0;
+    s.FrameRounding=0;
+    s.PopupRounding=0;
+    s.ChildRounding=0;
+    s.GrabRounding=0;
+    s.TabRounding=0;
     s.TabBarBorderSize=1;
     s.TabBarOverlineSize=2;
     s.WindowBorderSize=1;
@@ -76,7 +102,7 @@ void applyStyle(float scale) {
     color(ImGuiCol_MenuBarBg,base);
     color(ImGuiCol_Button,control);
     color(ImGuiCol_ButtonHovered,hover);
-    color(ImGuiCol_ButtonActive,hover);
+    color(ImGuiCol_ButtonActive,selection);
     color(ImGuiCol_Header,control);
     color(ImGuiCol_HeaderHovered,hover);
     color(ImGuiCol_HeaderActive,IM_COL32(52,58,60,255));
@@ -91,7 +117,7 @@ void applyStyle(float scale) {
     color(ImGuiCol_TabSelectedOverline,mark);
     color(ImGuiCol_TabDimmedSelectedOverline,IM_COL32(90,112,114,255));
     color(ImGuiCol_DockingEmptyBg,base);
-    color(ImGuiCol_DockingPreview,IM_COL32(48,73,76,120));
+    color(ImGuiCol_DockingPreview,IM_COL32(81,68,95,110));
     color(ImGuiCol_DragDropTarget,mark);
     color(ImGuiCol_TextSelectedBg,selection);
     color(ImGuiCol_ResizeGrip,0);

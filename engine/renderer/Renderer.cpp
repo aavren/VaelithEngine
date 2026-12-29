@@ -28,6 +28,11 @@ void finishFrame(){
     glDisable(GL_DEPTH_TEST);
     glDisable(GL_BLEND);
     glDisable(GL_CULL_FACE);
+    glDisable(GL_SCISSOR_TEST);
+    glDisable(GL_POLYGON_OFFSET_FILL);
+    glPolygonMode(GL_FRONT_AND_BACK,GL_FILL);
+    glColorMask(GL_TRUE,GL_TRUE,GL_TRUE,GL_TRUE);
+    glColorMaski(1,GL_TRUE,GL_TRUE,GL_TRUE,GL_TRUE);
     glDepthFunc(GL_LESS);
 }
 void pickWrites(bool enabled){

@@ -6,7 +6,7 @@ Vaelith is a C++23 game engine for Linux. Build a scene, attach a C++ file to an
 
 [Getting started](GETTING_STARTED.md) · [Gameplay](docs/Gameplay.md) · [API](include/Vaelith.hpp) · [Dependencies](docs/Dependencies.md) · [Roadmap](ROADMAP.md)
 
-![Vaelith editor showing the Celestial Foundry scene, hierarchy and inspector](docs/screenshots/editor.webp)
+![Vaelith editor in the Obsidian theme, showing the Celestial Foundry scene](docs/screenshots/editor.webp)
 
 ## Build and run
 
@@ -20,7 +20,7 @@ make install
 
 `make build` compiles a Release build. `make install` installs it for the current user under `~/.local` and registers the desktop launcher. `make update` rebuilds and replaces that installation. Use `sudo make install PREFIX=/usr/local` for a system-wide copy. `./build.sh` remains available for Debug, tests and export.
 
-The first configure fetches pinned dependencies into `.deps/` and verifies SHA-256 checksums. The [project manager](docs/screenshots/manager.webp) lists recent projects and examples. Choose **New project** for a starter scene or open a `.vaelith` file. Only open trusted projects because native code executes in the editor process.
+The first configure fetches pinned dependencies into `.deps/` and verifies SHA-256 checksums. The [project manager](docs/screenshots/manager.webp) lists recent projects and examples. The interface is Obsidian: graphite panels with muted purple only for selection and focus. Ctrl++ and Ctrl+- scale the editor, or the code font when Code is focused. Ctrl+0 resets. Scale is saved in editor preferences. Choose **New project** for a starter scene or open a `.vaelith` file. Only open trusted projects because native code executes in the editor process.
 
 ```sh
 ./build.sh run examples/GameplayDemo/GameplayDemo.vaelith --code player.cpp
@@ -63,6 +63,7 @@ Use `FixedUpdate()` for physics and `OnTriggerEnter(Object other)` for pickups. 
 | F / right mouse / middle mouse | Frame selection / fly / pan |
 | Ctrl+P / Ctrl+F | Find a project file / search and replace in Code |
 | Ctrl+Space / Tab / Escape | Complete / accept / dismiss |
+| Ctrl++ / Ctrl+- / Ctrl+0 | Scale the editor, or the code font when Code is focused |
 | F12 / Shift+F12 | Definition / references |
 
 ## Examples
@@ -72,9 +73,9 @@ Use `FixedUpdate()` for physics and `OnTriggerEnter(Object other)` for pickups. 
 | ![Third-person terrain gameplay](docs/screenshots/sandbox.webp) | ![Sprite platformer with three stars](docs/screenshots/platformer.webp) |
 | WASD, mouse, Shift, Space, V to switch cameras, E to interact | A/D or arrows, Space to jump, R to replay |
 
-The Game tab is the embedded gameplay viewport. It stays available while Scene and Code keep their own layouts.
+The Game tab is the embedded gameplay viewport. Scene and Code keep separate layouts, and open scripts stay put when you switch.
 
-![Sandbox gameplay viewport](docs/screenshots/viewport.webp)
+![Sandbox running in the editor viewport](docs/screenshots/viewport.webp)
 
 - [GameplayDemo](examples/GameplayDemo/GameplayDemo.vaelith) has a character controller, trigger gems and a persistent HUD across two scenes. [Gameplay capture](docs/screenshots/gameplay.webp)
 - [Showcase](examples/Showcase/Showcase.vaelith) demonstrates materials, lighting, animation and post-processing.

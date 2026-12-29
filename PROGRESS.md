@@ -19,6 +19,10 @@ Added a project manager, compact graphite workspace, hierarchy script actions, n
 
 The Code workspace now has a project-wide explorer. It lists attached and unattached sources, nested folders, headers and the project file, and can create, rename, delete, reveal and attach files. Scene and Code keep separate dock layouts without discarding open editors. The theme is matte graphite with desaturated cyan reserved for selection. `IsMouseDown` and `IsMousePressed` use the existing button indices. `make build`, `make install` and `make update` are available. Debug CTest passed 12/12 after the explorer, theme and mouse API changes. Screenshots were captured from the running editor and Sandbox player on this machine.
 
+## Obsidian and stability
+
+Frequent editor flicker came from forcing the Code tab to take focus every frame and rebuilding the dock whenever that disagreed with the selected tab. Workspace switches are now one-shot toolbar actions. Viewport framebuffers ignore one-pixel docking jitter, and the renderer restores polygon mode and color masks before ImGui draws. The interface is Obsidian: #111111 graphite with muted purple only for selection and focus. The mark is a geometric V in docs/vaelith.svg and docs/vaelith.png. Editor scale and code font scale persist from 75% to 200%. Ctrl++ and Ctrl+- follow keyboard focus, and they do not run while gameplay owns the keyboard. Debug frame diffs after the fix showed only status-bar and console updates, not panel flashing.
+
 ## Documentation
 
 Captured the project manager, Showcase, the Code workspace, live key completion and three playable examples from the running engine on Arch Linux with a GTX 1050 Ti. The guide script compiled and logged its collision with Ground in both the Release runtime and a standalone export. The local toolchain path passed `./build.sh test` with 12/12 tests.

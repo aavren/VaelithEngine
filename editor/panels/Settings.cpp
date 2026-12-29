@@ -7,7 +7,7 @@
 namespace vae::editor {
 using Json=nlohmann::json;
 void Preferences::save() const {
-    Json values={{"speed",speed},{"sensitivity",sensitivity},{"scale",scale},{"moveSnap",moveSnap},
+    Json values={{"speed",speed},{"sensitivity",sensitivity},{"scale",scale},{"codeScale",codeScale},{"moveSnap",moveSnap},
                  {"rotateSnap",rotateSnap},{"scaleSnap",scaleSnap},{"master",master},{"music",music},
                  {"effects",effects},{"grid",grid},{"markers",markers},{"local",local},{"snap",snap},
                  {"recent",recent}};
@@ -23,7 +23,7 @@ void Preferences::load(){
             if(std::isfinite(next)) target=std::clamp(next,min,max);
         };
         number("speed",speed,.2f,60);number("sensitivity",sensitivity,.01f,1);
-        number("scale",scale,.8f,1.8f);number("moveSnap",moveSnap,.001f,100);
+        number("scale",scale,.75f,2.f);number("codeScale",codeScale,.75f,2.f);number("moveSnap",moveSnap,.001f,100);
         number("rotateSnap",rotateSnap,1,180);number("scaleSnap",scaleSnap,.001f,10);
         number("master",master,0,1);number("music",music,0,1);number("effects",effects,0,1);
         grid=values.value("grid",grid);markers=values.value("markers",markers);
@@ -233,9 +233,10 @@ void Editor::preferences(){
             simulation.volumes(prefs.master,prefs.music,prefs.effects);
             if(sound) sound->volumes(prefs.master,prefs.music,prefs.effects);
         }
-        ImGui::SeparatorText("Workspace");
-        f.number("UI scale",prefs.scale,.05f,.8f,1.8f);
-        ui::caption("Scale applies after restarting the editor.");
+        ImGui::SeparatorText("Interface");
+        f.number("Editor scale",prefs.scale,.125f,.75f,2.f,"%.2f");
+        f.number("Code font",prefs.codeScale,.125f,.75f,2.f,"%.2f");
+        ui::caption("Ctrl++ and Ctrl+- change the editor scale. In Code they change the code font. Ctrl+0 resets.");
         if(ImGui::Button("Reset layout")) resetLayout=true;
         ImGui::SameLine();
         if(ImGui::Button("Clear recent projects")) prefs.recent.clear();
@@ -245,19 +246,35 @@ void Editor::preferences(){
     }
     ImGui::End();
 }
+void Editor::about(){
+    nextWindow(420,280);
+    if(!ImGui::Begin("About Vaelith Engine",&panels.about)){ImGui::End();return;}
+    ui::icon(ui::Icon::Mark,ui::mark,36);
+    ImGui::SameLine();
+    ImGui::BeginGroup();
+    ImGui::PushFont(ui::heading);
+    ImGui::TextUnformatted("Vaelith Engine");
+    ImGui::PopFont();
+    ui::caption("Independent C++23 game engine");
+    ImGui::EndGroup();
+    ImGui::Separator();
+    ImGui::TextWrapped("Build a scene, attach a C++ script and press F5. The editor and standalone player share the same simulation.");
+    ImGui::TextDisabled("Linux  /  OpenGL 4.6  /  native scripts");
+    ImGui::End();
+}
 void Editor::controls(){
     nextWindow(540,570);
     if(ImGui::Begin("Editor controls",&panels.help)){
         ImGui::PushFont(ui::heading);
         ImGui::TextUnformatted("Scene viewport");
         ImGui::PopFont();
-        ImGui::TextWrapped("Hold right mouse and use WASD to fly. Q and E move down and up. Shift moves faster. Hold Alt and right mouse to orbit. Middle mouse pans. Scroll to move or zoom.");
+        ImGui::TextWrapped("Hold right mouse and use WASD to fly. Q and E move down and up. Shift moves faster. Hold Alt and right mouse to orbit. Middle mouse pans. Scroll to move or zoom. Ctrl++ and Ctrl+- scale the interface. In Code they scale the code font. Ctrl+0 resets.");
         ImGui::SeparatorText("Editing");
         ImGui::TextWrapped("Click to select. Double-click or press F to frame. Q selects, W moves, E rotates and R scales. L switches local and world axes. X toggles snapping. Right-click the magnet to set increments.");
         ImGui::TextWrapped("Ctrl-click a numeric value to type it. Ctrl-click or Shift-click entities in the hierarchy or scene view to multi-select, then duplicate or delete them together. Drag an entity onto another to parent it. Drop on the scene heading to unparent. F2 renames, Ctrl+D duplicates and Delete removes a subtree.");
         ImGui::TextWrapped("Animator Preview uses a temporary playhead with its own loop and speed controls and never edits the scene or undo history.");
         ImGui::SeparatorText("Code");
-        ImGui::TextWrapped("The Code workspace lists every project script, including files that are not attached to an object. Double-click or select a file to open it. Right-click to create, rename, delete, reveal or attach a script. Scene and Code keep their own layouts. Open files, unsaved edits and scroll positions stay put when you switch.");
+        ImGui::TextWrapped("The Code workspace lists every project script, including files that are not attached to an object. Double-click or select a file to open it. Right-click to create, rename, delete, reveal or attach a script. Scene and Code keep their own layouts. Open files, unsaved edits and scroll positions stay put when you switch. Ctrl++ and Ctrl+- in Code change only the code font.");
         ImGui::TextWrapped("Ctrl+Space completes from clangd and the public API. Tab or Enter accepts, Escape dismisses, and Ctrl+Shift+Space shows the signature. F12 jumps to a definition. Problems and Build output list compiler errors.");
         ImGui::SeparatorText("Assets");
         ImGui::TextWrapped("Drop files or a model folder into the window to import. Drag assets to the viewport, hierarchy or a matching inspector field. Double-click a script or material to edit it. Right-click a hierarchy item to create and attach a script.");

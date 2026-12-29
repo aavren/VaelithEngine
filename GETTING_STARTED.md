@@ -15,7 +15,7 @@ make install
 ~/.local/bin/vaelith
 ```
 
-`make install` puts the editor and player under `~/.local` and registers the launcher. `make update` rebuilds and replaces that copy. The first build downloads and checks the pinned dependencies. If you already have the checkout, start in its directory. A checkout with a local toolchain under `.local/toolchain/usr` can use `./build.sh` directly. The editor uses `clangd` from PATH for completion and navigation.
+`make install` puts the editor and player under `~/.local` and registers the launcher. `make update` rebuilds and replaces that copy. The first build downloads and checks the pinned dependencies. If you already have the checkout, start in its directory. A checkout with a local toolchain under `.local/toolchain/usr` can use `./build.sh` directly. The editor uses `clangd` from PATH for completion and navigation. Ctrl++ and Ctrl+- scale the interface. When Code has focus they scale the code font instead. Ctrl+0 resets the active scale. Both values are saved.
 
 ## 2. Create a project
 

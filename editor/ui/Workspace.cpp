@@ -3,6 +3,7 @@
 #include <imgui_internal.h>
 #include <algorithm>
 #include <format>
+#include <string_view>
 
 namespace vae::editor {
 using ui::Icon;
@@ -46,18 +47,7 @@ void codeLayout(ImGuiID id,ImVec2 size){
     ImGui::DockBuilderFinish(id);
 }
 }
-void Editor::syncWorkspace(){
-    auto visible=[](const char* name){
-        auto* window=ImGui::FindWindowByName(name);
-        return window && window->DockTabIsVisible;
-    };
-    bool code=visible("Code");
-    bool scene=visible("Scene") || visible("Game");
-    if(code && !scene) workspace=Workspace::Code;
-    else if(scene && !code) workspace=Workspace::Scene;
-}
 void Editor::layout(){
-    syncWorkspace();
     menuBar();
     toolbar();
     statusBar();
@@ -92,18 +82,6 @@ void Editor::layout(){
         dockBeside("Build output","Problems");
     }
     ImGui::DockSpaceOverViewport(id,viewport);
-    if(workspace==Workspace::Code){
-        auto* codeWindow=ImGui::FindWindowByName("Code");
-        if(!codeWindow || !codeWindow->DockTabIsVisible)
-            focusPanel="Code";
-    }
-    if(showGameTab){
-        auto* gameWindow=ImGui::FindWindowByName("Game");
-        if(gameWindow && gameWindow->DockTabIsVisible)
-            showGameTab=false;
-        else
-            focusPanel="Game";
-    }
 }
 void Editor::panelsMenu(){
     auto panel=[this](const char* label,bool& shown){
@@ -233,6 +211,7 @@ void Editor::menuBar(){
         if(ImGui::BeginMenu("Window")) {panelsMenu();ImGui::EndMenu();}
         if(ImGui::BeginMenu("Help")){
             if(ImGui::MenuItem("Editor controls","F1")) panels.help=true;
+            if(ImGui::MenuItem("About Vaelith Engine")) panels.about=true;
             ImGui::EndMenu();
         }
         float width=ImGui::GetWindowWidth();
@@ -384,6 +363,27 @@ void Editor::statusBar(){
 void Editor::shortcuts(){
     auto& io=ImGui::GetIO();
     auto pressed=[](ImGuiKey key){return ImGui::IsKeyPressed(key,false);};
+    bool gameplayKeys=!editing() && (capture || gameFocused);
+    if(!gameplayKeys && io.KeyCtrl && !io.KeyAlt){
+        bool codeHot=false;
+        if(auto* nav=ImGui::GetCurrentContext()->NavWindow)
+            for(auto* window=nav;window;window=window->ParentWindow)
+                if(std::string_view(window->Name)=="Code") {codeHot=true;break;}
+        auto step=[&](float& value,float delta){
+            value=std::clamp(std::round((value+delta)*8.f)/8.f,.75f,2.f);
+            ui::requestScale(prefs.scale,prefs.codeScale);
+        };
+        bool plus=ImGui::IsKeyChordPressed(ImGuiMod_Ctrl|ImGuiKey_Equal) ||
+                  ImGui::IsKeyChordPressed(ImGuiMod_Ctrl|ImGuiMod_Shift|ImGuiKey_Equal) ||
+                  ImGui::IsKeyChordPressed(ImGuiMod_Ctrl|ImGuiKey_KeypadAdd);
+        bool minus=ImGui::IsKeyChordPressed(ImGuiMod_Ctrl|ImGuiKey_Minus) ||
+                   ImGui::IsKeyChordPressed(ImGuiMod_Ctrl|ImGuiKey_KeypadSubtract);
+        bool reset=ImGui::IsKeyChordPressed(ImGuiMod_Ctrl|ImGuiKey_0) ||
+                   ImGui::IsKeyChordPressed(ImGuiMod_Ctrl|ImGuiKey_Keypad0);
+        if(plus) step(codeHot?prefs.codeScale:prefs.scale,.125f);
+        if(minus) step(codeHot?prefs.codeScale:prefs.scale,-.125f);
+        if(reset) step(codeHot?prefs.codeScale:prefs.scale,codeHot?1.f-prefs.codeScale:1.f-prefs.scale);
+    }
     if(ImGui::IsPopupOpen(nullptr,ImGuiPopupFlags_AnyPopupId|ImGuiPopupFlags_AnyPopupLevel)) return;
     if(pressed(ImGuiKey_F5)){
         if(io.KeyShift){if(building()) playAfterBuild=false;else if(!editing()) stop();}

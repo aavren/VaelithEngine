@@ -13,7 +13,12 @@ constexpr ImGuiWindowFlags viewportFlags=ImGuiWindowFlags_NoScrollbar|ImGuiWindo
 // ImGui uses logical desktop coordinates. Read pixels in the framebuffer's coordinate system.
 void fitTarget(RenderTarget& target,ImVec2 size){
     auto scale=ImGui::GetIO().DisplayFramebufferScale;
-    target.resize(int(std::round(size.x*scale.x)),int(std::round(size.y*scale.y)));
+    int w=std::max(1,int(std::round(size.x*scale.x)));
+    int h=std::max(1,int(std::round(size.y*scale.y)));
+    // Docking can jitter the logical size by a pixel. Recreating the framebuffer then flashes the viewport.
+    if(target.width()>1 && std::abs(w-target.width())<=1 && std::abs(h-target.height())<=1)
+        return;
+    target.resize(w,h);
 }
 Input viewportInput(Window& window,const RenderTarget& target,ImVec2 origin,ImVec2 size){
     Input input=window.input();
@@ -72,7 +77,7 @@ void Editor::sceneToolbar(){
 }
 void Editor::drawAxes(View view, ImVec2 pos){
     auto* out=ImGui::GetWindowDrawList();
-    out->AddCircleFilled(pos,39,IM_COL32(18,20,29,125),48);
+    out->AddCircleFilled(pos,39,IM_COL32(17,17,17,160),32);
     ImU32 colors[]={ui::red,ui::green,ui::blue};
     const char* labels[]={"X","Y","Z"};
     std::array<int,3> order{0,1,2};
