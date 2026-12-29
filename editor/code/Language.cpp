@@ -13,7 +13,7 @@
 #include <unistd.h>
 
 extern char** environ;
-namespace vae::editor::code {
+namespace vaelith::editor::code {
 std::string uri(const fs::path& file) {
     std::string result = "file://";
     for (unsigned char c : file.string()) {
@@ -220,4 +220,4 @@ std::string Language::status() const {
     std::lock_guard lock(worker->mutex);
     return worker->state;
 }
-} // namespace vae::editor::code
+} // namespace vaelith::editor::code

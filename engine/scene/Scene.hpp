@@ -6,7 +6,7 @@
 #include <string>
 #include <vector>
 
-namespace vae {
+namespace vaelith {
 using Id = std::uint64_t; // Zero means no entity. IDs survive save/load and play-mode copies.
 using NetworkId = std::uint32_t; // Stable replication ID shared by all peers.
 struct Transform {
@@ -195,11 +195,11 @@ struct View {
 };
 View gameView(const Scene& scene, float aspect);
 glm::mat4 projection(const Camera& camera, float aspect);
-} // namespace vae
+} // namespace vaelith
 #include <ranges>
-namespace vae {
+namespace vaelith {
 template <class T> auto Scene::with(std::optional<T> Entity::* component) {
     return entities | std::views::values |
            std::views::filter([component](const Entity& e) { return (e.*component).has_value(); });
 }
-} // namespace vae
+} // namespace vaelith

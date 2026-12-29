@@ -4,7 +4,7 @@
 #include <map>
 #include <memory>
 
-namespace vae::net {
+namespace vaelith::net {
 using NetworkId = std::uint32_t;
 using Positions = std::map<NetworkId, glm::vec3>;
 
@@ -37,4 +37,4 @@ class Client {
     struct Impl;
     std::unique_ptr<Impl> impl;
 };
-} // namespace vae::net
+} // namespace vaelith::net

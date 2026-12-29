@@ -7,7 +7,7 @@
 #include <string_view>
 #include <vector>
 
-namespace vae {
+namespace vaelith {
 namespace fs = std::filesystem;
 enum class Level { Info, Warning, Error };
 struct Message {
@@ -43,4 +43,4 @@ struct Input {
 int keyCodeFromName(std::string_view name);
 // Built-in action bindings used when a project does not override them.
 std::map<std::string, std::vector<std::string>> defaultInputActions();
-} // namespace vae
+} // namespace vaelith

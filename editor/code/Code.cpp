@@ -1,18 +1,21 @@
 #include "Code.hpp"
+#include "Format.hpp"
 #include "Language.hpp"
+#include "Match.hpp"
 #include "Text.hpp"
 #include "editor/ui/Style.hpp"
 #include "engine/scene/Files.hpp"
 #include "engine/scripting/Native.hpp"
 #include <algorithm>
 #include <charconv>
+#include <functional>
 #include <cmath>
 #include <deque>
 #include <format>
 #include <imgui_internal.h>
 #include <misc/cpp/imgui_stdlib.h>
 
-namespace vae::editor {
+namespace vaelith::editor {
 using namespace code;
 namespace {
 struct Problem {
@@ -60,16 +63,50 @@ std::string normalize(std::string text) {
     std::erase(text, '\r');
     return text;
 }
-enum Action { Save, Search, Files, Complete, Definition, References, Signature, Count };
-constexpr const char* labels[] = {"Save all",   "Find and replace", "Open file", "Complete",
-                                  "Definition", "References",       "Signature"};
+enum Action {
+    Save, SaveAll, Format, FormatSelection, Search, Files, Complete, Definition, References, Signature, Count
+};
+constexpr const char* labels[] = {"Save",           "Save all",    "Format document", "Format selection",
+                                  "Find and replace", "Open file", "Complete",        "Definition",
+                                  "References",       "Signature"};
 constexpr ImGuiKeyChord defaults[] = {ImGuiMod_Ctrl | ImGuiKey_S,
+                                      ImGuiMod_Ctrl | ImGuiMod_Shift | ImGuiKey_S,
+                                      ImGuiMod_Ctrl | ImGuiMod_Shift | ImGuiKey_I,
+                                      ImGuiMod_Ctrl | ImGuiKey_K,
                                       ImGuiMod_Ctrl | ImGuiKey_F,
                                       ImGuiMod_Ctrl | ImGuiKey_P,
                                       ImGuiMod_Ctrl | ImGuiKey_Space,
                                       ImGuiKey_F12,
                                       ImGuiMod_Shift | ImGuiKey_F12,
                                       ImGuiMod_Ctrl | ImGuiMod_Shift | ImGuiKey_Space};
+std::string plainSnippet(std::string text) {
+    std::string out;
+    for (size_t i = 0; i < text.size(); ++i) {
+        if (text[i] != '$' || i + 1 >= text.size()) {
+            out.push_back(text[i]);
+            continue;
+        }
+        if (text[i + 1] == '{') {
+            auto end = text.find('}', i + 2);
+            if (end == std::string::npos)
+                break;
+            auto body = text.substr(i + 2, end - (i + 2));
+            auto colon = body.find(':');
+            if (colon != std::string::npos)
+                out += body.substr(colon + 1);
+            i = end;
+            continue;
+        }
+        if (std::isdigit(static_cast<unsigned char>(text[i + 1]))) {
+            ++i;
+            while (i + 1 < text.size() && std::isdigit(static_cast<unsigned char>(text[i + 1])))
+                ++i;
+            continue;
+        }
+        out.push_back(text[i]);
+    }
+    return out;
+}
 } // namespace
 
 struct Code::Impl {
@@ -96,6 +133,7 @@ struct Code::Impl {
     FileChange pendingChange;
     fs::path closeFile;
     std::vector<fs::path> files;
+    bool formatOnSave = true;
     std::array<ImGuiKeyChord, Count> shortcuts;
     int binding = -1;
 
@@ -193,28 +231,64 @@ struct Code::Impl {
         clearSuggestions();
         focus = follow = true;
     }
+    bool formatTab(Text& text, bool selection) {
+        if (text.readOnly || !isCppSource(text.file))
+            return false;
+        int lineBegin = 0, lineEnd = 0;
+        if (selection && text.first() != text.last()) {
+            lineBegin = text.row(text.first()) + 1;
+            lineEnd = text.row(std::max(text.first(), text.last() - 1)) + 1;
+        }
+        auto result = formatSource(text.file, text.source, text.caret, text.anchor, lineBegin, lineEnd);
+        if (!result.notice.empty())
+            notice = result.notice;
+        if (!result.available)
+            return false;
+        if (!result.changed)
+            return true;
+        text.replace(0, int(text.source.size()), result.text, result.caret);
+        text.anchor = result.anchor;
+        follow = true;
+        changed(text);
+        return true;
+    }
+    void writeTab(Text& tab) {
+        if (!tab.dirty())
+            return;
+        if (normalize(readText(tab.file)) != tab.saved)
+            throw std::runtime_error("File changed on disk. Save a copy before closing " + tab.file.string());
+        std::string data = tab.source;
+        if (tab.crlf) {
+            data.clear();
+            for (char c : tab.source) {
+                if (c == '\n')
+                    data += '\r';
+                data += c;
+            }
+        }
+        writeText(tab.file, data);
+        tab.saved = tab.source;
+        if (semantic(tab.file))
+            language->notify("textDocument/didSave", {{"textDocument", {{"uri", uri(tab.file)}}}});
+    }
+    void saveActive() {
+        auto* tab = active();
+        if (!tab)
+            return;
+        if (formatOnSave)
+            formatTab(*tab, false);
+        writeTab(*tab);
+        if (notice.empty() || notice == "Saved")
+            notice = "Saved";
+    }
     void save() {
         for (auto& tab : tabs) {
-            if (!tab.dirty())
-                continue;
-            if (normalize(readText(tab.file)) != tab.saved)
-                throw std::runtime_error("File changed on disk. Save a copy before closing " +
-                                         tab.file.string());
-            std::string data = tab.source;
-            if (tab.crlf) {
-                data.clear();
-                for (char c : tab.source) {
-                    if (c == '\n')
-                        data += '\r';
-                    data += c;
-                }
-            }
-            writeText(tab.file, data);
-            tab.saved = tab.source;
-            if (semantic(tab.file))
-                language->notify("textDocument/didSave", {{"textDocument", {{"uri", uri(tab.file)}}}});
+            if (formatOnSave && tab.dirty() && isCppSource(tab.file))
+                formatTab(tab, false);
+            writeTab(tab);
         }
-        notice = "Saved";
+        if (notice.empty() || notice == "Saved")
+            notice = "Saved";
     }
     bool trySave() {
         try {
@@ -267,9 +341,7 @@ struct Code::Impl {
                                    diagnostic.value("severity", 1) > 1});
         }
     }
-    void prioritizeKeys(const Text& text) {
-        if (!text.source.contains("Vaelith.hpp"))
-            return;
+    void rankOptions(const Text& text) {
         // clangd can truncate an unfiltered list before every enum value arrives.
         // Missing names come from the same public header used to compile scripts.
         static const auto api = [] {
@@ -286,20 +358,15 @@ struct Code::Impl {
                     names.push_back(header.substr(pos, header.find_first_of(" ,\n=", pos) - pos));
                 return names;
             };
-            auto members = [&] {
+            auto named = [&](std::string_view body, bool requireUpper) {
                 std::vector<std::string> names;
-                auto start = header.find("struct Object {");
-                auto end = start == std::string::npos ? std::string::npos : header.find("};", start);
-                if (start == std::string::npos || end == std::string::npos)
-                    return names;
-                std::string body = header.substr(start, end - start);
                 for (size_t line = 0; line < body.size();) {
                     auto next = body.find('\n', line);
                     auto row = body.substr(line, next == std::string::npos ? std::string::npos : next - line);
                     line = next == std::string::npos ? body.size() : next + 1;
                     if (row.contains("operator") || row.contains("struct "))
                         continue;
-                    auto cut = row.find_first_of("(;");
+                    auto cut = row.find('(');
                     if (cut == std::string::npos)
                         continue;
                     auto nameEnd = cut;
@@ -309,37 +376,37 @@ struct Code::Impl {
                     while (nameStart > 0 &&
                            (std::isalnum((unsigned char)row[nameStart - 1]) || row[nameStart - 1] == '_'))
                         --nameStart;
-                    if (nameStart < nameEnd)
-                        names.push_back(row.substr(nameStart, nameEnd - nameStart));
+                    if (nameStart >= nameEnd)
+                        continue;
+                    std::string name(row.substr(nameStart, nameEnd - nameStart));
+                    if (requireUpper && std::ranges::none_of(name, [](unsigned char c) { return std::isupper(c); }))
+                        continue;
+                    if (name != "if" && name != "for" && name != "while" &&
+                        std::ranges::find(names, name) == names.end())
+                        names.push_back(name);
                 }
-                std::erase(names, "Object");
                 return names;
             };
             struct Api {
-                std::vector<std::string> keys, mouse, members;
+                std::vector<std::string> keys, mouse, members, functions;
             };
-            Api result{namesIn("enum Key ", "KEY_"), namesIn("enum Mouse ", "MOUSE_"), members()};
-            constexpr std::string_view common[] = {"KEY_W", "KEY_A", "KEY_S", "KEY_D", "KEY_SPACE",
-                                                    "KEY_CAPS_LOCK"};
-            std::ranges::stable_sort(result.keys, {}, [&](const auto& name) {
-                return std::ranges::find(common, name) - std::begin(common);
-            });
+            auto object = header.find("struct Object {");
+            auto objectEnd = object == std::string::npos ? std::string::npos : header.find("};", object);
+            auto members = object == std::string::npos || objectEnd == std::string::npos
+                               ? std::vector<std::string>{}
+                               : named(header.substr(object, objectEnd - object), false);
+            std::erase(members, "Object");
+            Api result{namesIn("enum Key ", "KEY_"), namesIn("enum Mouse ", "MOUSE_"), std::move(members),
+                       named(header, true)};
             return result;
         }();
         int begin = text.caret;
         while (begin > 0 && (std::isalnum((unsigned char)text.source[begin - 1]) || text.source[begin - 1] == '_'))
             --begin;
-        std::string_view prefix(text.source.data() + begin, text.caret - begin);
-        auto add = [&](const std::vector<std::string>& names, std::string_view detail) {
-            std::vector<Option> matches;
-            for (auto& name : names) {
-                if (!name.starts_with(prefix))
-                    continue;
-                if (std::ranges::any_of(options, [&](const Option& item) { return item.label == name; }))
-                    continue;
-                matches.push_back({name, std::string(detail), name, begin, text.caret});
-            }
-            options.insert(options.begin(), matches.begin(), matches.end());
+        std::string prefix(text.source.data() + begin, text.source.data() + text.caret);
+        auto symbol = [](std::string_view label) {
+            auto cut = label.find_first_of(" (<");
+            return cut == std::string_view::npos ? label : label.substr(0, cut);
         };
         auto insideCall = [&](std::string_view name) {
             auto head = text.source.substr(0, size_t(begin));
@@ -349,28 +416,57 @@ struct Code::Impl {
             auto paren = head.find('(', call + name.size());
             return paren != std::string::npos && head.find(')', paren) == std::string::npos;
         };
-        bool member = begin >= 5 && text.source.substr(begin - 5, 5) == "self.";
-        if (member)
-            add(api.members, "Object");
+        bool member = begin > 0 && text.source[begin - 1] == '.';
         bool keyCall = insideCall("IsKeyDown") || insideCall("IsKeyPressed") || prefix.starts_with("KEY") ||
                        help.contains("Key key");
         bool mouseCall = insideCall("IsMouseDown") || insideCall("IsMousePressed") || prefix.starts_with("MOUSE") ||
                          help.contains("Mouse");
-        if (keyCall)
-            add(api.keys, "Key");
-        if (mouseCall)
-            add(api.mouse, "Mouse");
+        auto scoreOf = [&](std::string_view name) {
+            int score = identifierScore(prefix, name);
+            if (!score)
+                return 0;
+            constexpr std::string_view preferred[] = {"KEY_W", "KEY_A", "KEY_S", "KEY_D", "KEY_SPACE",
+                                                      "KEY_CAPS_LOCK", "MOUSE_LEFT", "MOUSE_RIGHT", "MOUSE_MIDDLE"};
+            if (auto it = std::ranges::find(preferred, name); it != std::end(preferred))
+                score += 80 - int(it - std::begin(preferred));
+            if (member && std::ranges::find(api.members, name) != api.members.end())
+                score += 500;
+            if (keyCall && name.starts_with("KEY_"))
+                score += 400;
+            if (mouseCall && name.starts_with("MOUSE_"))
+                score += 400;
+            return score;
+        };
+        if (!prefix.empty())
+            std::erase_if(options, [&](const Option& item) { return scoreOf(symbol(item.label)) == 0; });
+        auto add = [&](const std::vector<std::string>& names, std::string_view detail) {
+            for (auto& name : names) {
+                if (scoreOf(name) == 0 && !(prefix.empty() && (member || keyCall || mouseCall)))
+                    continue;
+                if (std::ranges::any_of(options, [&](const Option& item) { return symbol(item.label) == name; }))
+                    continue;
+                options.push_back({name, std::string(detail), name, begin, text.caret});
+            }
+        };
+        if (text.source.contains("Vaelith.hpp")) {
+            if (member)
+                add(api.members, "Object");
+            else if (keyCall)
+                add(api.keys, "Key");
+            else if (mouseCall)
+                add(api.mouse, "Mouse");
+            else if (!prefix.empty()) {
+                add(api.functions, "Vaelith");
+                add(api.keys, "Key");
+                add(api.mouse, "Mouse");
+            }
+        }
         if (keyCall || mouseCall) {
             auto token = keyCall ? std::string_view("KEY_") : std::string_view("MOUSE_");
-            std::erase_if(options, [&](const Option& item) { return !item.label.starts_with(token); });
-            constexpr std::string_view preferred[] = {"KEY_W", "KEY_A", "KEY_S", "KEY_D", "KEY_SPACE",
-                                                       "KEY_CAPS_LOCK", "MOUSE_LEFT", "MOUSE_RIGHT", "MOUSE_MIDDLE"};
-            std::ranges::stable_sort(options, {}, [&](const Option& item) {
-                auto it = std::ranges::find(preferred, item.label);
-                return it == std::end(preferred) ? 100 : int(it - std::begin(preferred));
-            });
-            selected = 0;
+            std::erase_if(options, [&](const Option& item) { return !symbol(item.label).starts_with(token); });
         }
+        std::ranges::stable_sort(options, std::greater{}, [&](const Option& item) { return scoreOf(symbol(item.label)); });
+        selected = std::clamp(selected, 0, std::max(0, int(options.size()) - 1));
     }
     void complete(Text& text, const Json& result) {
         options.clear();
@@ -383,10 +479,14 @@ struct Code::Impl {
         for (auto& item : items) {
             auto label = item.at("label").get<std::string>();
             auto insert = item.value("insertText", item.value("filterText", label));
+            if (item.value("insertTextFormat", 1) == 2)
+                insert = plainSnippet(std::move(insert));
             int start = begin, finish = text.caret;
             if (item.contains("textEdit")) {
                 auto& edit = item.at("textEdit");
                 insert = edit.value("newText", insert);
+                if (item.value("insertTextFormat", 1) == 2)
+                    insert = plainSnippet(std::move(insert));
                 auto& range = edit.at("range");
                 start = offset(text, range.at("start"));
                 finish = offset(text, range.at("end"));
@@ -399,7 +499,7 @@ struct Code::Impl {
                 label.erase(0, first);
             options.push_back({std::move(label), item.value("detail", ""), std::move(insert), start, finish});
         }
-        prioritizeKeys(text);
+        rankOptions(text);
         // clangd can answer before the initial preamble has finished building.
         if (options.empty() && retries < 4)
             completeAt = ImGui::GetTime() + .3 * (++retries);
@@ -430,7 +530,7 @@ struct Code::Impl {
                         help =
                             signatures.at(result.value("activeSignature", 0)).at("label").get<std::string>();
                     if (completion.id && !options.empty())
-                        prioritizeKeys(*text);
+                        rankOptions(*text);
                 }
                 if (id == symbolQuery.id && text->file == symbolQuery.file &&
                     text->version == symbolQuery.version) {
@@ -531,8 +631,27 @@ void Code::Impl::keyboard(Text& text) {
     auto& io = ImGui::GetIO();
     auto key = [](ImGuiKey button) { return ImGui::IsKeyPressed(button); };
     auto action = [&](Action button) { return ImGui::IsKeyChordPressed(shortcuts[button]); };
-    if (action(Save))
+    if (action(Save)) {
+        try {
+            saveActive();
+        } catch (const std::exception& e) {
+            error(e.what());
+            notice = e.what();
+        }
+        return;
+    }
+    if (action(SaveAll)) {
         trySave();
+        return;
+    }
+    if (!text.readOnly && action(Format)) {
+        formatTab(text, false);
+        return;
+    }
+    if (!text.readOnly && action(FormatSelection)) {
+        formatTab(text, true);
+        return;
+    }
     if (action(Search)) {
         search = searchFocus = true;
         if (text.first() != text.last())
@@ -732,8 +851,6 @@ void Code::Impl::canvas(Text& text) {
     }
     if (version != text.version || position != text.caret) {
         follow = true;
-        clearSuggestions();
-        help.clear();
         if (version != text.version) {
             changed(text);
             char last = text.caret ? text.source[text.caret - 1] : 0;
@@ -741,11 +858,19 @@ void Code::Impl::canvas(Text& text) {
                 signature = request(text, "textDocument/signatureHelp", text.caret);
             bool member = last == '.' || (text.caret > 1 && (text.source.substr(text.caret - 2, 2) == "::" ||
                                                              text.source.substr(text.caret - 2, 2) == "->"));
-            bool word = text.caret > 1 && (std::isalnum((unsigned char)last) || last == '_') &&
-                        (std::isalnum((unsigned char)text.source[text.caret - 2]) ||
-                         text.source[text.caret - 2] == '_');
-            if (!accepted && (member || last == '(' || last == ',' || word))
-                completeAt = ImGui::GetTime() + .13;
+            bool word = std::isalnum((unsigned char)last) || last == '_';
+            if (!accepted && (member || last == '(' || last == ',' || word)) {
+                help.clear();
+                rankOptions(text);
+                completeAt = ImGui::GetTime() + (member ? .04 : .12);
+                retries = 0;
+            } else {
+                clearSuggestions();
+                help.clear();
+            }
+        } else {
+            clearSuggestions();
+            help.clear();
         }
         caret = point(text.caret);
     }
@@ -1091,8 +1216,19 @@ void Code::Impl::draw() {
     if (ImGui::Button("Open"))
         filePicker = true;
     ImGui::SameLine();
+    if (ImGui::Button("Save"))
+        try {
+            saveActive();
+        } catch (const std::exception& e) {
+            notice = e.what();
+        }
+    ImGui::SameLine();
     if (ImGui::Button("Save all"))
         trySave();
+    ImGui::SameLine();
+    if (ImGui::Button("Format"))
+        if (auto* tab = active())
+            formatTab(*tab, false);
     ImGui::SameLine();
     if (ImGui::Button("Find"))
         search = searchFocus = true;
@@ -1200,6 +1336,9 @@ void Code::open(const fs::path& file, int line, int column) {
 bool Code::dirty() const {
     return std::ranges::any_of(impl->tabs, [](auto& tab) { return tab.dirty(); });
 }
+void Code::formatOnSave(bool enabled) {
+    impl->formatOnSave = enabled;
+}
 void Code::saveAll() {
     impl->save();
 }
@@ -1293,4 +1432,4 @@ void Code::problems(bool& shown) {
     }
     ImGui::End();
 }
-} // namespace vae::editor
+} // namespace vaelith::editor

@@ -4,7 +4,7 @@
 #include <iostream>
 #include <stb_image.h>
 #include <stdexcept>
-using namespace vae;
+using namespace vaelith;
 int main() try {
     for (int pass = 0; pass < 2; ++pass) {
         Window window("Vaelith • context test", 320, 200, true, false);

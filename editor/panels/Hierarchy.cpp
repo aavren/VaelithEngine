@@ -4,7 +4,7 @@
 #include <format>
 #include <unordered_map>
 
-namespace vae::editor {
+namespace vaelith::editor {
 using ui::Icon;
 void Editor::select(Id id){
     if(!scene().find(id)) id=0;

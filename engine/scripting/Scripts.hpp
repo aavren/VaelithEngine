@@ -2,12 +2,12 @@
 #include "engine/audio/Audio.hpp"
 #include "engine/physics/Physics.hpp"
 
-namespace vae {
+namespace vaelith {
 namespace net {
 class Network;
 }
 
-// One independent Lua state or native module per scripted entity. All callbacks run on the game thread.
+// One native module per scripted entity. All callbacks run on the game thread.
 class Scripts {
   public:
     Scripts(Scene& scene, const fs::path& assets, Physics& physics, Audio& audio,
@@ -30,4 +30,4 @@ class Scripts {
     std::unique_ptr<Impl> impl;
 };
 
-} // namespace vae
+} // namespace vaelith

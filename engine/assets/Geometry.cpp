@@ -3,7 +3,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace vae {
+namespace vaelith {
 Bounds Bounds::transformed(const glm::mat4& model) const{
     const glm::vec3 worldCenter=model*glm::vec4(center(),1);
     // Taking absolute basis vectors projects the oriented half-extents back

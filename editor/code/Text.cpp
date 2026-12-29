@@ -4,7 +4,7 @@
 #include <cctype>
 #include <unordered_set>
 
-namespace vae::editor::code {
+namespace vaelith::editor::code {
 namespace {
 constexpr ImU32 keyword = IM_COL32(168, 150, 184, 255), literal = IM_COL32(184, 164, 132, 255),
                 comment = IM_COL32(110, 110, 110, 255), function = IM_COL32(206, 198, 186, 255),
@@ -210,4 +210,4 @@ void Text::step(bool forward) {
     ++version;
     refresh();
 }
-} // namespace vae::editor::code
+} // namespace vaelith::editor::code

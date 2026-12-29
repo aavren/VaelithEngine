@@ -11,7 +11,7 @@
 #include <stdexcept>
 #include <vector>
 
-namespace vae::net {
+namespace vaelith::net {
 namespace {
 
 constexpr std::uint32_t protocol = 0x56414502; // VAE, version two
@@ -32,7 +32,7 @@ float clampDelta(float dt) {
     return std::isfinite(dt) ? std::clamp(dt, 0.f, .1f) : 0.f;
 }
 
-glm::vec2 axes(const vae::Input& input) {
+glm::vec2 axes(const vaelith::Input& input) {
     float x = float(input.keys[GLFW_KEY_D] || input.keys[GLFW_KEY_RIGHT]) -
               float(input.keys[GLFW_KEY_A] || input.keys[GLFW_KEY_LEFT]);
     float z = float(input.keys[GLFW_KEY_S] || input.keys[GLFW_KEY_DOWN]) -
@@ -592,7 +592,7 @@ struct Network::Impl {
         }
     }
 
-    void updateServer(float dt, const vae::Input& input) {
+    void updateServer(float dt, const vaelith::Input& input) {
         serviceServer();
         if (!host)
             return;
@@ -907,7 +907,7 @@ struct Network::Impl {
             closeClient(wasConnecting || status == Status::Failed);
     }
 
-    void updateClient(float dt, const vae::Input& input) {
+    void updateClient(float dt, const vaelith::Input& input) {
         serviceClient();
         if (!host)
             return;
@@ -1047,7 +1047,7 @@ void Network::disconnect() {
     }
 }
 
-void Network::update(float seconds, const vae::Input& input) {
+void Network::update(float seconds, const vaelith::Input& input) {
     if (!impl->host || !impl->scene)
         return;
     const float dt = clampDelta(seconds);
@@ -1169,4 +1169,4 @@ bool Network::setOwner(Id entity, NetworkId owner) {
     impl->syncServerEntities();
     return true;
 }
-} // namespace vae::net
+} // namespace vaelith::net

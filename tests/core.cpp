@@ -2,7 +2,7 @@
 #include <iostream>
 #include <random>
 #include <stdexcept>
-using namespace vae;
+using namespace vaelith;
 namespace {
 void check(bool ok, const char* why) {
     if (!ok)

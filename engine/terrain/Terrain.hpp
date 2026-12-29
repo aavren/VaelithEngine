@@ -2,7 +2,7 @@
 #include "engine/core/Core.hpp"
 #include "engine/scene/Scene.hpp"
 #include <memory>
-namespace vae {
+namespace vaelith {
 // Shared height and layer-weight sampling for Bullet, visual meshes and editing.
 // Edits are sparse per-chunk patches, so unmodified terrain stays procedural.
 class HeightField {
@@ -65,4 +65,4 @@ void importHeightmap(Terrain& terrain, const fs::path& assets, const fs::path& s
 // Deterministic per-chunk prop placement. Density is props per 100 square units.
 std::vector<TerrainScatter> scatterChunk(const Terrain& terrain, const HeightField& field, int chunkX,
                                          int chunkZ);
-} // namespace vae
+} // namespace vaelith

@@ -3,7 +3,7 @@
 #include <map>
 #include <random>
 
-namespace vae {
+namespace vaelith {
 
 class Particles {
   public:
@@ -25,4 +25,4 @@ class Particles {
     glm::vec3 randomPoint(EmissionShape shape);
 };
 
-} // namespace vae
+} // namespace vaelith

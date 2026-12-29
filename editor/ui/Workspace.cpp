@@ -5,7 +5,7 @@
 #include <format>
 #include <string_view>
 
-namespace vae::editor {
+namespace vaelith::editor {
 using ui::Icon;
 namespace {
 constexpr ImGuiWindowFlags strip=ImGuiWindowFlags_NoScrollbar|ImGuiWindowFlags_NoSavedSettings|

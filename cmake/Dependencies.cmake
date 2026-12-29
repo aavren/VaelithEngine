@@ -36,14 +36,6 @@ if(MINIZIP_HEADERS)
     target_include_directories(assimp PRIVATE "${MINIZIP_HEADERS}")
 endif()
 
-file(GLOB lua_sources "${deps}/lua/src/*.c")
-list(REMOVE_ITEM lua_sources "${deps}/lua/src/lua.c" "${deps}/lua/src/luac.c")
-add_library(lua54 STATIC ${lua_sources})
-target_include_directories(lua54 SYSTEM PUBLIC "${deps}/lua/src")
-if(UNIX)
-    target_compile_definitions(lua54 PRIVATE LUA_USE_POSIX)
-endif()
-
 set(gui "${deps}/imgui")
 add_library(imgui STATIC
     "${gui}/imgui.cpp" "${gui}/imgui_draw.cpp" "${gui}/imgui_tables.cpp" "${gui}/imgui_widgets.cpp"

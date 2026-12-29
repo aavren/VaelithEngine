@@ -3,7 +3,7 @@
 #include "engine/terrain/Terrain.hpp"
 #include <unordered_map>
 
-namespace vae::gl {
+namespace vaelith::gl {
 struct TerrainRenderChunk {
     const Mesh* mesh;
     const Chunk* chunk;

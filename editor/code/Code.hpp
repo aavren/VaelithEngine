@@ -3,7 +3,7 @@
 #include "engine/core/Core.hpp"
 #include <memory>
 
-namespace vae::editor {
+namespace vaelith::editor {
 using code::FileChange;
 class Code {
   public:
@@ -16,6 +16,7 @@ class Code {
     void problems(bool& shown);
     void output(bool& shown);
     bool dirty() const;
+    void formatOnSave(bool enabled);
     void saveAll();
     void buildOutput(const std::string& output);
     FileChange takeChange();
@@ -25,4 +26,4 @@ class Code {
     struct Impl;
     std::unique_ptr<Impl> impl;
 };
-} // namespace vae::editor
+} // namespace vaelith::editor

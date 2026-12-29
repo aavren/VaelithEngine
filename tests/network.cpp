@@ -5,7 +5,7 @@
 #include <enet/enet.h>
 #include <iostream>
 #include <stdexcept>
-using namespace vae::net;
+using namespace vaelith::net;
 
 void check(bool value, const char* why) {
     if (!value)
@@ -75,8 +75,8 @@ int main() try {
     // Runtime replication: two clients join an authoritative scene, receive each other's
     // avatars, move through server-validated input, replicate lifecycle events and leave cleanly.
     {
-        vae::Scene hostScene, aScene, bScene;
-        vae::net::Network hostNet, aNet, bNet;
+        vaelith::Scene hostScene, aScene, bScene;
+        vaelith::net::Network hostNet, aNet, bNet;
         hostNet.bind(&hostScene);
         hostNet.host(0, 60);
         const auto endpoint = hostNet.address();
@@ -87,11 +87,11 @@ int main() try {
         bNet.bind(&bScene);
         aNet.connect("127.0.0.1", port, 30);
         bNet.connect("127.0.0.1", port, 30);
-        vae::Input none, right, left;
+        vaelith::Input none, right, left;
         right.keys[GLFW_KEY_D] = true;
         left.keys[GLFW_KEY_A] = true;
-        auto pump = [&](int count, const vae::Input& hostInput = {}, const vae::Input& aInput = {},
-                        const vae::Input& bInput = {}) {
+        auto pump = [&](int count, const vaelith::Input& hostInput = {}, const vaelith::Input& aInput = {},
+                        const vaelith::Input& bInput = {}) {
             for (int i = 0; i < count; ++i) {
                 hostNet.update(1.f / 60, hostInput);
                 aNet.update(1.f / 60, aInput);
@@ -102,10 +102,10 @@ int main() try {
         auto hostStats = hostNet.stats();
         auto aStats = aNet.stats();
         auto bStats = bNet.stats();
-        check(hostStats.role == vae::net::Role::Server && hostStats.status == vae::net::Status::Connected &&
+        check(hostStats.role == vaelith::net::Role::Server && hostStats.status == vaelith::net::Status::Connected &&
                   hostStats.tickRate == 60 && hostStats.peers == 2,
               "Server did not accept two replication clients");
-        check(aStats.status == vae::net::Status::Connected && bStats.status == vae::net::Status::Connected &&
+        check(aStats.status == vaelith::net::Status::Connected && bStats.status == vaelith::net::Status::Connected &&
                   aStats.localId && bStats.localId && aStats.localId != bStats.localId &&
                   aStats.tickRate == 60,
               "Client welcome handshake or configured tick rate failed");
@@ -117,7 +117,7 @@ int main() try {
         check(aNet.hasAuthority(aNet.localEntity()) && !aNet.hasAuthority(hostNet.localEntity()) &&
                   !bNet.hasAuthority(hostNet.localEntity()) && hostNet.hasAuthority(hostNet.localEntity()),
               "Ownership/authority queries are incorrect");
-        auto serverAvatar = [&](vae::NetworkId owner) {
+        auto serverAvatar = [&](vaelith::NetworkId owner) {
             for (const auto& [id, entity] : hostScene.entities)
                 if (entity.network && entity.network->replicated && entity.network->owner == owner)
                     return entity.transform.position;
@@ -135,7 +135,7 @@ int main() try {
               "Server-validated client movement failed");
         // Let interpolation catch up after stopping input.
         pump(90);
-        auto clientAvatar = [&](const vae::Scene& scene, vae::NetworkId owner) {
+        auto clientAvatar = [&](const vaelith::Scene& scene, vaelith::NetworkId owner) {
             for (const auto& [id, entity] : scene.entities)
                 if (entity.network && entity.network->replicated && entity.network->owner == owner)
                     return entity.transform.position;
@@ -149,15 +149,15 @@ int main() try {
         // Authored entity replication and destruction.
         auto& crate = hostScene.create("Crate");
         crate.transform.position = {2, 0, 0};
-        crate.mesh.emplace().shape = vae::Shape::Sphere;
+        crate.mesh.emplace().shape = vaelith::Shape::Sphere;
         const auto crateId = crate.id;
         check(hostNet.replicate(crateId), "Server could not mark entity for replication");
         pump(30);
-        auto findName = [](const vae::Scene& scene, const std::string& name) {
+        auto findName = [](const vaelith::Scene& scene, const std::string& name) {
             for (const auto& [id, entity] : scene.entities)
                 if (entity.name == name)
                     return entity.id;
-            return vae::Id(0);
+            return vaelith::Id(0);
         };
         check(findName(aScene, "Crate") && findName(bScene, "Crate"), "Spawned entity not replicated");
         hostScene.destroy(crateId);
@@ -171,15 +171,15 @@ int main() try {
         check(hostNet.stats().peers == 1 && bScene.entities.size() == 2, "Peer count after disconnect is wrong");
         check(aNet.localEntity() == 0 && aScene.entities.empty(), "Client entities were not cleaned up");
         // Connection timeout reports a failed status and restores an offline role.
-        vae::Scene failScene;
+        vaelith::Scene failScene;
         auto& authored = failScene.create("Authored");
-        vae::net::Network failNet;
+        vaelith::net::Network failNet;
         failNet.bind(&failScene);
         failNet.connect("127.0.0.1", 1, 30);
-        vae::Input idle;
+        vaelith::Input idle;
         for (int i = 0; i < 360; ++i)
             failNet.update(1.f / 60, idle);
-        check(failNet.status() == vae::net::Status::Failed && failNet.role() == vae::net::Role::Offline &&
+        check(failNet.status() == vaelith::net::Status::Failed && failNet.role() == vaelith::net::Role::Offline &&
                   failScene.find(authored.id),
               "Connection failure was not reported cleanly");
         hostNet.disconnect();

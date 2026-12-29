@@ -3,7 +3,7 @@
 #include <format>
 #include <cmath>
 
-namespace vae::editor {
+namespace vaelith::editor {
 using ui::Icon;
 namespace {
 bool section(const char* title,Icon icon,bool* show=nullptr){
@@ -235,7 +235,7 @@ void Editor::inspect(Entity& entity){
         f.number("Walk speed",c.walkSpeed,.1f,0,1000);f.number("Run speed",c.runSpeed,.1f,0,1000);
         f.number("Jump speed",c.jumpSpeed,.1f,0,1000);f.number("Acceleration",c.acceleration,1,0,10000);
         f.number("Air control",c.airControl,.01f,0,1);
-        ui::caption("Use character_move and character_jump from Lua. Requires a dynamic body.");
+        ui::caption("Call MoveCharacter and Jump from a C++ script. Requires a dynamic body.");
     });
     component("Audio source",Icon::Audio,entity.audio,[&](AudioSource& a){
         f.path("Clip",a.clip);f.number("Volume",a.volume,.01f,0,1);

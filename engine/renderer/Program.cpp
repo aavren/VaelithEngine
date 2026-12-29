@@ -2,7 +2,7 @@
 #include <glm/gtc/type_ptr.hpp>
 #include <stdexcept>
 
-namespace vae::gl {
+namespace vaelith::gl {
 namespace {
 constexpr const char* sources[]={"geometry.vert","surface.frag","shadow.frag","lines.vert","lines.frag",
     "screen.vert","sky.frag","grid.frag","markers.vert","markers.frag","bloom.frag","post.frag","ssao.frag"};

@@ -9,7 +9,7 @@
 #include <chrono>
 #include <iostream>
 
-namespace vae::editor {
+namespace vaelith::editor {
 namespace {
 class Interface {
     std::string ini;
@@ -96,7 +96,7 @@ int run(Options options) {
 }
 int main(int argc,char** argv){
     try{
-        return vae::editor::run(vae::parseOptions(argc,argv));
+        return vaelith::editor::run(vaelith::parseOptions(argc,argv));
     } catch(const std::exception& e) {
         std::cerr<<"Vaelith Editor could not continue. "<<e.what()<<'\n';
         return 1;

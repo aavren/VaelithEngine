@@ -3,7 +3,7 @@
 #include "engine/renderer/GlObjects.hpp"
 #include "engine/renderer/Renderer.hpp"
 
-namespace vae::gl {
+namespace vaelith::gl {
 // Instance data varies per copy of a mesh. Vertex data is uploaded just once.
 struct Instance {
     glm::mat4 world{1};

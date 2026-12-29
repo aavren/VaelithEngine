@@ -5,7 +5,7 @@
 #include <algorithm>
 #include <glm/gtc/type_ptr.hpp>
 
-namespace vae::editor::ui {
+namespace vaelith::editor::ui {
 // Label and value share one row. Every control contributes to the same edit transaction.
 struct Properties {
     const fs::path& root;

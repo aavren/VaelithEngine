@@ -3,7 +3,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace vae {
+namespace vaelith {
 namespace {
 glm::vec3 interpolate(glm::vec3 a,glm::vec3 b,float t){return glm::mix(a,b,t);}
 glm::quat interpolate(glm::quat a,glm::quat b,float t){return glm::normalize(glm::slerp(a,b,t));}

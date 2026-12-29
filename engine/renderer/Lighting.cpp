@@ -4,7 +4,7 @@
 #include <cmath>
 #include <limits>
 
-namespace vae::gl {
+namespace vaelith::gl {
 namespace {
 struct SplitFrustum {
     std::array<glm::mat4,4> matrices{glm::mat4(1),glm::mat4(1),glm::mat4(1),glm::mat4(1)};

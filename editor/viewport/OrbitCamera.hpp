@@ -4,7 +4,7 @@
 #include <optional>
 #include <utility>
 
-namespace vae::editor {
+namespace vaelith::editor {
 struct OrbitCamera {
     glm::vec3 eye{7,5,8};
     float yaw=-132,pitch=-22,focusDistance=10;

@@ -11,7 +11,7 @@
 #include <limits>
 #include <map>
 
-namespace vae {
+namespace vaelith {
 namespace {
 
 using Clock = std::chrono::steady_clock;
@@ -240,4 +240,4 @@ net::Network& Simulation::network() {
     return impl->network;
 }
 
-} // namespace vae
+} // namespace vaelith

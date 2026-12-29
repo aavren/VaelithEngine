@@ -2,9 +2,9 @@
 #include "engine/scene/Files.hpp"
 #include <deque>
 
-namespace vae::editor {
+namespace vaelith::editor {
 // Logical edits are grouped across multiple frames, so dragging a slider needs one undo.
-// Scene contains values only. GPU objects, Lua states and Bullet bodies never enter history.
+// Scene contains values only. GPU objects, native modules and Bullet bodies never enter history.
 class Document {
 public:
     Scene scene;

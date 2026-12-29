@@ -5,7 +5,7 @@
 #include <stb_truetype.h>
 #include <stdexcept>
 
-namespace vae {
+namespace vaelith {
 namespace {
 constexpr int atlasSize = 1024, em = 40;
 struct Vertex {
@@ -172,4 +172,4 @@ std::string Canvas::draw(RenderTarget& target, Renderer& renderer, const Scene& 
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
     return action;
 }
-} // namespace vae
+} // namespace vaelith

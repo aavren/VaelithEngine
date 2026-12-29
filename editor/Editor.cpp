@@ -7,7 +7,7 @@
 #include <utility>
 #include <stdexcept>
 
-namespace vae::editor {
+namespace vaelith::editor {
 Editor::Editor(Window& appWindow,const Options& args,Preferences settings)
     :window(appWindow),options(args),prefs(std::move(settings)){
     if(options.smoke && options.project.empty())
@@ -337,6 +337,7 @@ bool Editor::frame(float dt,int frameIndex){
     if(panels.assets && (sceneChrome || codeChrome.contains("Assets"))) assetsPanel();
     if(panels.problems) code.problems(panels.problems);
     if(panels.output) code.output(panels.output);
+    code.formatOnSave(prefs.formatOnSave);
     if(panels.code) code.panel(panels.code);
     if(auto change=code.takeChange(); change.kind!=FileChange::Kind::None)
         attempt([this,change]{applyCodeChange(change);});
@@ -372,8 +373,13 @@ void Editor::applyCodeChange(const FileChange& change){
         auto* entity=doc.scene.find(selection());
         if(!entity) throw std::runtime_error("Select an object before attaching a script.");
         auto path=relative(change.from);
-        if(path.empty() || path.starts_with("..") || (change.from.extension()!=".cpp" && change.from.extension()!=".lua"))
-            throw std::runtime_error("Choose a C++ or Lua script inside this project.");
+        if(path.empty() || path.starts_with(".."))
+            throw std::runtime_error("Choose a C++ script inside this project.");
+        if(change.from.extension()==".lua")
+            throw std::runtime_error("Lua scripting is no longer supported. Rewrite "+change.from.filename().string()+
+                                     " as C++ and include <Vaelith.hpp>. The file was left unchanged.");
+        if(change.from.extension()!=".cpp" && change.from.extension()!=".cc" && change.from.extension()!=".cxx")
+            throw std::runtime_error("Choose a C++ script inside this project.");
         entity->script=Script{path};
         doc.changed("Attach script");
         notify("Attached "+change.from.filename().string());
@@ -399,12 +405,10 @@ void Editor::smoke(int frameIndex){
     auto check=[](bool pass,const char* message){if(!pass)throw std::runtime_error(message);};
     if(frameIndex==2){
         check(profile.sceneActive && sceneTarget.width()>0,"Scene viewport did not become visible");
-        bool foundScript=false, foundLoose=false;
-        for(const auto& file:code.sources()){
+        bool foundScript=false;
+        for(const auto& file:code.sources())
             if(file.filename()=="orbit.cpp") foundScript=true;
-            if(file.filename()=="orbit.lua") foundLoose=true;
-        }
-        check(foundScript && foundLoose,"Code explorer missed attached or unattached scripts");
+        check(foundScript,"Code explorer missed the attached script");
         smokeBaseline=serialize(doc.scene);
         auto& item=doc.scene.create("Smoke edit");
         item.mesh.emplace();

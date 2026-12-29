@@ -13,7 +13,7 @@
 #include <stb_image.h>
 #include <stb_image_write.h>
 
-namespace vae {
+namespace vaelith {
 namespace {
 struct Key {
     int x, z, step;
@@ -562,4 +562,4 @@ std::vector<std::shared_ptr<const Chunk>> TerrainStream::update(const Terrain& c
     }
     return result;
 }
-} // namespace vae
+} // namespace vaelith

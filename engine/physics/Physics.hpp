@@ -2,7 +2,7 @@
 #include "engine/game/Simulation.hpp"
 #include <memory>
 
-namespace vae {
+namespace vaelith {
 
 enum class ContactPhase { Enter, Stay, Exit };
 struct Collision {
@@ -42,4 +42,4 @@ class Physics {
     std::unique_ptr<Impl> impl;
 };
 
-} // namespace vae
+} // namespace vaelith

@@ -9,7 +9,7 @@
 #include <stdexcept>
 #include <utility>
 
-namespace vae {
+namespace vaelith {
 namespace {
 [[maybe_unused]] void GLAD_API_PTR debugMessage(GLenum, GLenum type, GLuint, GLenum severity, GLsizei, const GLchar* msg,
                                const void*) {
@@ -242,4 +242,4 @@ void Window::screenshot(const fs::path& path) const {
     writeText(path, png);
     info("Saved screenshot to " + path.string());
 }
-} // namespace vae
+} // namespace vaelith

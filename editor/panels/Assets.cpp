@@ -10,7 +10,7 @@
 #include <utility>
 #include <misc/cpp/imgui_stdlib.h>
 
-namespace vae::editor {
+namespace vaelith::editor {
 using ui::Icon;
 namespace {
 enum class Kind {Other,Model,Image,Audio,Script,Material,Scene,Prefab,Shader,Data,Folder};
@@ -197,7 +197,11 @@ void Editor::useAsset(const fs::path& file,Id target,std::optional<glm::vec3> po
             if(!entity->audio) entity->audio.emplace();
             entity->audio->clip=path;
         }
-        if(category==Kind::Script && (file.extension()==".cpp" || file.extension()==".lua")) entity->script=Script{path};
+        if(category==Kind::Script && file.extension()==".lua")
+            throw std::runtime_error("Lua scripting is no longer supported. Rewrite "+file.filename().string()+
+                                     " as C++ and include <Vaelith.hpp>. The file was left unchanged.");
+        if(category==Kind::Script && (file.extension()==".cpp" || file.extension()==".cc" || file.extension()==".cxx"))
+            entity->script=Script{path};
         select(entity->id);
     }
     doc.changed("Add asset");
@@ -339,7 +343,6 @@ void Editor::assetsPanel(){
         if(ImGui::MenuItem("Folder...")) choose(FileTask::Folder);
         if(ImGui::MenuItem("Material...")) choose(FileTask::Material);
         if(ImGui::MenuItem("C++ script...")) choose(FileTask::Script);
-        if(ImGui::MenuItem("Lua script...")) choose(FileTask::LuaScript);
         if(ImGui::MenuItem("Scene...")) choose(FileTask::SceneCreate);
         if(ImGui::MenuItem("Prefab from selected...",nullptr,false,selection()!=0)) choose(FileTask::Prefab);
         ImGui::EndPopup();
@@ -397,13 +400,16 @@ void Editor::assetsPanel(){
 }
 }
 
-namespace vae::editor {
+namespace vaelith::editor {
 void Editor::editAsset(const fs::path& file){
     auto safe=assetPath(project.root(),file.lexically_relative(project.root()));
     auto category=kind(file);
     if(safe.empty() || (category!=Kind::Script && category!=Kind::Material))
         throw std::runtime_error("Choose a project script or material.");
-    if(category==Kind::Script && safe.extension()!=".lua"){
+    if(category==Kind::Script && safe.extension()==".lua")
+        throw std::runtime_error("Lua scripting is no longer supported. Rewrite "+safe.filename().string()+
+                                 " as C++ and include <Vaelith.hpp>. The file was left unchanged.");
+    if(category==Kind::Script){
         code.open(safe);
         panels.code=true;
         focusPanel="Code";
@@ -441,7 +447,7 @@ void Editor::assetDialog(){
         ImGui::EndChild();
     } else {
         ImGui::PushFont(ui::mono);
-        if(ImGui::InputTextMultiline("##Lua",&asset.content,{-1,-85},ImGuiInputTextFlags_AllowTabInput))
+        if(ImGui::InputTextMultiline("##Text",&asset.content,{-1,-85},ImGuiInputTextFlags_AllowTabInput))
             asset.dirty=asset.content!=asset.source;
         ImGui::PopFont();
     }

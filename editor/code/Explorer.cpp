@@ -11,7 +11,7 @@
 
 extern char** environ;
 
-namespace vae::editor::code {
+namespace vaelith::editor::code {
 namespace {
 constexpr auto scriptTemplate = R"(#include <Vaelith.hpp>
 
@@ -447,4 +447,4 @@ void Explorer::dialogs() {
     }
     ImGui::EndPopup();
 }
-} // namespace vae::editor::code
+} // namespace vaelith::editor::code

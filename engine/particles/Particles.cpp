@@ -3,7 +3,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace vae {
+namespace vaelith {
 
 glm::vec3 Particles::randomPoint(EmissionShape shape) {
     if (shape == EmissionShape::Point)
@@ -62,4 +62,4 @@ void Particles::step(const Scene& scene, float dt) {
     }
 }
 
-} // namespace vae
+} // namespace vaelith

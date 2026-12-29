@@ -5,7 +5,7 @@
 // could accidentally destroy a *new* object after the driver reuses the name.
 #include <glad/gl.h>
 
-namespace vae::gl {
+namespace vaelith::gl {
 struct Buffer {
     GLuint name=0;
     Buffer(){glCreateBuffers(1,&name);}

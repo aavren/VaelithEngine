@@ -4,7 +4,7 @@
 #include <unordered_map>
 #include <chrono>
 
-namespace vae::gl {
+namespace vaelith::gl {
 struct Image {
     Texture texture;
     bool transparent=false,loaded=false;

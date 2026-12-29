@@ -3,7 +3,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace vae::gl {
+namespace vaelith::gl {
 Frustum::Frustum(const glm::mat4& vp){
     // Clip space is bounded by -w <= x,y,z <= w. Each inequality gives
     // one plane in world space after adding or subtracting a row of VP.

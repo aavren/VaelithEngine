@@ -3,7 +3,7 @@
 #include <imgui.h>
 #include <string_view>
 
-namespace vae::editor::ui {
+namespace vaelith::editor::ui {
 // Obsidian. Neutral graphite, with muted purple only for selection and focus.
 inline constexpr ImU32 base = IM_COL32(17,17,17,255);             // #111111
 inline constexpr ImU32 panel = IM_COL32(25,25,25,255);            // #191919

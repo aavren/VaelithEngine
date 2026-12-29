@@ -3,7 +3,7 @@
 #include <memory>
 #include <nlohmann/json.hpp>
 
-namespace vae::editor::code {
+namespace vaelith::editor::code {
 using Json = nlohmann::json;
 std::string uri(const fs::path& file);
 fs::path path(std::string_view uri);
@@ -21,4 +21,4 @@ class Language {
     std::unique_ptr<Worker> worker;
     int serial = 0;
 };
-} // namespace vae::editor::code
+} // namespace vaelith::editor::code

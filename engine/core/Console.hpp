@@ -6,7 +6,7 @@
 #include <string_view>
 #include <vector>
 
-namespace vae {
+namespace vaelith {
 struct ConsoleLine {
     Level level = Level::Info;
     std::string text;
@@ -69,4 +69,4 @@ class Console {
     void moveCaret(std::size_t target);
     void eraseRange(std::size_t first, std::size_t last);
 };
-} // namespace vae
+} // namespace vaelith

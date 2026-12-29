@@ -4,13 +4,13 @@
 #include <nlohmann/json.hpp>
 #include <cmath>
 
-namespace vae::editor {
+namespace vaelith::editor {
 using Json=nlohmann::json;
 void Preferences::save() const {
     Json values={{"speed",speed},{"sensitivity",sensitivity},{"scale",scale},{"codeScale",codeScale},{"moveSnap",moveSnap},
                  {"rotateSnap",rotateSnap},{"scaleSnap",scaleSnap},{"master",master},{"music",music},
                  {"effects",effects},{"grid",grid},{"markers",markers},{"local",local},{"snap",snap},
-                 {"recent",recent}};
+                 {"formatOnSave",formatOnSave},{"recent",recent}};
     writeText(preferencesDir()/"editor.json",values.dump(2)+"\n");
 }
 void Preferences::load(){
@@ -28,6 +28,7 @@ void Preferences::load(){
         number("master",master,0,1);number("music",music,0,1);number("effects",effects,0,1);
         grid=values.value("grid",grid);markers=values.value("markers",markers);
         local=values.value("local",local);snap=values.value("snap",snap);
+        formatOnSave=values.value("formatOnSave",formatOnSave);
         recent=values.value("recent",recent);
     } catch(const std::exception& e){warn(std::string("Ignoring invalid editor preferences. ")+e.what());}
 }
@@ -90,7 +91,7 @@ void Editor::projectSettings(){
         f.integer("Default port",draft.network.port,1,65535);
         f.integer("Default net tick rate",draft.network.tickRate,1,240);
         ImGui::SeparatorText("Input actions");
-        ui::caption("Comma-separated key names. Use action_down/action_pressed in Lua.");
+        ui::caption("Comma-separated key names. Use IsActionDown and IsActionPressed in C++.");
         std::string removeAction;
         for(auto& [name,keys]:draft.inputActions){
             ImGui::PushID(name.c_str());
@@ -236,7 +237,8 @@ void Editor::preferences(){
         ImGui::SeparatorText("Interface");
         f.number("Editor scale",prefs.scale,.125f,.75f,2.f,"%.2f");
         f.number("Code font",prefs.codeScale,.125f,.75f,2.f,"%.2f");
-        ui::caption("Ctrl++ and Ctrl+- change the editor scale. In Code they change the code font. Ctrl+0 resets.");
+        f.toggle("Format on save",prefs.formatOnSave);
+        ui::caption("Ctrl++ and Ctrl+- change the editor scale. In Code they change the code font. Ctrl+0 resets. Ctrl+S formats the active C++ file when format on save is on.");
         if(ImGui::Button("Reset layout")) resetLayout=true;
         ImGui::SameLine();
         if(ImGui::Button("Clear recent projects")) prefs.recent.clear();

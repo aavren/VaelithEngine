@@ -6,7 +6,7 @@
 #include <cctype>
 #include <cmath>
 
-namespace vae::editor::ui {
+namespace vaelith::editor::ui {
 ImFont* heading = nullptr;
 ImFont* mono = nullptr;
 namespace {

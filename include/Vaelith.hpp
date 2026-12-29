@@ -84,7 +84,7 @@ enum Key : int {
     KEY_RIGHT_SUPER
 };
 
-// Button indices match the editor, runtime and Lua mouse_down binding. 0 is the left button.
+// Button indices match the editor and runtime. 0 is the left button.
 enum Mouse : int {
     MOUSE_LEFT = 0,
     MOUSE_RIGHT = 1,
@@ -202,6 +202,7 @@ inline void Object::StopAudio() const {
     vaelith::host->audio(id, false);
 }
 
+/// First object with this name. Empty when nothing matches.
 inline Object FindObject(std::string_view name) {
     return vaelith::host->find(name);
 }
@@ -217,6 +218,7 @@ inline Object MainCamera() {
 inline Object Raycast(Vec3 start, Vec3 end, ObjectId ignore = 0) {
     return vaelith::host->raycast(start, end, ignore);
 }
+/// True while the physical key is held. Use KEY_W, not a character literal.
 inline bool IsKeyDown(Key key) {
     return vaelith::host->key(key, false);
 }
@@ -241,9 +243,11 @@ inline glm::vec2 GetMouseDelta() {
 inline void CaptureMouse(bool enabled) {
     vaelith::host->capture(enabled);
 }
+/// Seconds since the previous frame.
 inline float DeltaTime() {
     return vaelith::host->delta(false);
 }
+/// Seconds in one physics step. Use this from FixedUpdate.
 inline float FixedDeltaTime() {
     return vaelith::host->delta(true);
 }
@@ -256,8 +260,11 @@ inline void Log(std::string_view text) {
 
 // The compiler supplies VAELITH_MODULE when building one shared library per source.
 #ifdef VAELITH_MODULE
+/// Called once when play starts. Optional.
 void Start() __attribute__((weak));
+/// Called once per frame. Optional.
 void Update() __attribute__((weak));
+/// Called once per physics step. Optional.
 void FixedUpdate() __attribute__((weak));
 void OnDestroy() __attribute__((weak));
 void OnUI(std::string_view) __attribute__((weak));

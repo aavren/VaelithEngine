@@ -7,7 +7,7 @@
 #include <optional>
 #include <string>
 
-namespace vae::net {
+namespace vaelith::net {
 enum class Role { Offline, Server, Client };
 enum class Status { Offline, Connecting, Connected, Disconnected, Failed };
 
@@ -62,7 +62,7 @@ class Network {
     NetworkStats stats() const;
     const std::string& address() const;
 
-    // Queries used by runtime, editor and Lua bindings.
+    // Queries used by the runtime and editor.
     Id localEntity() const; // local player avatar, or zero
     Id entityForNetwork(NetworkId id) const;
     NetworkId networkIdFor(Id entity) const;
@@ -77,4 +77,4 @@ class Network {
     struct Impl;
     std::unique_ptr<Impl> impl;
 };
-} // namespace vae::net
+} // namespace vaelith::net

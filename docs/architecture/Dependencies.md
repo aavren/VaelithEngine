@@ -28,7 +28,6 @@ The complete URLs and SHA-256 digests are in `cmake/sources.lock`. The first con
 | stb | 21866938dc8288aec83f31bb02e655a0d3847cd7 | Image loading, screenshot encoding, font atlas | MIT option |
 | Bullet | 3.25 | Physics, collision and linear math | zlib |
 | Assimp | v5.4.3 | OBJ, glTF and GLB import | BSD 3-clause, bundled dependency notices included |
-| Lua | 5.4.8 | Gameplay scripts | MIT |
 | ENet | v1.3.18 | Local networking | MIT |
 | nlohmann/json | v3.11.3 | Projects, scenes and settings | MIT |
 

@@ -3,7 +3,7 @@
 #include <string>
 #include <vector>
 
-namespace vae::editor::code {
+namespace vaelith::editor::code {
 struct FileChange {
     enum class Kind { None, Attach, Renamed, Removed } kind = Kind::None;
     fs::path from, to;
@@ -55,4 +55,4 @@ class Explorer {
     void removePath();
     void reveal(const fs::path& path) const;
 };
-} // namespace vae::editor::code
+} // namespace vaelith::editor::code

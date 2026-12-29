@@ -2,7 +2,7 @@
 #include "engine/core/Core.hpp"
 #include <imgui.h>
 
-namespace vae::editor::code {
+namespace vaelith::editor::code {
 struct Token {
     int begin, end;
     ImU32 color;
@@ -37,4 +37,4 @@ struct Text {
     int first() const { return std::min(caret, anchor); }
     int last() const { return std::max(caret, anchor); }
 };
-} // namespace vae::editor::code
+} // namespace vaelith::editor::code

@@ -2,7 +2,7 @@
 #include "engine/renderer/Overlays.hpp"
 #include <algorithm>
 
-namespace vae {
+namespace vaelith {
 namespace {
 void startFrame(){
     glDisable(GL_SCISSOR_TEST);

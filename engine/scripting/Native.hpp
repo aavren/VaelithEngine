@@ -2,10 +2,8 @@
 #include "engine/core/Core.hpp"
 #include <memory>
 
-namespace vae {
-namespace lua {
-struct Game;
-}
+namespace vaelith {
+struct ScriptContext;
 
 // Builds are independent of the simulator. The editor runs this on a worker.
 struct ScriptBuild {
@@ -19,7 +17,7 @@ ScriptBuild buildNative(const fs::path& assets, const fs::path& package = {});
 
 class NativeScript {
   public:
-    NativeScript(lua::Game& game, std::uint64_t id, const std::string& path);
+    NativeScript(ScriptContext& game, std::uint64_t id, const std::string& path);
     ~NativeScript();
     void call(const char* function, std::uint64_t other, const std::string* action);
     bool capturesMouse() const;
@@ -28,4 +26,4 @@ class NativeScript {
     struct Impl;
     std::unique_ptr<Impl> impl;
 };
-} // namespace vae
+} // namespace vaelith

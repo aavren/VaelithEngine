@@ -3,6 +3,5 @@ guizmo a266af89749e7098a5c54c93da2ef03631963bf1f6bd5cb4433e39f5dd0fd17c https://
 stb 53acae7521c3456309e5ca44a738819040e2c458b1a8e808d2950abbea5e146c https://codeload.github.com/nothings/stb/tar.gz/21866938dc8288aec83f31bb02e655a0d3847cd7
 bullet c45afb6399e3f68036ddb641c6bf6f552bf332d5ab6be62f7e6c54eda05ceb77 https://codeload.github.com/bulletphysics/bullet3/tar.gz/refs/tags/3.25
 assimp 66dfbaee288f2bc43172440a55d0235dfc7bf885dda6435c038e8000e79582cb https://codeload.github.com/assimp/assimp/tar.gz/refs/tags/v5.4.3
-lua 4f18ddae154e793e46eeab727c59ef1c0c0c2b744e7b94219710d76f530629ae https://www.lua.org/ftp/lua-5.4.8.tar.gz
 enet 28603c895f9ed24a846478180ee72c7376b39b4bb1287b73877e5eae7d96b0dd https://codeload.github.com/lsalzman/enet/tar.gz/refs/tags/v1.3.18
 json 0d8ef5af7f9794e3263480193c491549b2ba6cc74bb018906202ada498a79406 https://codeload.github.com/nlohmann/json/tar.gz/refs/tags/v3.11.3

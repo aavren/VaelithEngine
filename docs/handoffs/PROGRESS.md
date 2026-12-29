@@ -23,6 +23,10 @@ The Code workspace now has a project-wide explorer. It lists attached and unatta
 
 Frequent editor flicker came from forcing the Code tab to take focus every frame and rebuilding the dock whenever that disagreed with the selected tab. Workspace switches are now one-shot toolbar actions. Viewport framebuffers ignore one-pixel docking jitter, and the renderer restores polygon mode and color masks before ImGui draws. The interface is Obsidian: #111111 graphite with muted purple only for selection and focus. The mark is a geometric V in docs/vaelith.svg and docs/vaelith.png. Editor scale and code font scale persist from 75% to 200%. Ctrl++ and Ctrl+- follow keyboard focus, and they do not run while gameplay owns the keyboard. Debug frame diffs after the fix showed only status-bar and console updates, not panel flashing.
 
+## C++ only
+
+The C++ namespace is `vaelith`. Lua is no longer a gameplay language. A `.lua` attachment logs a migration message and leaves the file untouched. Example scenes already used `.cpp` scripts; the old `.lua` copies were removed. Gameplay tests cover native lifecycle, contacts, character control, legacy rejection and a failed compile that does not delete the source. Format on save uses clang-format, keeps the caret, and is undoable. Completion matches case, underscores and CamelCase and replaces the typed identifier. Debug CTest passed 13/13, including the new completion tests.
+
 ## Documentation
 
 Captured the project manager, Showcase, the Code workspace, live key completion and three playable examples from the running engine on Arch Linux with a GTX 1050 Ti. The guide script compiled and logged its collision with Ground in both the Release runtime and a standalone export. The local toolchain path passed `./build.sh test` with 12/12 tests.

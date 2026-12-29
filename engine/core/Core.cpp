@@ -10,7 +10,7 @@
 #include <random>
 #include <stdexcept>
 
-namespace vae {
+namespace vaelith {
 namespace {
 std::mutex logMutex;
 std::deque<Message> history;
@@ -59,7 +59,7 @@ fs::path resourceRoot() {
     if (!ec && fs::is_directory(exe.parent_path() / "shaders"))
         return exe.parent_path();
 #endif
-    return VAE_ROOT;
+    return VAELITH_ROOT;
 }
 fs::path preferencesDir() {
     if (auto dir = std::getenv("XDG_CONFIG_HOME"); dir && *dir)
@@ -157,4 +157,4 @@ std::map<std::string, std::vector<std::string>> defaultInputActions() {
         {"view", {"V"}},
     };
 }
-} // namespace vae
+} // namespace vaelith

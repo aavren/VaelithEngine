@@ -4,7 +4,7 @@
 
 Vaelith is a C++23 game engine for Linux. Build a scene, attach a C++ file to an object and press F5 to play. The editor and standalone player share the same simulation, renderer and project format.
 
-[Getting started](GETTING_STARTED.md) · [Gameplay](docs/Gameplay.md) · [API](include/Vaelith.hpp) · [Dependencies](docs/Dependencies.md) · [Roadmap](ROADMAP.md)
+[Getting started](docs/GETTING_STARTED.md) · [Scripting](docs/scripting/Scripting.md) · [Editor](docs/editor/Editor.md) · [API](include/Vaelith.hpp) · [Dependencies](docs/architecture/Dependencies.md) · [Roadmap](docs/ROADMAP.md)
 
 ![Vaelith editor in the Obsidian theme, showing the Celestial Foundry scene](docs/screenshots/editor.webp)
 
@@ -30,7 +30,7 @@ The first configure fetches pinned dependencies into `.deps/` and verifies SHA-2
 dist/GameplayDemo/play
 ```
 
-The Linux export includes the player, compiled modules and game data. Use a fresh destination and install the matching [system libraries](docs/Dependencies.md) on the target machine. `make install` registers the launcher. `python3 tools/install-desktop.py` does the same after a Release build.
+The Linux export includes the player, compiled modules and game data. Use a fresh destination and install the matching [system libraries](docs/architecture/Dependencies.md) on the target machine. `make install` registers the launcher. `python3 tools/install-desktop.py` does the same after a Release build.
 
 ## Write a script
 
@@ -49,7 +49,7 @@ void Update() {
 }
 ```
 
-Use `FixedUpdate()` for physics and `OnTriggerEnter(Object other)` for pickups. `IsMouseDown(MOUSE_LEFT)` reads the same button indices as the editor. The [beginner guide](GETTING_STARTED.md) walks through movement, collisions and export.
+Use `FixedUpdate()` for physics and `OnTriggerEnter(Object other)` for pickups. `IsMouseDown(MOUSE_LEFT)` reads the same button indices as the editor. Completion appears as you type, and Ctrl+S formats the file with clang-format before saving. The [beginner guide](docs/GETTING_STARTED.md) walks through movement, collisions and export.
 
 ![Code workspace with the GameplayDemo character controller](docs/screenshots/ide.webp)
 
@@ -58,7 +58,7 @@ Use `FixedUpdate()` for physics and `OnTriggerEnter(Object other)` for pickups. 
 | Shortcut | Action |
 | --- | --- |
 | F5 / F6 / Shift+F5 | Build and play / pause or resume / stop and restore |
-| Ctrl+S | Save the scene or open scripts in the active workspace |
+| Ctrl+S / Ctrl+Shift+S | Format and save the active script, or save the scene / save all scripts |
 | Q / W / E / R | Select / move / rotate / scale |
 | F / right mouse / middle mouse | Frame selection / fly / pan |
 | Ctrl+P / Ctrl+F | Find a project file / search and replace in Code |
@@ -85,15 +85,15 @@ The Game tab is the embedded gameplay viewport. Scene and Code keep separate lay
 
 - `editor/` contains docking, scene tools, undo history, asset management and the integrated C++ editor. Clangd supplies semantic completion, diagnostics, hover and navigation.
 - `engine/` contains the scene model, OpenGL renderer, Bullet physics, audio, particles, terrain streaming and networking. Import OBJ and glTF models or build 2D worlds with sprites and tilemaps.
-- `include/Vaelith.hpp` exposes the native API. Existing Lua projects still run. `runtime/` contains the standalone host.
+- `include/Vaelith.hpp` is the public C++ API. Gameplay scripts are native modules. Lua projects are not loaded; the source file is left in place and the log explains how to rewrite it. `runtime/` contains the standalone host.
 - `examples/`, `tests/` and `tools/` contain sample projects, CTest suites and Linux packaging.
 
 A project has a `.vaelith` file and an assets directory containing scenes, scripts and resources. The editor generates `assets/compile_commands.json` for clangd. Keep generated files out of version control.
 
 ## Current limits
 
-Linux is the tested target. Windows and Vulkan are future work. Native exceptions are reported per attachment, but a crash or infinite loop can take down the host. Code supports UTF-8 files up to 2 MiB. Navigation covers project files and the public API. Connected clients use replicated state, and terrain collision loads near active cameras and bodies. See [verification](PROGRESS.md) and [remaining work](ROADMAP.md).
+Linux is the tested target. Windows and Vulkan are future work. Native exceptions are reported per attachment, but a crash or infinite loop can take down the host. Code supports UTF-8 files up to 2 MiB. Navigation covers project files and the public API. Connected clients use replicated state, and terrain collision loads near active cameras and bodies. Clone from `https://github.com/aavren/VaelithEngine.git`. See [verification](docs/handoffs/PROGRESS.md) and [remaining work](docs/ROADMAP.md).
 
 ## License
 
-The repository has no top-level engine license. Third-party libraries and fonts carry their own [license notices](docs/Dependencies.md).
+The repository has no top-level engine license. Third-party libraries and fonts carry their own [license notices](docs/architecture/Dependencies.md).

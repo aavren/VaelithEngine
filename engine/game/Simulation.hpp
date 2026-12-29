@@ -6,7 +6,7 @@
 #include <memory>
 #include <string>
 #include <vector>
-namespace vae {
+namespace vaelith {
 struct SimStats {
     double physicsMs = 0, scriptMs = 0, networkMs = 0, audioMs = 0, particlesMs = 0;
 };
@@ -32,10 +32,10 @@ class Simulation {
     void volumes(float master, float music, float effects);
     void event(const std::string& action); // OnUI(action)
     std::string takeSceneRequest();        // consume relative path
-    bool wantsMouseCapture() const;        // Lua capture_mouse
+    bool wantsMouseCapture() const;        // script CaptureMouse
     net::Network& network();               // server/client session bound to this scene
   private:
     struct Impl;
     std::unique_ptr<Impl> impl;
 };
-} // namespace vae
+} // namespace vaelith

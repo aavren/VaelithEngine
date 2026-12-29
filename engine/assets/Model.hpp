@@ -3,7 +3,7 @@
 #include "engine/animation/Skeleton.hpp"
 #include "engine/assets/Geometry.hpp"
 
-namespace vae {
+namespace vaelith {
 struct Joint {
     unsigned node;
     glm::mat4 inverseBind;

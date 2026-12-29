@@ -2,7 +2,7 @@
 #include <algorithm>
 #include <stdexcept>
 
-namespace vae::gl {
+namespace vaelith::gl {
 namespace {
 void requireComplete(GLuint fbo,const char* label){
     const GLenum status=glCheckNamedFramebufferStatus(fbo,GL_FRAMEBUFFER);
@@ -108,7 +108,7 @@ double FrameTimer::end(){
 }
 }
 
-namespace vae {
+namespace vaelith {
 RenderTarget::RenderTarget():impl(std::make_unique<Impl>()){resize(1,1);}
 RenderTarget::~RenderTarget()=default;
 void RenderTarget::resize(int w,int h){

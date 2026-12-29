@@ -1,6 +1,6 @@
 #pragma once
 #include "engine/renderer/Renderer.hpp"
-namespace vae {
+namespace vaelith {
 class Canvas {
   public:
     Canvas();
@@ -12,4 +12,4 @@ class Canvas {
     struct Impl;
     std::unique_ptr<Impl> impl;
 };
-} // namespace vae
+} // namespace vaelith

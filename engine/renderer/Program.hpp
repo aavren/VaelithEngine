@@ -5,7 +5,7 @@
 #include <chrono>
 #include <memory>
 
-namespace vae::gl {
+namespace vaelith::gl {
 class Program {
 public:
     Program(const char* vertex, const char* fragment,const fs::path& folder=resourceRoot()/"shaders");

@@ -3,7 +3,7 @@
 #include "engine/terrain/Terrain.hpp"
 #include <algorithm>
 
-namespace vae::editor {
+namespace vaelith::editor {
 namespace {
 struct TerrainTarget {
     Id id = 0;

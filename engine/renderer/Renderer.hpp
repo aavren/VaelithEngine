@@ -4,7 +4,7 @@
 #include <memory>
 #include <span>
 #include <utility>
-namespace vae {
+namespace vaelith {
 struct RenderOptions {
     bool grid = false, wireframe = false, bounds = false, colliders = false;
     Id selected = 0;
@@ -48,4 +48,4 @@ class Renderer {
     struct Impl;
     std::unique_ptr<Impl> impl;
 };
-} // namespace vae
+} // namespace vaelith

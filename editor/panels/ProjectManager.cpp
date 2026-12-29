@@ -2,7 +2,7 @@
 #include "editor/ui/Style.hpp"
 #include <algorithm>
 
-namespace vae::editor {
+namespace vaelith::editor {
 void Editor::projectManager(){
     auto* viewport=ImGui::GetMainViewport();
     ImGui::SetNextWindowPos(viewport->Pos);

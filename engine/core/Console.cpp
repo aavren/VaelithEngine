@@ -5,7 +5,7 @@
 #include <stdexcept>
 #include <utility>
 
-namespace vae {
+namespace vaelith {
 namespace {
 constexpr std::size_t maxOutputLines = 400, maxHistory = 100, maxInput = 512;
 std::string trim(std::string_view text) {
@@ -410,4 +410,4 @@ void Console::update(const Input& input) {
         historyIndex = entries.size();
     }
 }
-} // namespace vae
+} // namespace vaelith

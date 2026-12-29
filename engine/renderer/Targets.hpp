@@ -4,7 +4,7 @@
 #include "engine/renderer/TerrainMeshes.hpp"
 #include <array>
 
-namespace vae::gl {
+namespace vaelith::gl {
 struct ColorBuffer {
     Framebuffer framebuffer;
     Texture color;
@@ -51,7 +51,7 @@ private:
     double latest=0;
 };
 }
-namespace vae {
+namespace vaelith {
 struct RenderTarget::Impl {
     std::unique_ptr<gl::Frame> frame;
     gl::FrameTimer timer;

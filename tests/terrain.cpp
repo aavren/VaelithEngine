@@ -7,7 +7,7 @@
 #include <set>
 #include <stdexcept>
 #include <thread>
-using namespace vae;
+using namespace vaelith;
 void check(bool ok, const char* msg) {
     if (!ok)
         throw std::runtime_error(msg);

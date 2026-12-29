@@ -13,16 +13,16 @@
 #include <functional>
 #include <unordered_set>
 
-namespace vae::editor {
+namespace vaelith::editor {
 enum class Mode { Edit, Play, Pause };
 enum class Tool { Select, Translate, Rotate, Scale };
 enum class FileTask { None, ProjectOpen, ProjectNew, SceneOpen, SceneSaveAs, Import, Material, Script,
-                      SceneCreate, Prefab, Folder, AttachScript, LuaScript };
+                      SceneCreate, Prefab, Folder, AttachScript };
 struct Preferences {
     float speed=6, sensitivity=0.15f,scale=1,codeScale=1;
     float moveSnap=.5f,rotateSnap=15,scaleSnap=.1f;
     float master=1,music=.7f,effects=.8f;
-    bool grid=true,markers=true,local=false,snap=false;
+    bool grid=true,markers=true,local=false,snap=false,formatOnSave=true;
     std::vector<std::string> recent;
     void load();
     void save() const;

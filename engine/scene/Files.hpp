@@ -3,7 +3,7 @@
 #include "engine/scene/Scene.hpp"
 #include <algorithm>
 #include <ranges>
-namespace vae {
+namespace vaelith {
 struct ProjectGraphics {
     int shadowSize = 1024, shadowCascades = 3;
     float shadowDistance = 70;
@@ -80,4 +80,4 @@ inline bool isProjectCodeFile(const fs::path& path) {
         return true;
     return name == "CMakeLists.txt";
 }
-} // namespace vae
+} // namespace vaelith

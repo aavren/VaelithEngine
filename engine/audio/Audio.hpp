@@ -3,7 +3,7 @@
 #include "engine/scene/Scene.hpp"
 #include <memory>
 
-namespace vae {
+namespace vaelith {
 
 class Audio {
   public:
@@ -20,4 +20,4 @@ class Audio {
     std::unique_ptr<Impl> impl;
 };
 
-} // namespace vae
+} // namespace vaelith

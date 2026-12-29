@@ -30,7 +30,7 @@ template <length_t N> void from_json(const Json& in, vec<N, float>& v) {
 }
 } // namespace glm
 
-namespace vae {
+namespace vaelith {
 // Keep every persisted field listed next to its component. Missing fields take C++ defaults.
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Transform, position, rotation, scale)
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Material, shading, color, texture, normalMap, specularMap,
@@ -607,4 +607,4 @@ Scene starterScene() {
     camera.transform.rotation = {-19, 34, 0};
     return scene;
 }
-} // namespace vae
+} // namespace vaelith

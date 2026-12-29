@@ -8,8 +8,8 @@ Use a Linux desktop with OpenGL 4.6 Core. On Arch Linux, install the build tools
 
 ```sh
 sudo pacman -S --needed base-devel cmake ninja python curl pkgconf glfw glm openal libsndfile zlib minizip clang noto-fonts
-git clone https://github.com/aavren/BreezeEngine.git
-cd BreezeEngine
+git clone https://github.com/aavren/VaelithEngine.git
+cd VaelithEngine
 make build
 make install
 ~/.local/bin/vaelith
@@ -29,7 +29,7 @@ Choose **Create → 3D objects → Sphere**. Select the sphere in Hierarchy, pre
 
 Right-click **Cube** in Hierarchy and choose **Create and attach C++ script**. Enter `Player.cpp` and confirm. The editor opens the file in Code. A script attachment stores a path relative to the project's assets.
 
-Code has its own project explorer. It lists every C++ and Lua file under assets, including scripts that are not attached to an object, plus nested folders and the project file. Search filters the list. Double-click or select a file to open it. Right-click to create a script, header or folder, rename, delete, reveal the file, or attach it to the selected object. Scene, Game and Code keep open files, unsaved edits and caret positions when you switch.
+Code has its own project explorer. It lists C++ sources under assets, including scripts that are not attached to an object, plus nested folders and the project file. Search filters the list. Double-click or select a file to open it. Right-click to create a script, header or folder, rename, delete, reveal the file, or attach it to the selected object. Completion opens while you type. Ctrl+S formats the active C++ file with clang-format and saves it. Scene, Game and Code keep open files, unsaved edits and caret positions when you switch.
 
 ## 5. Move the player
 
@@ -57,7 +57,7 @@ Press **Ctrl+S** in Code to save scripts. Type `self.` to explore object members
 
 Select **Cube**. It already has a box collider. Use **Add component** to add **Rigidbody** and **Character controller**. Keep the body Dynamic and enable **Lock rotation**. Ground already has a static body and collider. Return to Scene and press **Ctrl+S** to save the attachments and components.
 
-Use **View → Physics colliders** to inspect contact shapes. For collectibles, enable **Trigger** on a collider and handle `OnTriggerEnter(Object other)` instead of a solid collision. See the [gem script](examples/GameplayDemo/assets/gem.cpp) for a working example.
+Use **View → Physics colliders** to inspect contact shapes. For collectibles, enable **Trigger** on a collider and handle `OnTriggerEnter(Object other)` instead of a solid collision. See the [gem script](../examples/GameplayDemo/assets/gem.cpp) for a working example.
 
 ## 7. Run the game
 
@@ -74,8 +74,8 @@ Save the scene and scripts first. From the repository directory, adjust the proj
 dist/FirstGame/play
 ```
 
-The export builds the Release player and stages the project, scripts, compiled modules, assets, shaders, fonts and dependency notices. The destination machine needs the matching Linux shared libraries and OpenGL driver listed in [Dependencies](docs/Dependencies.md). The player uses the packaged modules. Re-export after editing source files.
+The export builds the Release player and stages the project, scripts, compiled modules, assets, shaders, fonts and dependency notices. The destination machine needs the matching Linux shared libraries and OpenGL driver listed in [Dependencies](architecture/Dependencies.md). The player uses the packaged modules. Re-export after editing source files.
 
 ## Next steps
 
-Open **GameplayDemo** for input actions, trigger pickups and scene changes, **Sandbox** for terrain and camera controls, or **TwoD** for a platformer. The [public API](include/Vaelith.hpp) lists the available functions. `Start()`, `Update()` and `FixedUpdate()` are optional. Each attachment gets its own script globals. Use `FindObject("Camera")` for named objects and check the returned object before using its properties. Look it up again after deletion or a scene change.
+Open **GameplayDemo** for input actions, trigger pickups and scene changes, **Sandbox** for terrain and camera controls, or **TwoD** for a platformer. The [public API](../include/Vaelith.hpp) lists the available functions. `Start()`, `Update()` and `FixedUpdate()` are optional. Each attachment gets its own script globals. Use `FindObject("Camera")` for named objects and check the returned object before using its properties. Look it up again after deletion or a scene change.

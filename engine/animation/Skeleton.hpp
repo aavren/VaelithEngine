@@ -2,7 +2,7 @@
 #include "engine/scene/Scene.hpp"
 #include <glm/gtc/quaternion.hpp>
 
-namespace vae {
+namespace vaelith {
 // A clip only stores animated channels. Missing keys retain the rest pose.
 struct LocalPose {
     glm::vec3 translation{0};

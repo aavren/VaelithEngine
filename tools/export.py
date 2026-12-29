@@ -56,7 +56,7 @@ def export(project, destination, player):
         shutil.copy2(ROOT / 'third_party/glad/LICENSE', stage / 'licenses/glad.txt')
         (stage / 'docs').mkdir()
         shutil.copy2(ROOT / 'docs/vaelith.png', stage / 'docs/vaelith.png')
-        shutil.copy2(ROOT / 'docs/Dependencies.md', stage / 'DEPENDENCIES.md')
+        shutil.copy2(ROOT / 'docs/architecture/Dependencies.md', stage / 'DEPENDENCIES.md')
         (stage / 'README.txt').write_text(
             f"{metadata['name']}\n\nRun ./play on Linux with OpenGL 4.6.\n"
             "Escape pauses or resumes. F5 restarts the default scene.\n"

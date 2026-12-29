@@ -6,7 +6,7 @@
 #include <limits>
 #include <stdexcept>
 
-namespace vae {
+namespace vaelith {
 glm::mat4 Transform::matrix() const {
     // Column vectors are multiplied on the right, so scale is applied first.
     return glm::translate(glm::mat4(1), position) * glm::mat4_cast(glm::quat(glm::radians(rotation))) *
@@ -160,4 +160,4 @@ View gameView(const Scene& scene, float aspect) {
     }
     return {glm::lookAt(eye, eye + glm::normalize(direction), up), projection(*camera->camera, aspect), eye};
 }
-} // namespace vae
+} // namespace vaelith

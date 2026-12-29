@@ -1,6 +1,6 @@
 #include "editor/commands/Document.hpp"
 
-namespace vae::editor {
+namespace vaelith::editor {
 void Document::open(Scene next, const fs::path& path) {
     auto text = path.empty() ? std::string{} : readText(path);
     scene = std::move(next);

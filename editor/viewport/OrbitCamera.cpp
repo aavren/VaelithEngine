@@ -5,7 +5,7 @@
 #include <cmath>
 #include <limits>
 
-namespace vae::editor {
+namespace vaelith::editor {
 glm::vec3 OrbitCamera::forward() const {
     float y=glm::radians(yaw),p=glm::radians(pitch);
     return {std::cos(p)*std::cos(y),std::sin(p),std::cos(p)*std::sin(y)};

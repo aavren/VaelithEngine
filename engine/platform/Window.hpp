@@ -1,7 +1,7 @@
 #pragma once
 #include "engine/core/Core.hpp"
 struct GLFWwindow;
-namespace vae {
+namespace vaelith {
 struct Options {
     fs::path project, screenshot, scriptPackage, codeFile;
     std::string client;
@@ -34,4 +34,4 @@ class Window {
     std::vector<fs::path> drops;
     float scroll = 0;
 };
-} // namespace vae
+} // namespace vaelith

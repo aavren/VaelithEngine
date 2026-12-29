@@ -6,7 +6,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace vae::editor {
+namespace vaelith::editor {
 using ui::Icon;
 namespace {
 constexpr ImGuiWindowFlags viewportFlags=ImGuiWindowFlags_NoScrollbar|ImGuiWindowFlags_NoScrollWithMouse;

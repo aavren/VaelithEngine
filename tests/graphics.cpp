@@ -12,7 +12,7 @@
 #include <stdexcept>
 #include <thread>
 
-using namespace vae;
+using namespace vaelith;
 namespace {
 const fs::path showcase=resourceRoot()/"examples/Showcase/assets";
 
@@ -57,7 +57,7 @@ struct Image {
         return count;
     }
     void capture(const char* name) const{
-        const char* dir=std::getenv("VAE_GRAPHICS_CAPTURE_DIR");
+        const char* dir=std::getenv("VAELITH_GRAPHICS_CAPTURE_DIR");
         if(!dir || !*dir) return;
         fs::create_directories(dir);
         auto file=fs::path(dir)/name;

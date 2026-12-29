@@ -1,7 +1,7 @@
 #pragma once
 #include "engine/renderer/DrawList.hpp"
 
-namespace vae::gl {
+namespace vaelith::gl {
 class Overlays {
 public:
     Overlays();

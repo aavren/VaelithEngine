@@ -5,7 +5,7 @@
 #include <string>
 #include <vector>
 
-using namespace vae;
+using namespace vaelith;
 
 void check(bool value, const char* why) {
     if (!value)

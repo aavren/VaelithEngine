@@ -2,7 +2,7 @@
 #include <cstddef>
 #include <stdexcept>
 
-namespace vae::gl {
+namespace vaelith::gl {
 Mesh::Mesh(const MeshData& source){
     if(source.vertices.empty() || source.indices.empty()) throw std::runtime_error("Cannot upload empty mesh");
     bounds.min=bounds.max=source.vertices.front().position;

@@ -11,7 +11,7 @@
 #include <unistd.h>
 #endif
 
-namespace vae::editor {
+namespace vaelith::editor {
 namespace {
 int commonPrefixLength(const std::vector<std::string>& values){
     if(values.empty()) return 0;

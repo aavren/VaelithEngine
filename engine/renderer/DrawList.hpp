@@ -2,7 +2,7 @@
 #include "engine/renderer/Lighting.hpp"
 #include "engine/renderer/Resources.hpp"
 
-namespace vae::gl {
+namespace vaelith::gl {
 class Frustum {
 public:
     explicit Frustum(const glm::mat4& viewProjection);

@@ -4,7 +4,7 @@
 #include <limits>
 #include <stdexcept>
 
-namespace vae::gl {
+namespace vaelith::gl {
 namespace {
 fs::file_time_type modified(const fs::path& root,const std::string& name){
     std::error_code ec;

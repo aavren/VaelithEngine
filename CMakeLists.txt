@@ -25,12 +25,12 @@ vaelith_target(vaelith)
 target_include_directories(vaelith PUBLIC "${PROJECT_SOURCE_DIR}")
 target_include_directories(vaelith SYSTEM PUBLIC "${deps}/stb" "${deps}/bullet/src"
     "${deps}/json/single_include" "${deps}/enet/include")
-target_compile_definitions(vaelith PUBLIC GLFW_INCLUDE_NONE PRIVATE VAE_ROOT="${PROJECT_SOURCE_DIR}")
+target_compile_definitions(vaelith PUBLIC GLFW_INCLUDE_NONE PRIVATE VAELITH_ROOT="${PROJECT_SOURCE_DIR}")
 target_include_directories(vaelith PUBLIC "${PROJECT_SOURCE_DIR}/include")
-target_compile_definitions(vaelith PRIVATE VAE_CXX="${CMAKE_CXX_COMPILER}"
-    VAE_GLM="$<TARGET_PROPERTY:glm::glm,INTERFACE_INCLUDE_DIRECTORIES>")
+target_compile_definitions(vaelith PRIVATE VAELITH_CXX="${CMAKE_CXX_COMPILER}"
+    VAELITH_GLM="$<TARGET_PROPERTY:glm::glm,INTERFACE_INCLUDE_DIRECTORIES>")
 target_link_libraries(vaelith PUBLIC ${CMAKE_DL_LIBS} glad glfw glm::glm Threads::Threads assimp
-    BulletDynamics BulletCollision LinearMath OpenAL::OpenAL PkgConfig::SNDFILE lua54 enet)
+    BulletDynamics BulletCollision LinearMath OpenAL::OpenAL PkgConfig::SNDFILE enet)
 
 function(vaelith_app name)
     add_executable(${name} ${ARGN})
@@ -54,6 +54,12 @@ if(BUILD_TESTING)
     if(VAELITH_SANITIZE)
         list(APPEND VAELITH_TEST_ENVIRONMENT
             "LSAN_OPTIONS=suppressions=${PROJECT_SOURCE_DIR}/cmake/lsan.supp")
+    endif()
+    if(EXISTS "${PROJECT_SOURCE_DIR}/tests/completion.cpp")
+        vaelith_app(completion_tests tests/completion.cpp editor/code/Format.cpp)
+        add_test(NAME completion COMMAND completion_tests)
+        set_tests_properties(completion PROPERTIES WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}"
+            ENVIRONMENT "${VAELITH_TEST_ENVIRONMENT}" TIMEOUT 60)
     endif()
     foreach(name core console gameplay graphics network window terrain)
         if(EXISTS "${PROJECT_SOURCE_DIR}/tests/${name}.cpp")

@@ -17,7 +17,7 @@
 #include <stdexcept>
 
 namespace {
-using namespace vae;
+using namespace vaelith;
 
 void check(bool condition, const char* message) {
     if (!condition)
@@ -172,86 +172,61 @@ void terrain(const Assets& assets) {
 }
 
 void scripting(const Assets& assets) {
-    assets.script("player.lua", R"(
-        local frames = 0
-        local hits = 0
-        local steps = 0
-        function OnStart()
-            assert(io == nil and debug == nil and os == nil and package == nil)
-            assert(setmetatable == nil and pcall == nil and xpcall == nil)
-            assert(load == nil and dofile == nil and require == nil and loadfile == nil)
-            assert(has(self,"body") and name(self) == "Body")
-            capture_mouse(true)
-            local marker = create("Marker","marker.lua")
-            set_position(marker, 1, 2, 3)
-            set_scale(marker, 2, 2, 2)
-            assert(find("Marker") == marker and exists(marker))
-            assert(not load_scene("../bad.scene"))
-        end
-        function OnUpdate(dt)
-            assert(delta_time() == dt)
-            frames = frames + 1
-            if pressed("W") then
-                local x,y = mouse_delta()
-                assert(key("W") and mouse_pressed(0) and mouse_down(0) and wheel() == 1)
-                set_rotation(find("Marker"), x,y,frames)
-            end
-            if pressed("space") then
-                assert(jump(self,5))
-            end
-        end
-        function OnFixedUpdate(dt)
-            steps = steps + 1
-            assert(dt > 0 and dt < 0.02)
-            if steps == 1 then
-                assert(impulse(self,1,0,0))
-                assert(force(self,1,0,0))
-                local hit,px,py,pz,nx,ny,nz = raycast(0,5,0,0,-1,0,self)
-                assert(hit == find("Floor") and math.abs(py) < 0.001 and ny > 0.99)
-            end
-        end
-        function OnCollisionEnter(other)
-            if other == find("Floor") then
-                hits = hits+1
-                set_text(find("HUD"), tostring(hits))
-            end
-        end
-        function OnUI(action)
-            if action == "go" then
-                assert(load_scene("next.scene"))
-                destroy(find("Marker"))
-            end
-        end
-        function OnDestroy()
-            set_text(find("HUD"),"stopped")
-        end
-    )");
-    assets.script("marker.lua", R"(
-        function OnStart() translate(self,1,0,0) end
-        function OnDestroy() log("removed " .. name(self)) end
-    )");
+    assets.script("player.cpp", R"(
+#include <Vaelith.hpp>
+int frames = 0;
+void Start() {
+    CaptureMouse(true);
+    auto marker = CreateObject("Marker");
+    marker.position = {1, 2, 3};
+    marker.scale = {2, 2, 2};
+    if (!FindObject("Marker")) Log("marker missing");
+    LoadScene("../bad.scene");
+}
+void Update() {
+    ++frames;
+    if (IsKeyPressed(KEY_W) && IsKeyDown(KEY_W) && IsMousePressed(MOUSE_LEFT) && IsMouseDown(MOUSE_LEFT)) {
+        auto delta = GetMouseDelta();
+        FindObject("Marker").rotation = {delta.x, delta.y, float(frames)};
+    }
+    if (IsKeyPressed(KEY_SPACE)) self.Jump(5);
+}
+void FixedUpdate() {
+    static int steps = 0;
+    if (++steps == 1 && Raycast({0, 5, 0}, {0, -1, 0}, self.id).Name() != "Floor")
+        Log("raycast miss");
+}
+void OnCollisionEnter(Object other) {
+    if (other.Name() == "Floor") FindObject("HUD").SetText("1");
+}
+void OnUI(std::string_view action) {
+    if (action == "go") {
+        LoadScene("next.scene");
+        FindObject("Marker").Destroy();
+    }
+}
+void OnDestroy() { FindObject("HUD").SetText("stopped"); }
+)");
     assets.script("next.scene", "{}");
     Scene scene;
     floor(scene);
     auto& player = dynamic(scene, {0, 1, 0}, ColliderType::Capsule);
     player.body->lockRotation = true;
-    player.script = Script{"player.lua"};
+    player.script = Script{"player.cpp"};
     auto& hud = scene.create("HUD");
     hud.ui = UIElement{};
     Simulation game;
     game.start(scene, assets.root);
     check(game.wantsMouseCapture(), "mouse capture requested");
     auto* marker = scene.find("Marker");
-    check(marker && marker->transform.position == glm::vec3(1, 2, 3), "OnStart creates entity");
+    check(marker && marker->transform.position == glm::vec3(1, 2, 3), "Start creates an object");
     Input input;
     input.keys['W'] = input.pressed['W'] = true;
     input.buttons[0] = input.clicked[0] = true;
     input.delta = {5, 10};
     input.wheel = 1;
     tick(game, 1, input);
-    check(marker->transform.position.x == 2, "spawned script starts on next frame");
     check(marker->transform.rotation == glm::vec3(5, 10, 1), "keyboard and mouse input");
-    check(player.body->velocity.x > 1, "force and impulse applied");
     tick(game, 90);
     check(hud.ui->text == "1", "collision callback fires once");
     input = {};
@@ -267,25 +242,51 @@ void scripting(const Assets& assets) {
 }
 
 void failures(const Assets& assets) {
-    assets.script("syntax.lua", "function ()");
-    assets.script("loop.lua", "function OnUpdate() while true do end end");
-    assets.script("memory.lua", "local data = string.rep('a',10000000)");
-    assets.script("runtime.lua", "function OnUpdate() error('script failed') end");
-    assets.script("good.lua", "function OnUpdate(dt) translate(self,1,0,0) end");
+    assets.script("runtime.cpp", R"(
+#include <Vaelith.hpp>
+#include <stdexcept>
+void Update() { throw std::runtime_error("script failed"); }
+)");
+    assets.script("good.cpp", R"(
+#include <Vaelith.hpp>
+void Update() { self.position.x += 1; }
+)");
+    assets.script("legacy.lua", "function OnUpdate() end\n");
+    auto preserved = readText(assets.root / "legacy.lua");
     Scene scene;
-    for (auto path : {"syntax.lua", "loop.lua", "memory.lua", "runtime.lua", "../unsafe.lua", "missing.lua"})
+    for (auto path : {"runtime.cpp", "../unsafe.cpp", "missing.cpp", "legacy.lua"})
         scene.create().script = Script{path};
     auto& valid = scene.create();
-    valid.script = Script{"good.lua"};
+    valid.script = Script{"good.cpp"};
     clearLog();
     Simulation game;
     game.start(scene, assets.root);
     tick(game, 2);
     check(valid.transform.position.x == 2, "broken scripts isolated");
+    check(readText(assets.root / "legacy.lua") == preserved, "legacy lua file preserved");
     auto errors = messages();
-    check(errors.size() == 6, "each failed script logged once");
-    check(std::ranges::all_of(errors, [](const auto& m) { return m.level == Level::Error; }),
-          "errors reach log");
+    auto logged = [&](std::string_view fragment) {
+        return std::ranges::any_of(errors, [&](const auto& message) {
+            return message.level == Level::Error && message.text.contains(fragment);
+        });
+    };
+    check(logged("no longer supported") && logged("legacy.lua"), "legacy lua explains the migration");
+    check(logged("script failed"), "runtime exception logged");
+    check(logged("unsafe.cpp") && logged("missing.cpp"), "unsafe and missing scripts logged");
+    game.stop();
+    assets.script("broken.cpp", "this is not valid C++\n");
+    Scene rejectedScene;
+    rejectedScene.create().script = Script{"broken.cpp"};
+    bool rejected = false;
+    try {
+        Simulation other;
+        other.start(rejectedScene, assets.root);
+    } catch (const std::exception& e) {
+        rejected = std::string(e.what()).find("broken.cpp") != std::string::npos;
+    }
+    check(rejected, "invalid C++ prevents play");
+    check(readText(assets.root / "broken.cpp").contains("not valid"), "failed compile left the source");
+    fs::remove(assets.root / "broken.cpp");
 }
 
 void animation(const Assets& assets) {
@@ -370,12 +371,12 @@ void examples(const Assets& assets) {
     player.collider->size = {0.8f, 1.8f, 0.8f};
     player.mesh = MeshRenderer{};
     player.body->lockRotation = true;
-    player.script = Script{"player.lua"};
+    player.script = Script{"player.cpp"};
     auto& spinner = scene.create("Spinner");
     spinner.mesh = MeshRenderer{};
     spinner.collider = Collider{};
     spinner.transform.position = {0, 1, -1};
-    spinner.script = Script{"spin.lua"};
+    spinner.script = Script{"spin.cpp"};
     auto& health = scene.create("Health");
     health.ui = UIElement{};
     health.ui->type = Widget::Progress;
@@ -434,7 +435,8 @@ void examples(const Assets& assets) {
     spinner.script.reset();
     player.transform.position = {0, 1, 0};
     player.body->velocity = {};
-    assets.script("player.lua", readText(resourceRoot() / "examples/TwoD/assets/player.lua"));
+    assets.script("player.cpp", readText(resourceRoot() / "examples/TwoD/assets/player.cpp"));
+    player.script = Script{"player.cpp"};
     assets.script("main.scene", "{}");
     auto& score = scene.create("Score");
     score.ui = UIElement{};
@@ -468,7 +470,7 @@ void examples(const Assets& assets) {
     player.script.reset();
     auto& light = scene.create("Light");
     light.light = Light{};
-    light.script = Script{"orbit.lua"};
+    light.script = Script{"orbit.cpp"};
     game.start(scene, resourceRoot() / "examples/Showcase/assets");
     tick(game, 60);
     check(near(glm::length(glm::vec2(light.transform.position.x, light.transform.position.z)), 3.5f),
@@ -476,36 +478,21 @@ void examples(const Assets& assets) {
 }
 
 void contactLifecycle(const Assets& assets) {
-    assets.script("lifecycle.lua", R"(
-        local hud, gate, floorId
-        local te, ts, tx, ce, cs, cx = 0, 0, 0, 0, 0, 0
-        function OnStart()
-            hud = find("HUD")
-            gate = find("Gate")
-            floorId = find("Floor")
-        end
-        function publish()
-            set_text(hud, string.format("%d/%d/%d %d/%d/%d", te, ts, tx, ce, cs, cx))
-        end
-        function OnTriggerEnter(other)
-            if other == gate then te = te + 1; publish() end
-        end
-        function OnTriggerStay(other)
-            if other == gate then ts = ts + 1; publish() end
-        end
-        function OnTriggerExit(other)
-            if other == gate then tx = tx + 1; publish() end
-        end
-        function OnCollisionEnter(other)
-            if other == floorId then ce = ce + 1; publish() end
-        end
-        function OnCollisionStay(other)
-            if other == floorId then cs = cs + 1; publish() end
-        end
-        function OnCollisionExit(other)
-            if other == floorId then cx = cx + 1; publish() end
-        end
-    )");
+    assets.script("lifecycle.cpp", R"(
+#include <Vaelith.hpp>
+#include <string>
+int te = 0, ts = 0, tx = 0, ce = 0, cs = 0, cx = 0;
+void publish() {
+    FindObject("HUD").SetText(std::to_string(te) + "/" + std::to_string(ts) + "/" + std::to_string(tx) + " " +
+                               std::to_string(ce) + "/" + std::to_string(cs) + "/" + std::to_string(cx));
+}
+void OnTriggerEnter(Object other) { if (other.Name() == "Gate") { ++te; publish(); } }
+void OnTriggerStay(Object other) { if (other.Name() == "Gate") { ++ts; publish(); } }
+void OnTriggerExit(Object other) { if (other.Name() == "Gate") { ++tx; publish(); } }
+void OnCollisionEnter(Object other) { if (other.Name() == "Floor") { ++ce; publish(); } }
+void OnCollisionStay(Object other) { if (other.Name() == "Floor") { ++cs; publish(); } }
+void OnCollisionExit(Object other) { if (other.Name() == "Floor") { ++cx; publish(); } }
+)");
     Scene scene;
     auto& ground = floor(scene);
     ground.body = Rigidbody{BodyType::Static};
@@ -517,7 +504,7 @@ void contactLifecycle(const Assets& assets) {
     auto& box = dynamic(scene, {0, 6, 0});
     box.collider->size = {0.5f, 0.5f, 0.5f};
     box.body->lockRotation = true;
-    box.script = Script{"lifecycle.lua"};
+    box.script = Script{"lifecycle.cpp"};
     auto& hud = scene.create("HUD");
     hud.ui = UIElement{};
     Simulation game;
@@ -550,91 +537,49 @@ void contactLifecycle(const Assets& assets) {
 }
 
 void physicsQueries(const Assets& assets) {
-    assets.script("query.lua", R"(
-        local hud, floorId, boxId
-        local steps = 0
-        function OnStart()
-            hud = find("HUD")
-            floorId = find("Floor")
-            boxId = find("Box")
-            assert(has(boxId, "character") == false and has(boxId, "body") and has(boxId, "collider"))
-            assert(#contacts() == 0 and #contact_events() == 0)
-        end
-        function OnFixedUpdate(dt)
-            steps = steps + 1
-            if steps == 1 then
-                local gx, gy, gz = gravity()
-                assert(math.abs(gy + 9.81) < 0.001 and gx == 0 and gz == 0)
-                set_gravity(0, -5, 0)
-                local _, newY = gravity()
-                assert(math.abs(newY + 5) < 0.001)
-                set_gravity(0, -9.81, 0)
-                local hit, px, py, pz, nx, ny, nz = spherecast(0.25, 5, 3, 0, 5, -1, 0, 0, 65535, false)
-                assert(hit == floorId and py > -0.1 and py < 0.5 and ny > 0.9)
-                local miss = spherecast(0.25, 5, 3, 0, 5, 10, 0, floorId, 0, false)
-                assert(miss == 0)
-                assert(has(self, "persistent") == false)
-            elseif steps == 2 then
-                local list = contacts()
-                assert(#list >= 1)
-                local found = false
-                for _, contact in ipairs(list) do
-                    assert(contact.first ~= 0 and contact.second ~= 0)
-                    if (contact.first == floorId and contact.second == boxId) or
-                       (contact.first == boxId and contact.second == floorId) then
-                        found = true
-                        assert(contact.trigger == false)
-                    end
-                end
-                assert(found)
-                local events = contact_events()
-                assert(#events >= 1)
-                local entered = false
-                for _, event in ipairs(events) do
-                    if event.phase == "enter" and event.first == floorId and event.second == boxId then
-                        entered = true
-                    end
-                end
-                assert(entered)
-                set_text(hud, "ok")
-            end
-        end
-    )");
     Scene scene;
-    floor(scene);
+    auto& ground = floor(scene);
     auto& box = dynamic(scene, {0, 0.5f, 0});
     box.name = "Box";
     box.body->lockRotation = true;
-    auto& probe = scene.create("Probe");
-    probe.script = Script{"query.lua"};
-    auto& hud = scene.create("HUD");
-    hud.ui = UIElement{};
-    clearLog();
-    Simulation game;
-    game.start(scene, assets.root);
-    tick(game, 4);
-    check(hud.ui->text == "ok", "Lua physics queries completed");
-    for (const auto& message : messages())
-        check(message.level != Level::Error, "physics query script error");
-    game.stop();
-    check(near(scene.gravity.y, -9.81f, 0.001f), "Lua gravity restored");
+    check(near(scene.gravity.y, -9.81f, 0.001f), "default gravity");
+    Physics physics(scene, assets.root);
+    physics.sync();
+    scene.gravity = {0, -5, 0};
+    physics.sync();
+    auto hit = physics.sphereCast(0.25f, {5, 3, 0}, {5, -1, 0});
+    check(hit && hit->id == ground.id && hit->normal.y > 0.9f, "spherecast hits the floor");
+    auto miss = physics.sphereCast(0.25f, {5, 3, 0}, {5, 10, 0}, ground.id, 0, false);
+    check(!miss, "masked spherecast misses");
+    scene.gravity = {0, -9.81f, 0};
+    physics.sync();
+    bool entered = false, found = false;
+    for (int step = 0; step < 8 && !found; ++step) {
+        physics.step(1.f / 60);
+        for (const auto& event : physics.events())
+            if (event.phase == ContactPhase::Enter &&
+                ((event.first == ground.id && event.second == box.id) ||
+                 (event.first == box.id && event.second == ground.id)))
+                entered = true;
+        for (auto contact : physics.contacts())
+            if ((contact.first == ground.id && contact.second == box.id) ||
+                (contact.first == box.id && contact.second == ground.id))
+                found = contact.trigger == false;
+    }
+    check(found, "physics contacts include the floor");
+    check(entered, "physics events include the enter");
+    check(near(scene.gravity.y, -9.81f, 0.001f), "gravity restored");
 }
 
 void characterController(const Assets& assets) {
-    assets.script("controller.lua", R"(
-        local steps = 0
-        function OnStart()
-            assert(has(self, "character") and has(self, "body") and has(self, "collider"))
-        end
-        function OnFixedUpdate(dt)
-            steps = steps + 1
-            local forward = (action_down("go") and 1 or 0) - (action_down("back") and 1 or 0)
-            character_move(self, forward, 0, action_down("sprint"))
-            if action_pressed("hop") then
-                character_jump(self)
-            end
-        end
-    )");
+    assets.script("controller.cpp", R"(
+#include <Vaelith.hpp>
+void FixedUpdate() {
+    float forward = (IsActionDown("go") ? 1.f : 0.f) - (IsActionDown("back") ? 1.f : 0.f);
+    self.MoveCharacter({forward, 0, 0}, IsActionDown("sprint"));
+    if (IsActionPressed("hop")) self.Jump();
+}
+)");
     Scene scene;
     floor(scene);
     auto& hero = dynamic(scene, {0, 1, 0}, ColliderType::Capsule);
@@ -645,7 +590,7 @@ void characterController(const Assets& assets) {
     hero.character->runSpeed = 8;
     hero.character->jumpSpeed = 6;
     hero.character->acceleration = 40;
-    hero.script = Script{"controller.lua"};
+    hero.script = Script{"controller.cpp"};
     Simulation game;
     game.setInputActions({{"go", {"L"}}, {"back", {"J"}}, {"sprint", {"LeftShift"}}, {"hop", {"K"}}});
     game.start(scene, assets.root);

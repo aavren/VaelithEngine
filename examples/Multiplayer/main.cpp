@@ -8,7 +8,7 @@
 #include <iostream>
 
 namespace {
-using namespace vae;
+using namespace vaelith;
 MeshRenderer surface(Shape shape, glm::vec4 color) {
     MeshRenderer mesh;
     mesh.shape = shape;
@@ -73,7 +73,7 @@ void drawClient(Renderer& renderer, RenderTarget& target, Canvas& hud, const net
 }
 } // namespace
 int main(int argc, char** argv) try {
-    auto options = vae::parseOptions(argc, argv);
+    auto options = vaelith::parseOptions(argc, argv);
     Window window("Vaelith | Two clients", options.width ? options.width : 1280,
                   options.height ? options.height : 720, options.hidden, !options.noVsync);
     net::Server server;

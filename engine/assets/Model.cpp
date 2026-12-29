@@ -8,7 +8,7 @@
 #include <stdexcept>
 #include <unordered_map>
 
-namespace vae {
+namespace vaelith {
 namespace {
 // Restrict sidecar .bin and .mtl reads to the same project as the model.
 class ProjectIO final:public Assimp::DefaultIOSystem {

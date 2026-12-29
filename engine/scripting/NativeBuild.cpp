@@ -10,7 +10,7 @@
 #include <unistd.h>
 
 extern char** environ;
-namespace vae {
+namespace vaelith {
 namespace {
 using Args = std::vector<std::string>;
 using json = nlohmann::json;
@@ -46,14 +46,14 @@ struct Sources {
     }
 
     Args flags() const {
-        return {VAE_CXX,
+        return {VAELITH_CXX,
                 "-std=c++23",
                 "-fPIC",
                 "-fvisibility=hidden",
                 "-DVAELITH_MODULE",
                 "-I" + (resourceRoot() / "include").string(),
                 "-I" + root.string(),
-                "-I" VAE_GLM};
+                "-I" VAELITH_GLM};
     }
 };
 
@@ -162,7 +162,7 @@ ScriptBuild buildNative(const fs::path& assets, const fs::path& package) {
         const auto flags = sources.flags();
         const auto common = json(flags).dump() + readText(resourceRoot() / "include/Vaelith.hpp") +
                             sources.headers +
-                            std::to_string(fs::last_write_time(VAE_CXX).time_since_epoch().count());
+                            std::to_string(fs::last_write_time(VAELITH_CXX).time_since_epoch().count());
         for (const auto& source : sources.files) {
             auto module = modulePath(sources.root, source);
             auto stamp = fs::path(module.string() + ".stamp");
@@ -197,4 +197,4 @@ ScriptBuild buildNative(const fs::path& assets, const fs::path& package) {
     }
     return result;
 }
-} // namespace vae
+} // namespace vaelith

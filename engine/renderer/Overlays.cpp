@@ -4,7 +4,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace vae::gl {
+namespace vaelith::gl {
 namespace {
 glm::vec3 point(const glm::mat4& matrix,glm::vec3 p){
     return matrix*glm::vec4(p,1);

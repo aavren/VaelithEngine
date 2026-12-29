@@ -8,7 +8,7 @@
 #include <sndfile.h>
 #include <stdexcept>
 
-namespace vae {
+namespace vaelith {
 namespace {
 
 float gain(float value) {
@@ -278,4 +278,4 @@ void Audio::volumes(float master, float music, float effects) {
         impl->sync();
 }
 
-} // namespace vae
+} // namespace vaelith

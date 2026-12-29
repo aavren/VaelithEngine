@@ -1,7 +1,7 @@
 #include "engine/renderer/TerrainMeshes.hpp"
 #include <algorithm>
 
-namespace vae::gl {
+namespace vaelith::gl {
 std::vector<TerrainRenderChunk> TerrainMeshes::update(Id id,const Terrain& settings,const fs::path& root,glm::vec3 eye){
     auto& set=sets[id];
     for(auto& [key,entry]:set.chunks) entry.used=false;

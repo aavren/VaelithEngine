@@ -3,7 +3,7 @@
 #include "engine/renderer/Targets.hpp"
 #include <array>
 
-namespace vae::gl {
+namespace vaelith::gl {
 class Lighting {
 public:
     Lighting();

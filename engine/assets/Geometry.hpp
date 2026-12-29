@@ -2,7 +2,7 @@
 #include <glm/glm.hpp>
 #include <vector>
 
-namespace vae {
+namespace vaelith {
 struct Vertex {
     glm::vec3 position{0},normal{0,1,0};
     glm::vec2 uv{0};

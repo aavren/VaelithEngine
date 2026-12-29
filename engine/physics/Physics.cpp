@@ -9,7 +9,7 @@
 #include <map>
 #include <set>
 
-namespace vae {
+namespace vaelith {
 namespace {
 
 btVector3 bullet(glm::vec3 v) {
@@ -551,4 +551,4 @@ std::optional<Hit> Physics::sphereCast(float radius, glm::vec3 start, glm::vec3 
                vector(sweep.m_hitNormalWorld)};
 }
 
-} // namespace vae
+} // namespace vaelith

@@ -2,7 +2,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace vae::editor::ui {
+namespace vaelith::editor::ui {
 // A 20-unit grid keeps toolbar glyphs crisp without a platform-specific icon font.
 void draw(Icon image, ImVec2 center, float size, ImU32 color) {
     auto* out=ImGui::GetWindowDrawList();

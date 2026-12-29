@@ -6,7 +6,7 @@
 #include <stdexcept>
 #include <vector>
 
-namespace vae::net {
+namespace vaelith::net {
 namespace {
 constexpr unsigned peerLimit = 8;
 constexpr float tick = 1.f / 60, interval = 1.f / 30, boundary = 4.f;
@@ -255,4 +255,4 @@ void Client::update(float seconds, glm::vec2 move) {
         enet_host_flush(impl->host.get());
     }
 }
-} // namespace vae::net
+} // namespace vaelith::net

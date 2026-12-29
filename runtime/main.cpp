@@ -23,7 +23,7 @@
 #endif
 
 namespace {
-using namespace vae;
+using namespace vaelith;
 using Clock = std::chrono::steady_clock;
 
 std::optional<double> residentMB() {
@@ -819,7 +819,7 @@ int run(Options options) {
 }
 } // namespace
 int main(int argc, char** argv) try {
-    return run(vae::parseOptions(argc, argv));
+    return run(vaelith::parseOptions(argc, argv));
 } catch (const std::exception& e) {
     std::cerr << "Vaelith Runtime: " << e.what() << '\n';
     return 1;

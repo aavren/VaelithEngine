@@ -1,12 +1,12 @@
 #include "engine/scripting/Native.hpp"
-#include "engine/scripting/Bindings.hpp"
+#include "engine/scripting/Context.hpp"
 #include <Vaelith.hpp>
 #include <algorithm>
 #include <dlfcn.h>
 #include <stdexcept>
 #include <unistd.h>
 
-namespace vae {
+namespace vaelith {
 namespace {
 struct Module {
     void* handle = nullptr;
@@ -37,7 +37,7 @@ struct Module {
 } // namespace
 
 struct NativeScript::Impl final : vaelith::Host {
-    lua::Game& game;
+    ScriptContext& game;
     Id id;
     std::string path;
     bool failed = false, capturing = false;
@@ -45,7 +45,7 @@ struct NativeScript::Impl final : vaelith::Host {
     vaelith::Callbacks callbacks{};
     Module module;
 
-    Impl(lua::Game& g, Id owner, const std::string& source) : game(g), id(owner), path(source) {
+    Impl(ScriptContext& g, Id owner, const std::string& source) : game(g), id(owner), path(source) {
         try {
             auto file = assetPath(game.assets, path);
             if (file.empty() || file.extension() != ".cpp")
@@ -186,7 +186,7 @@ struct NativeScript::Impl final : vaelith::Host {
     }
 };
 
-NativeScript::NativeScript(lua::Game& game, Id id, const std::string& path)
+NativeScript::NativeScript(ScriptContext& game, Id id, const std::string& path)
     : impl(std::make_unique<Impl>(game, id, path)) {}
 NativeScript::~NativeScript() = default;
 bool NativeScript::capturesMouse() const {
@@ -222,4 +222,4 @@ void NativeScript::call(const char* function, Id other, const std::string* actio
         impl->fail("Unknown exception");
     }
 }
-} // namespace vae
+} // namespace vaelith

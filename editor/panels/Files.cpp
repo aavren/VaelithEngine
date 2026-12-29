@@ -6,7 +6,7 @@
 #include <utility>
 #include <stdexcept>
 
-namespace vae::editor {
+namespace vaelith::editor {
 namespace {
 const char* title(FileTask task){
     switch(task){
@@ -17,7 +17,6 @@ const char* title(FileTask task){
     case FileTask::SceneCreate:return "Create scene";
     case FileTask::Import:return "Import asset";
     case FileTask::Script:return "Create C++ script";
-    case FileTask::LuaScript:return "Create Lua script";
     case FileTask::AttachScript:return "Attach script";
     case FileTask::Material:return "Create material";
     case FileTask::Prefab:return "Save prefab";
@@ -30,7 +29,6 @@ fs::path extension(FileTask task){
     case FileTask::ProjectOpen:return ".vaelith";
     case FileTask::SceneOpen:case FileTask::SceneSaveAs:case FileTask::SceneCreate:return ".scene";
     case FileTask::Script:return ".cpp";
-    case FileTask::LuaScript:return ".lua";
     case FileTask::Material:return ".mat";
     case FileTask::Prefab:return ".prefab";
     default:return {};
@@ -48,16 +46,6 @@ void Update() {
     self.rotation.y += 45 * DeltaTime();
 }
 )";
-constexpr auto scriptTemplate=R"(-- This script runs once per entity. Its stable ID is available as self.
-function OnStart()
-    log("Started " .. name(self))
-end
-
-function OnUpdate(dt)
-    local x, y, z = rotation(self)
-    set_rotation(self, x, y + 45 * dt, z)
-end
-)";
 }
 void FileDialog::scan(const fs::path& path){
     std::error_code ec;
@@ -69,7 +57,8 @@ void FileDialog::scan(const fs::path& path){
         if(file.filename().string().starts_with(".") || it->is_symlink(ec)) continue;
         if(!it->is_directory(ec)){
             if(task==FileTask::ProjectNew || task==FileTask::Folder) continue;
-            if(task==FileTask::AttachScript && file.extension()!=".cpp" && file.extension()!=".lua") continue;
+            if(task==FileTask::AttachScript && file.extension()!=".cpp" && file.extension()!=".cc" &&
+               file.extension()!=".cxx" && file.extension()!=".lua") continue;
             if(!extension(task).empty() && file.extension()!=extension(task)) continue;
         }
         contents.push_back(*it);
@@ -101,7 +90,6 @@ void Editor::choose(FileTask task){
     if(task==FileTask::Material) files.name="New material.mat";
     if(task==FileTask::Folder) files.name="New folder";
     if(task==FileTask::Script) files.name="Spin.cpp";
-    if(task==FileTask::LuaScript) files.name="spin.lua";
     if(task==FileTask::Prefab && doc.scene.find(doc.selection)) files.name=doc.scene.find(doc.selection)->name+".prefab";
     files.scan(base);
 }
@@ -123,8 +111,13 @@ void Editor::submitFile(){
     if(task==FileTask::Import){import(file);return;}
     if(task==FileTask::AttachScript){
         auto* entity=doc.scene.find(files.attach);
-        if(!entity || !fs::is_regular_file(file) || (file.extension()!=".lua" && file.extension()!=".cpp"))
-            throw std::runtime_error("Choose a C++ or Lua script.");
+        if(!entity || !fs::is_regular_file(file))
+            throw std::runtime_error("Choose a C++ script.");
+        if(file.extension()==".lua")
+            throw std::runtime_error("Lua scripting is no longer supported. Rewrite "+file.filename().string()+
+                                     " as C++ and include <Vaelith.hpp>. The file was left unchanged.");
+        if(file.extension()!=".cpp" && file.extension()!=".cc" && file.extension()!=".cxx")
+            throw std::runtime_error("Choose a C++ script.");
         entity->script=Script{file.lexically_relative(project.root()).generic_string()};
         doc.changed("Attach script");
         editAsset(file);
@@ -142,8 +135,8 @@ void Editor::submitFile(){
     if(task==FileTask::Material) saveMaterial(entity && entity->mesh ? entity->mesh->material:Material{},file);
     if(task==FileTask::Prefab) savePrefab(doc.scene,doc.selection,file);
     if(task==FileTask::Folder) fs::create_directory(file);
-    if(task==FileTask::Script || task==FileTask::LuaScript){
-        writeText(file,task==FileTask::Script?nativeTemplate:scriptTemplate);
+    if(task==FileTask::Script){
+        writeText(file,nativeTemplate);
         if(entity){
             entity->script=Script{file.lexically_relative(project.root()).generic_string()};
             doc.changed("Assign script");

@@ -2,7 +2,7 @@
 #include <enet/enet.h>
 #include <stdexcept>
 
-namespace vae::net {
+namespace vaelith::net {
 // One process-wide ENet lifetime, shared by the legacy local demo and runtime replication.
 struct EnetLibrary {
     EnetLibrary() {
@@ -16,4 +16,4 @@ struct EnetLibrary {
 inline void ensureEnet() {
     static EnetLibrary library;
 }
-} // namespace vae::net
+} // namespace vaelith::net
