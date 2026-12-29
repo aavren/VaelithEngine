@@ -9,3 +9,5 @@ Native scripts use the existing Script.path field with a .cpp extension. NativeB
 The Linux export smoke verifies the native module is staged and checks player diagnostics. Multiplayer uses the engine networking demo. Keep the existing Lua examples for older projects and regression tests.
 
 Editor integration lives in editor/Editor.cpp and editor/code/. Run the editor without arguments for the project manager or use `--project examples/GameplayDemo/GameplayDemo.vaelith --code player.cpp` to open Code. The editor generates assets/compile_commands.json for clangd. Keep clangd on PATH. The desktop launcher here uses build-release and the local tool prefix. Test with `ctest --test-dir build --output-on-failure`, then repeat for build-release and build-sanitize. The current native cache lives under the Vaelith configuration directory.
+
+This checkout has an ignored .local/toolchain symlink to ~/.cache/vae-tools. The build script detects it automatically. The application launcher is ~/.local/share/applications/vaelith.desktop. The GitHub repository remains aavren/BreezeEngine. The checked-in product name and .vaelith extension are Vaelith.

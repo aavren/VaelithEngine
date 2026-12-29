@@ -1,6 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")"
+# Optional project-local toolchain for installations without system-wide build tools.
+if [[ -d .local/toolchain/usr/bin ]]; then
+    prefix="$PWD/.local/toolchain/usr"
+    export PATH="$prefix/bin:$PATH"
+    export LD_LIBRARY_PATH="$prefix/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+    export CMAKE_PREFIX_PATH="$prefix${CMAKE_PREFIX_PATH:+:$CMAKE_PREFIX_PATH}"
+    export PKG_CONFIG_PATH="$prefix/lib/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
+fi
 action="${1:-debug}"
 if [[ $# -gt 0 ]]; then shift; fi
 case "$action" in

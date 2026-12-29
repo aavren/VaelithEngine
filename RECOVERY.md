@@ -10,6 +10,6 @@ Starting point `92689a3` on `recovery/vaelith`. The repository already contains 
 - [x] Docked Code workspace, clangd, Problems and interactive verification.
 - [x] Graphite theme, branding and desktop integration.
 - [x] Convert Sandbox, TwoD, Showcase and GameplayDemo to native scripts.
-- [ ] Beginner guide, README and real captures.
+- [x] Beginner guide, README and real captures.
 - [x] Verify Debug, Release and sanitizers.
-- [ ] Verify remote integration.
+- [x] Push recovery milestones and verify the remote branch.
