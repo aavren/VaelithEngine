@@ -1,4 +1,5 @@
 #include "engine/scene/Files.hpp"
+#include <algorithm>
 #include <limits>
 #include <map>
 #include <set>
@@ -548,15 +549,51 @@ Project Project::create(const fs::path& directory, const std::string& label) {
     p.save();
     return p;
 }
+std::vector<fs::path> listCodeFiles(const fs::path& assets) {
+    std::vector<fs::path> files;
+    std::error_code ec;
+    if (assets.empty() || !fs::is_directory(assets, ec))
+        return files;
+    auto root = fs::weakly_canonical(assets, ec);
+    if (ec)
+        return files;
+    for (fs::recursive_directory_iterator it(root, fs::directory_options::skip_permission_denied, ec), end;
+         !ec && it != end; it.increment(ec)) {
+        if (it->is_symlink(ec)) {
+            it.disable_recursion_pending();
+            continue;
+        }
+        auto name = it->path().filename().string();
+        if (it->is_directory(ec)) {
+            if (excludedCodeDirectory(name))
+                it.disable_recursion_pending();
+            continue;
+        }
+        if (!it->is_regular_file(ec) || !isProjectCodeFile(it->path()))
+            continue;
+        files.push_back(it->path());
+        if (files.size() >= 4000)
+            break;
+    }
+    auto parent = root.parent_path();
+    for (fs::directory_iterator it(parent, ec), end; !ec && it != end; it.increment(ec)) {
+        if (it->is_symlink(ec) || !it->is_regular_file(ec))
+            continue;
+        if (it->path().extension() == ".vaelith")
+            files.push_back(it->path());
+    }
+    std::ranges::sort(files);
+    return files;
+}
 Scene starterScene() {
     Scene scene;
     scene.name = "Main";
     auto& cube = scene.create("Cube");
-    cube.mesh.emplace().material.color = {0.45f, 0.22f, 0.95f, 1};
+    cube.mesh.emplace().material.color = {0.55f, 0.62f, 0.63f, 1};
     cube.transform.position.y = 0.5f;
     cube.collider.emplace();
     auto& ground = scene.create("Ground");
-    ground.mesh.emplace().material.color = {0.25f, 0.28f, 0.38f, 1};
+    ground.mesh.emplace().material.color = {0.20f, 0.22f, 0.23f, 1};
     ground.transform.position.y = -0.1f;
     ground.transform.scale = {12, 0.2f, 12};
     ground.collider.emplace();

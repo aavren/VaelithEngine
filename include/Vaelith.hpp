@@ -84,6 +84,18 @@ enum Key : int {
     KEY_RIGHT_SUPER
 };
 
+// Button indices match the editor, runtime and Lua mouse_down binding. 0 is the left button.
+enum Mouse : int {
+    MOUSE_LEFT = 0,
+    MOUSE_RIGHT = 1,
+    MOUSE_MIDDLE = 2,
+    MOUSE_BUTTON_4 = 3,
+    MOUSE_BUTTON_5 = 4,
+    MOUSE_BUTTON_6 = 5,
+    MOUSE_BUTTON_7 = 6,
+    MOUSE_BUTTON_8 = 7
+};
+
 // A view of a live scene object. Look objects up again after deletion or a scene change.
 struct Object {
     ObjectId id;
@@ -132,6 +144,7 @@ struct Host {
     virtual Object raycast(Vec3, Vec3, ObjectId) = 0;
     virtual void load(std::string_view) = 0;
     virtual void log(std::string_view) = 0;
+    virtual bool mouse(int button, bool pressed) = 0;
     virtual ~Host() = default;
 };
 inline Host* host = nullptr;
@@ -209,6 +222,12 @@ inline bool IsKeyDown(Key key) {
 }
 inline bool IsKeyPressed(Key key) {
     return vaelith::host->key(key, true);
+}
+inline bool IsMouseDown(Mouse button) {
+    return vaelith::host->mouse(int(button), false);
+}
+inline bool IsMousePressed(Mouse button) {
+    return vaelith::host->mouse(int(button), true);
 }
 inline bool IsActionDown(std::string_view name) {
     return vaelith::host->action(name, false);

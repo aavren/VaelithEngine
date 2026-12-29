@@ -5,7 +5,7 @@ See [recovery](RECOVERY.md) for the current editor and C++ work. Longer-term goa
 ## Next improvements
 
 - Isolate native execution from the editor to handle process crashes and stalled callbacks.
-- Expand semantic navigation beyond the project and public header. Add snippet support and improve indexing feedback.
+- The Code explorer lists project sources independently of scene attachments. Continue with snippet support and indexing feedback.
 - Track precise per-source header dependencies and handle external edits during a build.
 - Expand interactive regression coverage for docking, script attachments, completion and diagnostic navigation.
 - Review collision precision, terrain streaming and performance across GPUs.

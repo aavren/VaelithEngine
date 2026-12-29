@@ -13,7 +13,10 @@ Editor::Editor(Window& appWindow,const Options& args,Preferences settings)
         options.project=resourceRoot()/"examples/Showcase/Showcase.vaelith";
     if(options.project.empty()) return;
     openProject(options.project);
-    if(!options.codeFile.empty()) editAsset(project.root()/options.codeFile);
+    if(!options.codeFile.empty()) {
+        editAsset(project.root()/options.codeFile);
+        workspace = Workspace::Code;
+    }
     if(options.play && !options.smoke) play();
 }
 Editor::~Editor(){
@@ -176,6 +179,7 @@ void Editor::startPlay(){
         simulation.volumes(prefs.master,prefs.music,prefs.effects);
         mode=Mode::Play;
         focusGame=true;
+        showGameTab=true;
         focusScene=false;
         panels.game=true;
         gameFocused=true;
@@ -206,7 +210,7 @@ void Editor::stop(){
     simulation.stop();
     playing.reset();
     mode=Mode::Edit;
-    focusGame=gameFocused=false;
+    focusGame=gameFocused=showGameTab=false;
     panels.scene=true;
     focusScene=true;
     gameInput={};
@@ -319,18 +323,31 @@ bool Editor::frame(float dt,int frameIndex){
     if(project.file.empty()) return shouldQuit;
     if(std::exchange(assetRootChanged,false)){thumbnails.clear();renderer.setAssets(project.root());}
     // Open the requested tab before drawing its contents, even if it was closed.
+    if(focusPanel && workspace==Workspace::Code) codeChrome.insert(focusPanel);
     if(focusPanel){ImGui::SetWindowFocus(focusPanel);focusPanel=nullptr;}
+    if(workspace==Workspace::Code && panels.code){
+        ImGui::SetNextWindowFocus();
+        code.panel(panels.code);
+    }
+    if(showGameTab && panels.game){
+        ImGui::SetNextWindowFocus();
+        gamePanel();
+    }
     if(panels.scene) scenePanel();
-    if(panels.game) gamePanel();
+    if(panels.game && !showGameTab) gamePanel();
     if(!profile.sceneActive && (look || pan)){
         look=pan=false;
         if(!capture) window.captureMouse(false);
     }
-    if(panels.hierarchy) hierarchyPanel();
-    if(panels.inspector) inspectorPanel();
-    if(panels.assets) assetsPanel();
+    bool sceneChrome=workspace!=Workspace::Code;
+    if(panels.hierarchy && (sceneChrome || codeChrome.contains("Hierarchy"))) hierarchyPanel();
+    if(panels.inspector && (sceneChrome || codeChrome.contains("Inspector"))) inspectorPanel();
+    if(panels.assets && (sceneChrome || codeChrome.contains("Assets"))) assetsPanel();
     if(panels.problems) code.problems(panels.problems);
-    if(panels.code) code.panel(panels.code);
+    if(panels.output) code.output(panels.output);
+    if(panels.code && workspace!=Workspace::Code) code.panel(panels.code);
+    if(auto change=code.takeChange(); change.kind!=FileChange::Kind::None)
+        attempt([this,change]{applyCodeChange(change);});
     if(panels.console) consolePanel();
     if(panels.profiler) profilerPanel();
     if(panels.settings) projectSettings();
@@ -351,10 +368,48 @@ bool Editor::frame(float dt,int frameIndex){
     }
     return shouldQuit;
 }
+void Editor::applyCodeChange(const FileChange& change){
+    auto relative=[&](const fs::path& file){
+        return file.lexically_relative(project.root()).generic_string();
+    };
+    if(change.kind==FileChange::Kind::Attach){
+        if(!editing()) throw std::runtime_error("Stop the game before attaching a script.");
+        auto* entity=doc.scene.find(selection());
+        if(!entity) throw std::runtime_error("Select an object before attaching a script.");
+        auto path=relative(change.from);
+        if(path.empty() || path.starts_with("..") || (change.from.extension()!=".cpp" && change.from.extension()!=".lua"))
+            throw std::runtime_error("Choose a C++ or Lua script inside this project.");
+        entity->script=Script{path};
+        doc.changed("Attach script");
+        notify("Attached "+change.from.filename().string());
+        return;
+    }
+    auto from=relative(change.from);
+    if(from.empty() || from.starts_with("..")) return;
+    auto to=change.kind==FileChange::Kind::Renamed?relative(change.to):std::string{};
+    bool changed=false;
+    for(auto& entry:doc.scene.entities){
+        auto& entity=entry.second;
+        if(!entity.script) continue;
+        auto& path=entity.script->path;
+        auto prefix=from+"/";
+        if(path!=from && !path.starts_with(prefix)) continue;
+        if(change.kind==FileChange::Kind::Removed) entity.script.reset();
+        else path=path==from?to:to+"/"+path.substr(prefix.size());
+        changed=true;
+    }
+    if(changed) doc.changed(change.kind==FileChange::Kind::Renamed?"Rename script":"Remove script");
+}
 void Editor::smoke(int frameIndex){
     auto check=[](bool pass,const char* message){if(!pass)throw std::runtime_error(message);};
     if(frameIndex==2){
         check(profile.sceneActive && sceneTarget.width()>0,"Scene viewport did not become visible");
+        bool foundScript=false, foundLoose=false;
+        for(const auto& file:code.sources()){
+            if(file.filename()=="orbit.cpp") foundScript=true;
+            if(file.filename()=="orbit.lua") foundLoose=true;
+        }
+        check(foundScript && foundLoose,"Code explorer missed attached or unattached scripts");
         smokeBaseline=serialize(doc.scene);
         auto& item=doc.scene.create("Smoke edit");
         item.mesh.emplace();

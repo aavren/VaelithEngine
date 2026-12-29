@@ -853,6 +853,7 @@ void Start() {
 void Update() {
     if (IsKeyPressed(KEY_CAPS_LOCK)) self.rotation.y = ++count;
     if (IsKeyDown(KEY_W)) self.position.z -= speed * DeltaTime();
+    if (IsMousePressed(MOUSE_LEFT)) self.rotation.x = 1;
 }
 void FixedUpdate() { self.position.x += FixedDeltaTime(); }
 )");

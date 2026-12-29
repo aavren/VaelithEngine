@@ -17,7 +17,7 @@ using json = nlohmann::json;
 
 struct Sources {
     fs::path root;
-    std::vector<fs::path> files;
+    std::vector<fs::path> files, headerFiles;
     std::string headers;
     explicit Sources(const fs::path& assets) : root(fs::canonical(assets)) {
         for (fs::recursive_directory_iterator it(root), end; it != end; ++it) {
@@ -25,15 +25,24 @@ struct Sources {
                 it.disable_recursion_pending();
                 continue;
             }
+            auto name = it->path().filename().string();
+            if (it->is_directory() && (name == "build" || name == "build-release" || name == "build-sanitize" ||
+                                       name == "CMakeFiles" || name == "__pycache__")) {
+                it.disable_recursion_pending();
+                continue;
+            }
             if (!it->is_regular_file())
                 continue;
             auto ext = it->path().extension();
-            if (ext == ".cpp")
+            if (ext == ".cpp" || ext == ".cc" || ext == ".cxx")
                 files.push_back(it->path());
-            if (ext == ".hpp" || ext == ".h" || ext == ".inl")
+            if (ext == ".hpp" || ext == ".h" || ext == ".hh" || ext == ".hxx" || ext == ".inl") {
+                headerFiles.push_back(it->path());
                 headers += it->path().string() + '\n' + readText(it->path()) + '\n';
+            }
         }
         std::ranges::sort(files);
+        std::ranges::sort(headerFiles);
     }
 
     Args flags() const {
@@ -115,18 +124,24 @@ void writeCompilationDatabase(const fs::path& assets) {
     auto file = sources.root / "compile_commands.json";
     if (fs::exists(file) && !readText(file).contains("VAELITH_MODULE"))
         return;
-    if (sources.files.empty()) {
+    if (sources.files.empty() && sources.headerFiles.empty()) {
         if (fs::exists(file))
             fs::remove(file);
         return;
     }
     json entries = json::array();
-    for (auto& source : sources.files) {
+    auto add = [&](const fs::path& source, bool header) {
         auto args = sources.flags();
+        if (header)
+            args.insert(args.end(), {"-x", "c++-header"});
         args.insert(args.end(), {"-c", source.string()});
         entries.push_back(
             {{"directory", sources.root.string()}, {"file", source.string()}, {"arguments", args}});
-    }
+    };
+    for (auto& source : sources.files)
+        add(source, false);
+    for (auto& source : sources.headerFiles)
+        add(source, true);
     auto content = entries.dump(2) + "\n";
     if (!fs::exists(file) || readText(file) != content)
         writeText(file, content);

@@ -15,6 +15,10 @@ Sandbox, TwoD, Showcase and GameplayDemo now use native scripts. Added horizonta
 
 Added a project manager, compact graphite workspace, hierarchy script actions, native templates, docked Code and Problems panels, clangd, asynchronous F5 and desktop integration. Verified project creation, attaching Spin.cpp, play and stop using queued ImGui input in the running editor. Verified signature help and key suggestions, accepting with Tab, saving, compiling and cache reuse. Debug, Release and ASan/UBSan each passed all 12 CTest entries. Desktop entry validation passed and GIO recognized .vaelith files.
 
+## Editor refinement
+
+The Code workspace now has a project-wide explorer. It lists attached and unattached sources, nested folders, headers and the project file, and can create, rename, delete, reveal and attach files. Scene and Code keep separate dock layouts without discarding open editors. The theme is matte graphite with desaturated cyan reserved for selection. `IsMouseDown` and `IsMousePressed` use the existing button indices. `make build`, `make install` and `make update` are available. Debug CTest passed 12/12 after the explorer, theme and mouse API changes. Screenshots were captured from the running editor and Sandbox player on this machine.
+
 ## Documentation
 
 Captured the project manager, Showcase, the Code workspace, live key completion and three playable examples from the running engine on Arch Linux with a GTX 1050 Ti. The guide script compiled and logged its collision with Ground in both the Release runtime and a standalone export. The local toolchain path passed `./build.sh test` with 12/12 tests.

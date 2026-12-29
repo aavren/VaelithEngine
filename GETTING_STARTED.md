@@ -10,11 +10,12 @@ Use a Linux desktop with OpenGL 4.6 Core. On Arch Linux, install the build tools
 sudo pacman -S --needed base-devel cmake ninja python curl pkgconf glfw glm openal libsndfile zlib minizip clang noto-fonts
 git clone https://github.com/aavren/BreezeEngine.git
 cd BreezeEngine
-./build.sh debug
-./build.sh run
+make build
+make install
+~/.local/bin/vaelith
 ```
 
-The first build downloads and checks the pinned dependencies. If you already have the checkout, start in its directory. A checkout with a local toolchain under `.local/toolchain/usr` can use the build script directly. The editor uses `clangd` from PATH for completion and navigation. To install the application launcher after a Release build, run `python3 tools/install-desktop.py`.
+`make install` puts the editor and player under `~/.local` and registers the launcher. `make update` rebuilds and replaces that copy. The first build downloads and checks the pinned dependencies. If you already have the checkout, start in its directory. A checkout with a local toolchain under `.local/toolchain/usr` can use `./build.sh` directly. The editor uses `clangd` from PATH for completion and navigation.
 
 ## 2. Create a project
 
@@ -26,7 +27,9 @@ Choose **Create → 3D objects → Sphere**. Select the sphere in Hierarchy, pre
 
 ## 4. Attach a script
 
-Right-click **Cube** in Hierarchy and choose **Create and attach C++ script**. Enter `Player.cpp` and confirm. The editor opens the file in Code. A script attachment stores a path relative to the project's assets. Double-click the file in Assets or choose **Open script** on the object to return to it.
+Right-click **Cube** in Hierarchy and choose **Create and attach C++ script**. Enter `Player.cpp` and confirm. The editor opens the file in Code. A script attachment stores a path relative to the project's assets.
+
+Code has its own project explorer. It lists every C++ and Lua file under assets, including scripts that are not attached to an object, plus nested folders and the project file. Search filters the list. Double-click or select a file to open it. Right-click to create a script, header or folder, rename, delete, reveal the file, or attach it to the selected object. Scene, Game and Code keep open files, unsaved edits and caret positions when you switch.
 
 ## 5. Move the player
 

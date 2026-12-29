@@ -180,6 +180,10 @@ struct NativeScript::Impl final : vaelith::Host {
             game.sceneRequest = requested;
     }
     void log(std::string_view value) override { info(path + ": " + std::string(value)); }
+    bool mouse(int button, bool edge) override {
+        auto& buttons = edge ? game.input.clicked : game.input.buttons;
+        return button >= 0 && size_t(button) < buttons.size() && buttons[button];
+    }
 };
 
 NativeScript::NativeScript(lua::Game& game, Id id, const std::string& path)

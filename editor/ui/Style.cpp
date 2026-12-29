@@ -68,42 +68,42 @@ void applyStyle(float scale) {
     color(ImGuiCol_BorderShadow,0);
     color(ImGuiCol_FrameBg,control);
     color(ImGuiCol_FrameBgHovered,hover);
-    color(ImGuiCol_FrameBgActive,selection);
-    color(ImGuiCol_CheckMark,accent);
-    color(ImGuiCol_SliderGrab,accent);
+    color(ImGuiCol_FrameBgActive,IM_COL32(52,58,60,255));
+    color(ImGuiCol_CheckMark,mark);
+    color(ImGuiCol_SliderGrab,mark);
     color(ImGuiCol_SliderGrabActive,text);
     color(ImGuiCol_PopupBg,control);
     color(ImGuiCol_MenuBarBg,base);
     color(ImGuiCol_Button,control);
     color(ImGuiCol_ButtonHovered,hover);
-    color(ImGuiCol_ButtonActive,selection);
+    color(ImGuiCol_ButtonActive,hover);
     color(ImGuiCol_Header,control);
     color(ImGuiCol_HeaderHovered,hover);
-    color(ImGuiCol_HeaderActive,selection);
+    color(ImGuiCol_HeaderActive,IM_COL32(52,58,60,255));
     color(ImGuiCol_Separator,rule);
-    color(ImGuiCol_SeparatorHovered,accent);
-    color(ImGuiCol_SeparatorActive,accent);
+    color(ImGuiCol_SeparatorHovered,mark);
+    color(ImGuiCol_SeparatorActive,mark);
     color(ImGuiCol_Tab,base);
     color(ImGuiCol_TabDimmed,base);
     color(ImGuiCol_TabHovered,hover);
     color(ImGuiCol_TabSelected,panel);
     color(ImGuiCol_TabDimmedSelected,panel);
-    color(ImGuiCol_TabSelectedOverline,accent);
-    color(ImGuiCol_TabDimmedSelectedOverline,selection);
+    color(ImGuiCol_TabSelectedOverline,mark);
+    color(ImGuiCol_TabDimmedSelectedOverline,IM_COL32(90,112,114,255));
     color(ImGuiCol_DockingEmptyBg,base);
-    color(ImGuiCol_DockingPreview,IM_COL32(66,119,123,150));
-    color(ImGuiCol_DragDropTarget,accent);
+    color(ImGuiCol_DockingPreview,IM_COL32(48,73,76,120));
+    color(ImGuiCol_DragDropTarget,mark);
     color(ImGuiCol_TextSelectedBg,selection);
     color(ImGuiCol_ResizeGrip,0);
-    color(ImGuiCol_ResizeGripHovered,accent);
-    color(ImGuiCol_ResizeGripActive,accent);
-    color(ImGuiCol_NavCursor,accent);
+    color(ImGuiCol_ResizeGripHovered,mark);
+    color(ImGuiCol_ResizeGripActive,mark);
+    color(ImGuiCol_NavCursor,mark);
     color(ImGuiCol_ScrollbarBg,IM_COL32(0,0,0,0));
     color(ImGuiCol_ScrollbarGrab,IM_COL32(66,76,80,255));
     color(ImGuiCol_ScrollbarGrabHovered,IM_COL32(89,101,104,255));
     color(ImGuiCol_ScrollbarGrabActive,muted);
-    color(ImGuiCol_PlotLines,accent);
-    color(ImGuiCol_PlotHistogram,accent);
+    color(ImGuiCol_PlotLines,mark);
+    color(ImGuiCol_PlotHistogram,mark);
 }
 void icon(Icon image, ImU32 color,float size) {
     auto pos=ImGui::GetCursorScreenPos();
@@ -124,15 +124,15 @@ bool tool(Icon image, const char* tooltip,bool active,ImU32 color,float side) {
         ImGui::GetWindowDrawList()->AddRectFilled(p,{p.x+side,p.y+side},
             active ? selection : (ImGui::IsItemActive() ? rule : hover),2);
     draw(image,{p.x+side/2,p.y+side/2},std::min(side*0.62f,19.0f),
-        disabled?IM_COL32(86,96,98,255): active?IM_COL32(239,247,247,255):color);
+        disabled?IM_COL32(96,104,106,255):color);
     hint(tooltip);
     return pressed;
 }
 bool primary(const char* label, ImVec2 size) {
-    ImGui::PushStyleColor(ImGuiCol_Text,IM_COL32(239,247,247,255));
+    ImGui::PushStyleColor(ImGuiCol_Text,text);
     ImGui::PushStyleColor(ImGuiCol_Button,selection);
     ImGui::PushStyleColor(ImGuiCol_ButtonHovered,selectionHover);
-    ImGui::PushStyleColor(ImGuiCol_ButtonActive,IM_COL32(42,84,89,255));
+    ImGui::PushStyleColor(ImGuiCol_ButtonActive,IM_COL32(40,62,64,255));
     bool pressed=ImGui::Button(label,size);
     ImGui::PopStyleColor(4);
     return pressed;
@@ -196,7 +196,7 @@ ImU32 entityTint(const Entity& e) {
     if(e.light) return orange;
     if(e.camera || e.audio) return blue;
     if(e.sprite || e.terrain || e.tilemap) return green;
-    if(e.emitter || e.script || e.ui) return cyan;
+    if(e.emitter || e.script || e.ui) return mark;
     return e.mesh ? text : muted;
 }
 }

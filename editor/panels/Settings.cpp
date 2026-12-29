@@ -256,6 +256,9 @@ void Editor::controls(){
         ImGui::TextWrapped("Click to select. Double-click or press F to frame. Q selects, W moves, E rotates and R scales. L switches local and world axes. X toggles snapping. Right-click the magnet to set increments.");
         ImGui::TextWrapped("Ctrl-click a numeric value to type it. Ctrl-click or Shift-click entities in the hierarchy or scene view to multi-select, then duplicate or delete them together. Drag an entity onto another to parent it. Drop on the scene heading to unparent. F2 renames, Ctrl+D duplicates and Delete removes a subtree.");
         ImGui::TextWrapped("Animator Preview uses a temporary playhead with its own loop and speed controls and never edits the scene or undo history.");
+        ImGui::SeparatorText("Code");
+        ImGui::TextWrapped("The Code workspace lists every project script, including files that are not attached to an object. Double-click or select a file to open it. Right-click to create, rename, delete, reveal or attach a script. Scene and Code keep their own layouts. Open files, unsaved edits and scroll positions stay put when you switch.");
+        ImGui::TextWrapped("Ctrl+Space completes from clangd and the public API. Tab or Enter accepts, Escape dismisses, and Ctrl+Shift+Space shows the signature. F12 jumps to a definition. Problems and Build output list compiler errors.");
         ImGui::SeparatorText("Assets");
         ImGui::TextWrapped("Drop files or a model folder into the window to import. Drag assets to the viewport, hierarchy or a matching inspector field. Double-click a script or material to edit it. Right-click a hierarchy item to create and attach a script.");
         ImGui::SeparatorText("Play");

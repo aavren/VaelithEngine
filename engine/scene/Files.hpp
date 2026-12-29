@@ -1,6 +1,8 @@
 #pragma once
 #include "engine/core/Core.hpp"
 #include "engine/scene/Scene.hpp"
+#include <algorithm>
+#include <ranges>
 namespace vae {
 struct ProjectGraphics {
     int shadowSize = 1024, shadowCascades = 3;
@@ -55,4 +57,27 @@ struct PrefabOverrides {
 void savePrefab(const Scene&, Id, const fs::path&);
 Id instantiate(Scene&, const fs::path&, const PrefabOverrides& = {}, const fs::path& assetsRoot = {});
 bool updatePrefabInstance(Scene&, Id root, const fs::path&);
+// Source and useful project files. Skips build output, caches, symlinks and generated databases.
+std::vector<fs::path> listCodeFiles(const fs::path& assets);
+inline bool isCppSource(const fs::path& path) {
+    auto ext = path.extension();
+    return ext == ".cpp" || ext == ".cc" || ext == ".cxx" || ext == ".c" || ext == ".h" || ext == ".hpp" ||
+           ext == ".hh" || ext == ".hxx" || ext == ".inl";
+}
+inline bool excludedCodeDirectory(std::string_view name) {
+    return name.empty() || name.starts_with('.') || name == "build" || name == "build-release" ||
+           name == "build-sanitize" || name == "CMakeFiles" || name == "__pycache__" || name == "node_modules";
+}
+inline bool isProjectCodeFile(const fs::path& path) {
+    auto name = path.filename().string();
+    if (name.empty() || name.starts_with('.') || name == "compile_commands.json")
+        return false;
+    auto ext = path.extension().string();
+    constexpr std::string_view extensions[] = {".cpp", ".cc",  ".cxx", ".c",   ".h",   ".hpp", ".hh",
+                                                ".hxx", ".inl", ".lua", ".glsl", ".vert", ".frag", ".comp",
+                                                ".json", ".md", ".txt", ".cmake", ".vaelith"};
+    if (std::ranges::find(extensions, std::string_view(ext)) != std::end(extensions))
+        return true;
+    return name == "CMakeLists.txt";
+}
 } // namespace vae

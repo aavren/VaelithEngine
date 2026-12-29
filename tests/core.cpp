@@ -109,6 +109,33 @@ void files(const fs::path& dir) {
     check(assetPath(p.root(), "exit/private").empty(), "symlink escape");
     p.defaultScene = "../escape.scene";
     shouldFail([&] { p.save(); });
+}
+void codeFiles(const fs::path& dir) {
+    auto assets = dir / "assets";
+    fs::create_directories(assets / "nested");
+    fs::create_directories(assets / "build");
+    fs::create_directories(assets / ".cache");
+    writeText(assets / "player.cpp", "void Update() {}\n");
+    writeText(assets / "nested" / "helper.hpp", "#pragma once\n");
+    writeText(assets / "notes.lua", "-- loose\n");
+    writeText(assets / "compile_commands.json", "[]\n");
+    writeText(assets / "build" / "generated.cpp", "int x;\n");
+    writeText(assets / ".cache" / "hidden.cpp", "int y;\n");
+    writeText(dir / "Game.vaelith", "{}\n");
+    auto listed = listCodeFiles(assets);
+    auto has = [&](const char* name) {
+        return std::ranges::any_of(listed, [&](const fs::path& file) { return file.filename() == name; });
+    };
+    check(has("player.cpp") && has("helper.hpp") && has("notes.lua") && has("Game.vaelith"),
+          "project sources missing from code listing");
+    check(!has("generated.cpp") && !has("hidden.cpp") && !has("compile_commands.json"),
+          "generated sources included in code listing");
+    bool nested = std::ranges::any_of(listed, [](const fs::path& file) {
+        return file.filename() == "helper.hpp" && file.parent_path().filename() == "nested";
+    });
+    check(nested, "nested source was not discovered");
+}
+void invalidScenes() {
     for (
         auto bad :
         {"{}", R"({"format":"vaelith.scene","version":2,"entities":[]})",
@@ -123,6 +150,8 @@ int main() try {
     Scratch scratch;
     hierarchy();
     files(scratch.path);
+    codeFiles(scratch.path);
+    invalidScenes();
     std::cout << "Scene, ECS, prefabs, validation and project I/O passed\n";
     return 0;
 } catch (const std::exception& e) {

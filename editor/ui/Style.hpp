@@ -4,22 +4,26 @@
 #include <string_view>
 
 namespace vae::editor::ui {
-inline constexpr ImU32 accent = IM_COL32(111,171,174,255);
-inline constexpr ImU32 purple = accent;
-inline constexpr ImU32 green = IM_COL32(128,179,149,255);
-inline constexpr ImU32 orange = IM_COL32(205,167,119,255);
-inline constexpr ImU32 red = IM_COL32(225,126,126,255);
-inline constexpr ImU32 blue = IM_COL32(133,164,189,255);
-inline constexpr ImU32 cyan = accent;
-inline constexpr ImU32 text = IM_COL32(198,206,208,255);
-inline constexpr ImU32 muted = IM_COL32(143,155,158,255);
-inline constexpr ImU32 rule = IM_COL32(48,56,59,255);
-inline constexpr ImU32 panel = IM_COL32(25,29,32,255);
-inline constexpr ImU32 base = IM_COL32(16,18,20,255);
-inline constexpr ImU32 control = IM_COL32(37,43,46,255);
-inline constexpr ImU32 hover = IM_COL32(53,63,66,255);
-inline constexpr ImU32 selection = IM_COL32(53,102,107,255);
-inline constexpr ImU32 selectionHover = IM_COL32(66,119,123,255);
+// Matte graphite. Dark cyan is reserved for selection and interaction, not for fills everywhere.
+inline constexpr ImU32 base = IM_COL32(17,19,20,255);             // #111314
+inline constexpr ImU32 panel = IM_COL32(25,28,29,255);            // #191C1D
+inline constexpr ImU32 control = IM_COL32(36,40,41,255);          // #242829
+inline constexpr ImU32 rule = IM_COL32(44,50,51,255);             // #2C3233
+inline constexpr ImU32 hover = IM_COL32(46,51,52,255);
+inline constexpr ImU32 accent = IM_COL32(48,73,76,255);           // #30494C
+inline constexpr ImU32 accentHover = IM_COL32(60,85,88,255);      // #3C5558
+inline constexpr ImU32 mark = IM_COL32(138,164,166,255);          // readable desaturated cyan for icons and carets
+inline constexpr ImU32 text = IM_COL32(191,198,199,255);          // #BFC6C7
+inline constexpr ImU32 muted = IM_COL32(129,137,139,255);         // #81898B
+inline constexpr ImU32 caret = IM_COL32(226,230,230,255);
+inline constexpr ImU32 selection = accent;
+inline constexpr ImU32 selectionHover = accentHover;
+inline constexpr ImU32 purple = mark;
+inline constexpr ImU32 cyan = mark;
+inline constexpr ImU32 green = IM_COL32(118,154,128,255);
+inline constexpr ImU32 orange = IM_COL32(184,154,112,255);
+inline constexpr ImU32 red = IM_COL32(190,118,118,255);
+inline constexpr ImU32 blue = IM_COL32(124,148,166,255);
 extern ImFont* heading;
 extern ImFont* mono;
 void applyStyle(float scale = 1.0f);

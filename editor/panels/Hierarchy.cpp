@@ -142,8 +142,8 @@ void Editor::createMenu(){
                 auto& item=e.ui.emplace();
                 item.type=type;
                 if(type==Widget::Button || type==Widget::Label) item.text=name;
-                if(type==Widget::Button) item.color={.42f,.26f,.75f,1};
-                if(type==Widget::Panel) item.color={.1f,.1f,.2f,.8f};
+                if(type==Widget::Button) item.color={.24f,.38f,.40f,1};
+                if(type==Widget::Panel) item.color={.09f,.10f,.11f,.88f};
                 if(type==Widget::Progress) item.color={.3f,.8f,.55f,1};
             });
         };

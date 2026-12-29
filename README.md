@@ -14,9 +14,11 @@ Use an X11 or Wayland desktop with OpenGL 4.6 Core, CMake 3.25+, Python 3.12+, N
 
 ```sh
 sudo pacman -S --needed base-devel cmake ninja python curl pkgconf glfw glm openal libsndfile zlib minizip clang noto-fonts
-./build.sh debug
-./build.sh run
+make build
+make install
 ```
+
+`make build` compiles a Release build. `make install` installs it for the current user under `~/.local` and registers the desktop launcher. `make update` rebuilds and replaces that installation. Use `sudo make install PREFIX=/usr/local` for a system-wide copy. `./build.sh` remains available for Debug, tests and export.
 
 The first configure fetches pinned dependencies into `.deps/` and verifies SHA-256 checksums. The [project manager](docs/screenshots/manager.webp) lists recent projects and examples. Choose **New project** for a starter scene or open a `.vaelith` file. Only open trusted projects because native code executes in the editor process.
 
@@ -28,11 +30,11 @@ The first configure fetches pinned dependencies into `.deps/` and verifies SHA-2
 dist/GameplayDemo/play
 ```
 
-The Linux export includes the player, compiled modules and game data. Use a fresh destination and install the matching [system libraries](docs/Dependencies.md) on the target machine. Run `python3 tools/install-desktop.py` after a Release build to register the launcher and project file type.
+The Linux export includes the player, compiled modules and game data. Use a fresh destination and install the matching [system libraries](docs/Dependencies.md) on the target machine. `make install` registers the launcher. `python3 tools/install-desktop.py` does the same after a Release build.
 
 ## Write a script
 
-Right-click an object in Hierarchy and choose **Create and attach C++ script**. Each attachment has its own global variables. Callbacks are optional. This script moves an object along its local Z axis.
+Open **Code** to browse every script in the project, including files that are not attached to an object. The explorer shows nested folders, headers and project files, and can create, rename, delete or attach a script. Right-click an object in Hierarchy and choose **Create and attach C++ script** to start from the scene instead. Each attachment has its own global variables. Callbacks are optional. This script moves an object along its local Z axis.
 
 ```cpp
 #include <Vaelith.hpp>
@@ -47,7 +49,7 @@ void Update() {
 }
 ```
 
-Use `FixedUpdate()` for physics and `OnTriggerEnter(Object other)` for pickups. The [beginner guide](GETTING_STARTED.md) walks through movement, collisions and export.
+Use `FixedUpdate()` for physics and `OnTriggerEnter(Object other)` for pickups. `IsMouseDown(MOUSE_LEFT)` reads the same button indices as the editor. The [beginner guide](GETTING_STARTED.md) walks through movement, collisions and export.
 
 ![Code workspace with the GameplayDemo character controller](docs/screenshots/ide.webp)
 
@@ -69,6 +71,10 @@ Use `FixedUpdate()` for physics and `OnTriggerEnter(Object other)` for pickups. 
 | --- | --- |
 | ![Third-person terrain gameplay](docs/screenshots/sandbox.webp) | ![Sprite platformer with three stars](docs/screenshots/platformer.webp) |
 | WASD, mouse, Shift, Space, V to switch cameras, E to interact | A/D or arrows, Space to jump, R to replay |
+
+The Game tab is the embedded gameplay viewport. It stays available while Scene and Code keep their own layouts.
+
+![Sandbox gameplay viewport](docs/screenshots/viewport.webp)
 
 - [GameplayDemo](examples/GameplayDemo/GameplayDemo.vaelith) has a character controller, trigger gems and a persistent HUD across two scenes. [Gameplay capture](docs/screenshots/gameplay.webp)
 - [Showcase](examples/Showcase/Showcase.vaelith) demonstrates materials, lighting, animation and post-processing.

@@ -27,22 +27,57 @@ void defaultLayout(ImGuiID id,ImVec2 size){
     ImGui::DockBuilderDockWindow("Assets",bottom);
     ImGui::DockBuilderDockWindow("Console",bottom);
     ImGui::DockBuilderDockWindow("Problems",bottom);
+    ImGui::DockBuilderDockWindow("Build output",bottom);
     ImGui::DockBuilderDockWindow("Profiler",bottom);
     ImGui::DockBuilderFinish(id);
 }
+void codeLayout(ImGuiID id,ImVec2 size){
+    ImGui::DockBuilderRemoveNode(id);
+    ImGui::DockBuilderAddNode(id,ImGuiDockNodeFlags_DockSpace);
+    ImGui::DockBuilderSetNodeSize(id,size);
+    ImGuiID main=id,bottom;
+    ImGui::DockBuilderSplitNode(main,ImGuiDir_Down,std::clamp(168.f/size.y,.18f,.28f),&bottom,&main);
+    ImGui::DockBuilderDockWindow("Code",main);
+    ImGui::DockBuilderDockWindow("Scene",main);
+    ImGui::DockBuilderDockWindow("Game",main);
+    ImGui::DockBuilderDockWindow("Problems",bottom);
+    ImGui::DockBuilderDockWindow("Build output",bottom);
+    ImGui::DockBuilderDockWindow("Console",bottom);
+    ImGui::DockBuilderFinish(id);
+}
+}
+void Editor::syncWorkspace(){
+    auto visible=[](const char* name){
+        auto* window=ImGui::FindWindowByName(name);
+        return window && window->DockTabIsVisible;
+    };
+    bool code=visible("Code");
+    bool scene=visible("Scene") || visible("Game");
+    if(code && !scene) workspace=Workspace::Code;
+    else if(scene && !code) workspace=Workspace::Scene;
 }
 void Editor::layout(){
+    syncWorkspace();
     menuBar();
     toolbar();
     statusBar();
     auto* viewport=ImGui::GetMainViewport();
     ImGuiID id=ImGui::GetID("VaelithWorkspace");
-    if((resetLayout || !ImGui::DockBuilderGetNode(id)) && viewport->WorkSize.x>0 && viewport->WorkSize.y>0){
-        defaultLayout(id,viewport->WorkSize);
+    bool rebuild=resetLayout || workspace!=appliedWorkspace || !ImGui::DockBuilderGetNode(id);
+    if(rebuild && viewport->WorkSize.x>0 && viewport->WorkSize.y>0){
+        if(workspace==Workspace::Code) codeLayout(id,viewport->WorkSize);
+        else defaultLayout(id,viewport->WorkSize);
         if(resetLayout) {
             panels={};
+            panels.code=panels.problems=panels.output=true;
+            codeChrome.clear();
             if(editing()) focusScene=true;else focusGame=true;
         }
+        if(workspace!=appliedWorkspace){
+            focusPanel=workspace==Workspace::Code?"Code":"Scene";
+            if(workspace==Workspace::Scene) codeChrome.clear();
+        }
+        appliedWorkspace=workspace;
         resetLayout=false;
     } else if(ImGui::GetFrameCount()==1){
         // Add the new tabs to existing layouts without moving the user's panels.
@@ -54,8 +89,21 @@ void Editor::layout(){
         };
         dockBeside("Code","Scene");
         dockBeside("Problems","Assets");
+        dockBeside("Build output","Problems");
     }
     ImGui::DockSpaceOverViewport(id,viewport);
+    if(workspace==Workspace::Code){
+        auto* codeWindow=ImGui::FindWindowByName("Code");
+        if(!codeWindow || !codeWindow->DockTabIsVisible)
+            focusPanel="Code";
+    }
+    if(showGameTab){
+        auto* gameWindow=ImGui::FindWindowByName("Game");
+        if(gameWindow && gameWindow->DockTabIsVisible)
+            showGameTab=false;
+        else
+            focusPanel="Game";
+    }
 }
 void Editor::panelsMenu(){
     auto panel=[this](const char* label,bool& shown){
@@ -72,6 +120,7 @@ void Editor::panelsMenu(){
     panel("Assets",panels.assets);
     panel("Console",panels.console);
     panel("Problems",panels.problems);
+    panel("Build output",panels.output);
     panel("Profiler",panels.profiler);
     panel("Terrain",panels.terrain);
     ImGui::Separator();
@@ -205,6 +254,24 @@ void Editor::toolbar(){
     if(ImGui::BeginViewportSideBar("##editor tools",nullptr,ImGuiDir_Up,h+8,strip)){
         auto same=[](){ImGui::SameLine();};
         auto divider=[&](){same();ui::separator();same();};
+        auto workspaceButton=[&](const char* label,Workspace mode,const char* focus){
+            bool active=workspace==mode;
+            if(active){
+                ImGui::PushStyleColor(ImGuiCol_Button,ui::selection);
+                ImGui::PushStyleColor(ImGuiCol_ButtonHovered,ui::selectionHover);
+                ImGui::PushStyleColor(ImGuiCol_Text,ui::text);
+            }
+            if(ImGui::Button(label,{62,h})){
+                workspace=mode;
+                panels.code=true;
+                focusPanel=focus;
+                if(mode==Workspace::Scene) panels.scene=true;
+            }
+            if(active) ImGui::PopStyleColor(3);
+            same();
+        };
+        workspaceButton("Scene",Workspace::Scene,"Scene");
+        workspaceButton("Code",Workspace::Code,"Code");
         float width=ImGui::GetWindowWidth();
         const float playWidth=ImGui::CalcTextSize("Play").x+h+12;
         const float buildWidth=ImGui::CalcTextSize("Build").x+18;

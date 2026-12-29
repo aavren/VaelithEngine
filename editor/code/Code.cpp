@@ -2,6 +2,8 @@
 #include "Language.hpp"
 #include "Text.hpp"
 #include "editor/ui/Style.hpp"
+#include "engine/scene/Files.hpp"
+#include "engine/scripting/Native.hpp"
 #include <algorithm>
 #include <charconv>
 #include <cmath>
@@ -22,6 +24,10 @@ struct Problem {
 struct Option {
     std::string label, detail, insert;
     int begin, end;
+};
+struct Symbol {
+    std::string name;
+    int line = 0, column = 0, depth = 0;
 };
 struct Query {
     int id = 0, version = 0, position = 0;
@@ -76,10 +82,18 @@ struct Code::Impl {
     int selected = 0, hoverAt = -1;
     double completeAt = -1, hoverTime = 0;
     int retries = 0;
-    std::string help, tip, notice, find, replacement, filter;
+    std::string help, tip, notice, find, replacement, filter, buildLog;
+    std::vector<Symbol> symbols;
+    Query symbolQuery;
+    fs::path symbolFile;
+    int symbolVersion = -1;
+    double symbolRequested = 0;
     bool focus = false, follow = false, search = false, searchFocus = false, nav = false, refs = false,
          drag = false, accepted = false;
-    bool filePicker = false, settings = false;
+    bool filePicker = false, settings = false, showExplorer = true, showSymbols = false;
+    float explorerWidth = 252, symbolWidth = 220;
+    Explorer explorer;
+    FileChange pendingChange;
     fs::path closeFile;
     std::vector<fs::path> files;
     std::array<ImGuiKeyChord, Count> shortcuts;
@@ -108,6 +122,19 @@ struct Code::Impl {
                 return &tab;
         return nullptr;
     }
+    bool allowed(const fs::path& file) const {
+        std::error_code ec;
+        if (!fs::is_regular_file(file, ec) || fs::is_symlink(file, ec))
+            return false;
+        if (file == resourceRoot() / "include/Vaelith.hpp")
+            return true;
+        if (!assetPath(root, file.lexically_relative(root)).empty())
+            return true;
+        auto project = fs::weakly_canonical(root.parent_path(), ec);
+        auto parent = fs::weakly_canonical(file.parent_path(), ec);
+        return !ec && file.extension() == ".vaelith" && parent == project;
+    }
+    bool semantic(const fs::path& file) const { return language && isCppSource(file); }
     void clearSuggestions() {
         options.clear();
         completeAt = -1;
@@ -118,11 +145,12 @@ struct Code::Impl {
         hoverAt = -1;
     }
     void open(fs::path file, int line, int column) {
-        auto safe = assetPath(root, file.lexically_relative(root));
-        bool api = file == resourceRoot() / "include/Vaelith.hpp";
-        if (api)
+        std::error_code ec;
+        auto safe = fs::weakly_canonical(file, ec);
+        if (ec)
             safe = file;
-        if (safe.empty() || !fs::is_regular_file(safe))
+        bool api = safe == resourceRoot() / "include/Vaelith.hpp";
+        if (!allowed(safe))
             throw std::runtime_error("Choose a project file");
         if (std::ranges::find(tabs, safe, &Text::file) == tabs.end()) {
             auto content = readText(safe);
@@ -134,13 +162,16 @@ struct Code::Impl {
             tab.crlf = content.contains("\r\n");
             tab.saved = tab.source = normalize(std::move(content));
             tab.refresh();
-            if (!language)
-                language = std::make_unique<Language>(root);
-            language->notify("textDocument/didOpen", {{"textDocument",
-                                                       {{"uri", uri(safe)},
-                                                        {"languageId", "cpp"},
-                                                        {"version", tab.version},
-                                                        {"text", tab.source}}}});
+            if (isCppSource(safe)) {
+                if (!language && !root.empty())
+                    language = std::make_unique<Language>(root);
+                if (language)
+                    language->notify("textDocument/didOpen", {{"textDocument",
+                                                               {{"uri", uri(safe)},
+                                                                {"languageId", "cpp"},
+                                                                {"version", tab.version},
+                                                                {"text", tab.source}}}});
+            }
             tabs.push_back(std::move(tab));
         }
         current = safe;
@@ -153,7 +184,8 @@ struct Code::Impl {
         notice.clear();
     }
     void close(const fs::path& path) {
-        language->notify("textDocument/didClose", {{"textDocument", {{"uri", uri(path)}}}});
+        if (semantic(path))
+            language->notify("textDocument/didClose", {{"textDocument", {{"uri", uri(path)}}}});
         std::erase_if(tabs, [&](auto& tab) { return tab.file == path; });
         std::erase_if(diagnostics, [&](auto& d) { return d.file == path; });
         if (current == path)
@@ -179,7 +211,8 @@ struct Code::Impl {
             }
             writeText(tab.file, data);
             tab.saved = tab.source;
-            language->notify("textDocument/didSave", {{"textDocument", {{"uri", uri(tab.file)}}}});
+            if (semantic(tab.file))
+                language->notify("textDocument/didSave", {{"textDocument", {{"uri", uri(tab.file)}}}});
         }
         notice = "Saved";
     }
@@ -194,6 +227,8 @@ struct Code::Impl {
         }
     }
     Query request(Text& text, const char* method, int point) {
+        if (!language)
+            throw std::runtime_error("clangd is not available for this file");
         Json params = {{"textDocument", {{"uri", uri(text.file)}}}, {"position", position(text, point)}};
         if (std::string_view(method) == "textDocument/references")
             params["context"] = {{"includeDeclaration", true}};
@@ -201,6 +236,10 @@ struct Code::Impl {
         return {id, text.version, point, text.file};
     }
     void changed(Text& text) {
+        if (!semantic(text.file)) {
+            notice.clear();
+            return;
+        }
         language->notify("textDocument/didChange",
                          {{"textDocument", {{"uri", uri(text.file)}, {"version", text.version}}},
                           {"contentChanges", Json::array({{{"text", text.source}}})}});
@@ -229,37 +268,109 @@ struct Code::Impl {
         }
     }
     void prioritizeKeys(const Text& text) {
-        if (!help.contains("Key key") || !text.source.contains("Vaelith.hpp"))
+        if (!text.source.contains("Vaelith.hpp"))
             return;
-        // The server can truncate an unfiltered completion list before all enum values
-        // arrive. Fill in the missing values from the same public header used to compile.
-        static const auto keys = [] {
+        // clangd can truncate an unfiltered list before every enum value arrives.
+        // Missing names come from the same public header used to compile scripts.
+        static const auto api = [] {
             auto header = readText(resourceRoot() / "include/Vaelith.hpp");
-            auto start = header.find("enum Key ");
-            std::vector<std::string> names;
-            if (start == std::string::npos)
+            auto namesIn = [&](std::string_view marker, std::string_view token) {
+                std::vector<std::string> names;
+                auto start = header.find(marker);
+                if (start == std::string::npos)
+                    return names;
+                auto end = header.find("};", start);
+                if (end == std::string::npos)
+                    return names;
+                for (auto pos = header.find(token, start); pos < end; pos = header.find(token, pos + token.size()))
+                    names.push_back(header.substr(pos, header.find_first_of(" ,\n=", pos) - pos));
                 return names;
-            auto end = header.find("};", start);
-            if (end == std::string::npos)
+            };
+            auto members = [&] {
+                std::vector<std::string> names;
+                auto start = header.find("struct Object {");
+                auto end = start == std::string::npos ? std::string::npos : header.find("};", start);
+                if (start == std::string::npos || end == std::string::npos)
+                    return names;
+                std::string body = header.substr(start, end - start);
+                for (size_t line = 0; line < body.size();) {
+                    auto next = body.find('\n', line);
+                    auto row = body.substr(line, next == std::string::npos ? std::string::npos : next - line);
+                    line = next == std::string::npos ? body.size() : next + 1;
+                    if (row.contains("operator") || row.contains("struct "))
+                        continue;
+                    auto cut = row.find_first_of("(;");
+                    if (cut == std::string::npos)
+                        continue;
+                    auto nameEnd = cut;
+                    while (nameEnd > 0 && std::isspace((unsigned char)row[nameEnd - 1]))
+                        --nameEnd;
+                    auto nameStart = nameEnd;
+                    while (nameStart > 0 &&
+                           (std::isalnum((unsigned char)row[nameStart - 1]) || row[nameStart - 1] == '_'))
+                        --nameStart;
+                    if (nameStart < nameEnd)
+                        names.push_back(row.substr(nameStart, nameEnd - nameStart));
+                }
+                std::erase(names, "Object");
                 return names;
-            for (auto pos = header.find("KEY_", start); pos < end; pos = header.find("KEY_", pos + 4))
-                names.push_back(header.substr(pos, header.find_first_of(" ,\n=", pos) - pos));
-            constexpr std::string_view common[] = {"KEY_W", "KEY_A", "KEY_S", "KEY_D", "KEY_SPACE", "KEY_CAPS_LOCK"};
-            std::ranges::stable_sort(names, {}, [&](const auto& name) {
+            };
+            struct Api {
+                std::vector<std::string> keys, mouse, members;
+            };
+            Api result{namesIn("enum Key ", "KEY_"), namesIn("enum Mouse ", "MOUSE_"), members()};
+            constexpr std::string_view common[] = {"KEY_W", "KEY_A", "KEY_S", "KEY_D", "KEY_SPACE",
+                                                    "KEY_CAPS_LOCK"};
+            std::ranges::stable_sort(result.keys, {}, [&](const auto& name) {
                 return std::ranges::find(common, name) - std::begin(common);
             });
-            return names;
+            return result;
         }();
         int begin = text.caret;
         while (begin > 0 && (std::isalnum((unsigned char)text.source[begin - 1]) || text.source[begin - 1] == '_'))
             --begin;
         std::string_view prefix(text.source.data() + begin, text.caret - begin);
-        std::erase_if(options, [](const auto& choice) { return choice.detail == "Key"; });
-        std::vector<Option> matches;
-        for (auto& name : keys)
-            if (name.starts_with(prefix))
-                matches.push_back({name, "Key", name, begin, text.caret});
-        options.insert(options.begin(), matches.begin(), matches.end());
+        auto add = [&](const std::vector<std::string>& names, std::string_view detail) {
+            std::vector<Option> matches;
+            for (auto& name : names) {
+                if (!name.starts_with(prefix))
+                    continue;
+                if (std::ranges::any_of(options, [&](const Option& item) { return item.label == name; }))
+                    continue;
+                matches.push_back({name, std::string(detail), name, begin, text.caret});
+            }
+            options.insert(options.begin(), matches.begin(), matches.end());
+        };
+        auto insideCall = [&](std::string_view name) {
+            auto head = text.source.substr(0, size_t(begin));
+            auto call = head.rfind(name);
+            if (call == std::string::npos)
+                return false;
+            auto paren = head.find('(', call + name.size());
+            return paren != std::string::npos && head.find(')', paren) == std::string::npos;
+        };
+        bool member = begin >= 5 && text.source.substr(begin - 5, 5) == "self.";
+        if (member)
+            add(api.members, "Object");
+        bool keyCall = insideCall("IsKeyDown") || insideCall("IsKeyPressed") || prefix.starts_with("KEY") ||
+                       help.contains("Key key");
+        bool mouseCall = insideCall("IsMouseDown") || insideCall("IsMousePressed") || prefix.starts_with("MOUSE") ||
+                         help.contains("Mouse");
+        if (keyCall)
+            add(api.keys, "Key");
+        if (mouseCall)
+            add(api.mouse, "Mouse");
+        if (keyCall || mouseCall) {
+            auto token = keyCall ? std::string_view("KEY_") : std::string_view("MOUSE_");
+            std::erase_if(options, [&](const Option& item) { return !item.label.starts_with(token); });
+            constexpr std::string_view preferred[] = {"KEY_W", "KEY_A", "KEY_S", "KEY_D", "KEY_SPACE",
+                                                       "KEY_CAPS_LOCK", "MOUSE_LEFT", "MOUSE_RIGHT", "MOUSE_MIDDLE"};
+            std::ranges::stable_sort(options, {}, [&](const Option& item) {
+                auto it = std::ranges::find(preferred, item.label);
+                return it == std::end(preferred) ? 100 : int(it - std::begin(preferred));
+            });
+            selected = 0;
+        }
     }
     void complete(Text& text, const Json& result) {
         options.clear();
@@ -320,6 +431,29 @@ struct Code::Impl {
                             signatures.at(result.value("activeSignature", 0)).at("label").get<std::string>();
                     if (completion.id && !options.empty())
                         prioritizeKeys(*text);
+                }
+                if (id == symbolQuery.id && text->file == symbolQuery.file &&
+                    text->version == symbolQuery.version) {
+                    symbols.clear();
+                    auto flatten = [&](auto& self, const Json& list, int depth) -> void {
+                        if (!list.is_array())
+                            return;
+                        for (auto& item : list) {
+                            int line = 0, column = 0;
+                            if (item.contains("selectionRange")) {
+                                line = item.at("selectionRange").at("start").value("line", 0);
+                                column = item.at("selectionRange").at("start").value("character", 0);
+                            } else if (item.contains("location")) {
+                                auto& start = item.at("location").at("range").at("start");
+                                line = start.value("line", 0);
+                                column = start.value("character", 0);
+                            }
+                            symbols.push_back({item.value("name", ""), line, column, depth});
+                            if (item.contains("children"))
+                                self(self, item.at("children"), depth + 1);
+                        }
+                    };
+                    flatten(flatten, result, 0);
                 }
                 if (lookup.matches(*text, id)) {
                     locations.clear();
@@ -388,6 +522,8 @@ struct Code::Impl {
     void canvas(Text& text);
     void searchBar(Text& text);
     void dialogs();
+    void apply(const FileChange& change);
+    void symbolsPanel(Text& text);
     void draw();
 };
 
@@ -426,9 +562,13 @@ void Code::Impl::keyboard(Text& text) {
         return;
     }
     if (!options.empty()) {
-        if (key(ImGuiKey_DownArrow) || key(ImGuiKey_UpArrow)) {
+        if (key(ImGuiKey_DownArrow) || key(ImGuiKey_UpArrow) || key(ImGuiKey_PageDown) ||
+            key(ImGuiKey_PageUp)) {
             int amount = int(options.size());
-            selected = (selected + amount + (key(ImGuiKey_DownArrow) ? 1 : -1)) % amount;
+            int step = key(ImGuiKey_PageDown) || key(ImGuiKey_PageUp) ? 8 : 1;
+            if (key(ImGuiKey_UpArrow) || key(ImGuiKey_PageUp))
+                step = -step;
+            selected = (selected + amount + step) % amount;
             return;
         }
         if (key(ImGuiKey_Tab) || key(ImGuiKey_Enter) || key(ImGuiKey_KeypadEnter)) {
@@ -563,11 +703,13 @@ void Code::Impl::canvas(Text& text) {
     bool focused = ImGui::IsWindowFocused() && !ImGui::IsAnyItemActive();
     int version = text.version, position = text.caret;
     accepted = false;
+    if (overList && io.MouseWheel != 0 && !options.empty())
+        selected = std::clamp(selected - int(std::copysign(1.f, io.MouseWheel)), 0, int(options.size()) - 1);
     if (over && ImGui::IsMouseClicked(0)) {
         ImGui::SetWindowFocus();
         focused = true;
         if (overList) {
-            selected = top + int((io.MousePos.y - menuY) / itemHeight);
+            selected = std::clamp(top + int((io.MousePos.y - menuY) / itemHeight), 0, int(options.size()) - 1);
             accept(text);
         } else {
             text.move(hit(io.MousePos), io.KeyShift);
@@ -684,7 +826,7 @@ void Code::Impl::canvas(Text& text) {
     underline(diagnostics);
     underline(compiler);
     if (focused)
-        out->AddLine(caret, {caret.x, caret.y + height}, ui::text, 1.5f);
+        out->AddLine(caret, {caret.x, caret.y + height}, ui::caret, 1.5f);
     out->PopClipRect();
     out->AddRectFilled(clip.Min, {left, clip.Max.y}, ui::panel);
     for (int r = first; r < last; r++) {
@@ -692,18 +834,31 @@ void Code::Impl::canvas(Text& text) {
         out->AddText({left - width - ImGui::CalcTextSize(label.c_str()).x, start.y + r * height},
                      row == r ? ui::text : ui::muted, label.c_str());
     }
+    if (!help.empty() && options.empty()) {
+        auto size = ImGui::CalcTextSize(help.c_str());
+        float box = std::min(size.x + 16, menuWidth);
+        float y = caret.y - size.y - 10;
+        if (y < clip.Min.y)
+            y = caret.y + height + 4;
+        out->AddRectFilled({menuX, y}, {menuX + box, y + size.y + 8}, ui::control, 2);
+        out->AddRect({menuX, y}, {menuX + box, y + size.y + 8}, ui::rule, 2);
+        ui::elide(help, {menuX + 8, y + 4}, box - 12, ui::text);
+    }
     if (!options.empty()) {
-        out->AddRectFilled({menuX, menuY}, {menuX + menuWidth, menuY + menuHeight}, ui::panel);
-        out->AddRect({menuX, menuY}, {menuX + menuWidth, menuY + menuHeight}, ui::rule);
+        out->AddRectFilled({menuX, menuY}, {menuX + menuWidth, menuY + menuHeight}, ui::control, 2);
+        out->AddRect({menuX, menuY}, {menuX + menuWidth, menuY + menuHeight}, ui::rule, 2);
         out->PushClipRect({menuX, menuY}, {menuX + menuWidth, menuY + menuHeight}, true);
         for (int i = 0; i < visible; i++) {
             auto& item = options[top + i];
             float y = menuY + i * itemHeight;
-            if (top + i == selected)
-                out->AddRectFilled({menuX, y}, {menuX + menuWidth, y + itemHeight}, ui::selection);
-            out->AddText({menuX + 6, y + 2}, ui::text, item.label.c_str());
-            float detail = menuX + ImGui::CalcTextSize(item.label.c_str()).x + 18;
-            out->AddText({detail, y + 2}, ui::muted, item.detail.c_str());
+            if (top + i == selected) {
+                out->AddRectFilled({menuX + 1, y}, {menuX + menuWidth - 1, y + itemHeight}, ui::selection);
+                out->AddRectFilled({menuX + 1, y}, {menuX + 3, y + itemHeight}, ui::mark);
+            }
+            out->AddText({menuX + 10, y + 2}, ui::text, item.label.c_str());
+            float detail = menuX + ImGui::CalcTextSize(item.label.c_str()).x + 22;
+            if (detail < menuX + menuWidth - 8)
+                ui::elide(item.detail, {detail, y + 2}, menuX + menuWidth - detail - 8, ui::muted);
         }
         out->PopClipRect();
     }
@@ -760,16 +915,8 @@ void Code::Impl::searchBar(Text& text) {
 }
 void Code::Impl::dialogs() {
     if (filePicker) {
-        files.clear();
+        files = listCodeFiles(root);
         filter.clear();
-        std::error_code ec;
-        for (auto& entry :
-             fs::recursive_directory_iterator(root, fs::directory_options::skip_permission_denied, ec)) {
-            auto ext = entry.path().extension();
-            if (ext == ".cpp" || ext == ".h" || ext == ".hpp" || ext == ".cc" || ext == ".cxx")
-                files.push_back(entry.path());
-        }
-        std::ranges::sort(files);
         ImGui::OpenPopup("Open source");
         filePicker = false;
     }
@@ -866,7 +1013,81 @@ void Code::Impl::dialogs() {
         ImGui::EndPopup();
     }
 }
+void Code::Impl::apply(const FileChange& change) {
+    if (change.kind == FileChange::Kind::Attach || change.from.empty())
+        return;
+    auto affects = [&](const fs::path& file) {
+        if (file == change.from)
+            return true;
+        auto relative = file.lexically_relative(change.from);
+        return !relative.empty() && *relative.begin() != "..";
+    };
+    auto mapped = [&](const fs::path& file) {
+        if (file == change.from)
+            return change.to;
+        return change.to / file.lexically_relative(change.from);
+    };
+    if (change.kind == FileChange::Kind::Removed) {
+        std::vector<fs::path> closing;
+        for (auto& tab : tabs)
+            if (affects(tab.file))
+                closing.push_back(tab.file);
+        for (auto& file : closing)
+            close(file);
+        return;
+    }
+    for (auto& tab : tabs) {
+        if (!affects(tab.file))
+            continue;
+        auto next = mapped(tab.file);
+        if (semantic(tab.file))
+            language->notify("textDocument/didClose", {{"textDocument", {{"uri", uri(tab.file)}}}});
+        if (current == tab.file)
+            current = next;
+        tab.file = next;
+        if (language && isCppSource(next))
+            language->notify("textDocument/didOpen",
+                             {{"textDocument",
+                               {{"uri", uri(next)},
+                                {"languageId", "cpp"},
+                                {"version", tab.version},
+                                {"text", tab.source}}}});
+    }
+}
+void Code::Impl::symbolsPanel(Text& text) {
+    ImGui::BeginChild("Symbols", {symbolWidth, 0}, ImGuiChildFlags_Borders);
+    ui::caption("Symbols");
+    if (symbolFile != text.file)
+        symbols.clear();
+    if (language && isCppSource(text.file) &&
+        (symbolFile != text.file || symbolVersion != text.version) &&
+        ImGui::GetTime() - symbolRequested > 0.35) {
+        symbolQuery = {language->request("textDocument/documentSymbol",
+                                         {{"textDocument", {{"uri", uri(text.file)}}}}),
+                       text.version, 0, text.file};
+        symbolRequested = ImGui::GetTime();
+        symbolFile = text.file;
+        symbolVersion = text.version;
+    }
+    if (symbols.empty())
+        ImGui::TextDisabled(language ? "No symbols yet" : "Open a C++ file for symbols");
+    for (int i = 0; i < int(symbols.size()); ++i) {
+        auto& item = symbols[i];
+        ImGui::PushID(i);
+        std::string label(std::min(item.depth, 8) * 2, ' ');
+        label += item.name;
+        if (ImGui::Selectable(label.c_str())) {
+            text.move(text.offset(item.line, item.column));
+            follow = focus = true;
+        }
+        ImGui::PopID();
+    }
+    ImGui::EndChild();
+}
 void Code::Impl::draw() {
+    if (ui::tool(ui::Icon::Folder, "Project files", showExplorer))
+        showExplorer = !showExplorer;
+    ImGui::SameLine();
     if (ImGui::Button("Open"))
         filePicker = true;
     ImGui::SameLine();
@@ -876,8 +1097,28 @@ void Code::Impl::draw() {
     if (ImGui::Button("Find"))
         search = searchFocus = true;
     ImGui::SameLine();
+    if (ImGui::Button("Symbols", {0, 0}))
+        showSymbols = !showSymbols;
+    ImGui::SameLine();
     if (ImGui::Button("Shortcuts"))
         settings = true;
+    float side = showSymbols ? symbolWidth + 6 : 0;
+    ImGui::BeginChild("Code body", {0, 0}, ImGuiChildFlags_None);
+    if (showExplorer) {
+        ImGui::BeginChild("Project files", {explorerWidth, 0}, ImGuiChildFlags_Borders);
+        explorer.draw(current);
+        ImGui::EndChild();
+        ImGui::SameLine(0, 0);
+        ImGui::PushStyleColor(ImGuiCol_Button, ui::rule);
+        ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ui::hover);
+        ImGui::PushStyleColor(ImGuiCol_ButtonActive, ui::hover);
+        ImGui::Button("##explorer-split", {4, -1});
+        if (ImGui::IsItemActive())
+            explorerWidth = std::clamp(explorerWidth + ImGui::GetIO().MouseDelta.x, 160.f, 480.f);
+        ImGui::PopStyleColor(3);
+        ImGui::SameLine(0, 0);
+    }
+    ImGui::BeginChild("Editor surface", {showSymbols ? -side : 0, 0}, ImGuiChildFlags_None);
     fs::path closing;
     if (ImGui::BeginTabBar("Sources", ImGuiTabBarFlags_FittingPolicyScroll)) {
         for (auto& tab : tabs) {
@@ -911,16 +1152,47 @@ void Code::Impl::draw() {
         if (search)
             searchBar(*text);
         canvas(*text);
-    } else
-        ImGui::TextDisabled("Open a C++ source file or create a script on an object.");
+        if (showSymbols) {
+            ImGui::EndChild();
+            ImGui::SameLine(0, 0);
+            symbolsPanel(*text);
+        } else
+            ImGui::EndChild();
+    } else {
+        ImGui::TextDisabled("Select a script in the project list, or create one.");
+        ImGui::EndChild();
+    }
+    ImGui::EndChild();
+    if (auto file = explorer.takeOpen(); !file.empty())
+        open(file, 0, 0);
+    if (explorer.takeMutated()) {
+        try {
+            writeCompilationDatabase(root);
+        } catch (const std::exception& e) {
+            notice = e.what();
+        }
+    }
+    if (auto change = explorer.takeChange(); change.kind != FileChange::Kind::None) {
+        apply(change);
+        pendingChange = change;
+    }
     dialogs();
 }
 Code::Code() : impl(std::make_unique<Impl>()) {}
 Code::~Code() = default;
 void Code::reset(const fs::path& assets) {
     impl = std::make_unique<Impl>();
-    if (!assets.empty())
+    if (!assets.empty()) {
         impl->root = fs::absolute(assets).lexically_normal();
+        impl->explorer.setRoot(impl->root);
+        impl->explorer.refresh(true);
+    }
+}
+FileChange Code::takeChange() {
+    return std::exchange(impl->pendingChange, {});
+}
+std::vector<fs::path> Code::sources() const {
+    return impl->explorer.files();
 }
 void Code::open(const fs::path& file, int line, int column) {
     impl->open(file, line, column);
@@ -943,7 +1215,20 @@ void Code::panel(bool& shown) {
     }
     ImGui::End();
 }
+void Code::output(bool& shown) {
+    if (ImGui::Begin("Build output", &shown)) {
+        if (impl->buildLog.empty())
+            ImGui::TextDisabled("No build output");
+        else {
+            ImGui::PushFont(ui::mono);
+            ImGui::TextUnformatted(impl->buildLog.c_str());
+            ImGui::PopFont();
+        }
+    }
+    ImGui::End();
+}
 void Code::buildOutput(const std::string& output) {
+    impl->buildLog = output;
     impl->compiler.clear();
     // GCC prints one diagnostic per line, followed by source and caret lines.
     std::string_view remaining = output;

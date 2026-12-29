@@ -6,9 +6,9 @@
 
 namespace vae::editor::code {
 namespace {
-constexpr ImU32 keyword = IM_COL32(133, 187, 190, 255), literal = IM_COL32(207, 169, 130, 255),
-                comment = IM_COL32(129, 154, 134, 255), function = IM_COL32(204, 193, 153, 255),
-                directive = IM_COL32(174, 157, 191, 255);
+constexpr ImU32 keyword = IM_COL32(146, 172, 174, 255), literal = IM_COL32(186, 160, 124, 255),
+                comment = IM_COL32(108, 124, 116, 255), function = IM_COL32(186, 176, 146, 255),
+                directive = IM_COL32(164, 152, 170, 255);
 const std::unordered_set<std::string_view> keywords = {
     "alignas",       "alignof",     "and",       "and_eq",       "asm",       "auto",
     "bitand",        "bitor",       "bool",      "break",        "case",      "catch",

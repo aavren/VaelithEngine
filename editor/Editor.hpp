@@ -79,8 +79,9 @@ struct TerrainEditor {
 struct PanelFlags {
     bool hierarchy=true,inspector=true,assets=true,console=true,profiler=false,scene=true,game=true;
     bool graphics=false,settings=false,preferences=false,help=false,multiplayer=false,terrain=false;
-    bool code=true, problems=true;
+    bool code=true, problems=true, output=true;
 };
+enum class Workspace { Scene, Code };
 class Editor {
 public:
     Editor(Window&,const Options&,Preferences);
@@ -118,7 +119,7 @@ private:
     bool previewAnimation=false,previewLoop=true;
     Id previewEntity=0;
     float previewDuration=0,previewTime=0,previewSpeed=1;
-    bool capture=false,focusGame=false,focusScene=false,gameFocused=false;
+    bool capture=false,focusGame=false,focusScene=false,gameFocused=false,showGameTab=false;
     Input gameInput;
     bool shouldQuit=false,resetLayout=false,reload=false;
     std::string netAddress="127.0.0.1";
@@ -136,6 +137,9 @@ private:
     AssetEditor asset;
     TerrainEditor terrainEdit;
     PanelFlags panels;
+    Workspace workspace = Workspace::Scene;
+    Workspace appliedWorkspace = Workspace::Scene;
+    std::unordered_set<std::string> codeChrome;
     std::string smokeBaseline;
     float timeStep=0;
     std::string previousTitle;
@@ -176,6 +180,8 @@ private:
     void gameAction(const std::string&);
     void shortcuts();
     void layout();
+    void syncWorkspace();
+    void applyCodeChange(const FileChange&);
     void menuBar();
     void toolbar();
     void statusBar();

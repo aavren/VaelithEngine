@@ -166,8 +166,9 @@ struct Language::Worker {
             posix_spawn_file_actions_adddup2(&actions, pair[1], STDOUT_FILENO);
             std::string database = "--compile-commands-dir=" + root.string();
             char program[] = "clangd", quiet[] = "--log=error", encoding[] = "--offset-encoding=utf-8",
-                 limit[] = "--limit-results=150", jobs[] = "-j=2";
-            char* args[] = {program, quiet, encoding, limit, jobs, database.data(), nullptr};
+                 limit[] = "--limit-results=250", jobs[] = "-j=2", headers[] = "--header-insertion=never",
+                 style[] = "--completion-style=detailed";
+            char* args[] = {program, quiet, encoding, limit, jobs, headers, style, database.data(), nullptr};
             pid_t pid;
             int result = posix_spawnp(&pid, program, &actions, nullptr, args, environ);
             posix_spawn_file_actions_destroy(&actions);

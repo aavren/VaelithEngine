@@ -303,8 +303,8 @@ void Editor::gamePanel(){
         auto textSize=ImGui::CalcTextSize(badge);
         ImVec2 badgeMin{origin.x+10,origin.y+10};
         ImVec2 badgeMax{badgeMin.x+textSize.x+16,badgeMin.y+textSize.y+8};
-        out->AddRectFilled(badgeMin,badgeMax,pausedMode?IM_COL32(150,88,24,220):IM_COL32(32,130,82,220),4);
-        out->AddText({badgeMin.x+8,badgeMin.y+4},IM_COL32(255,255,255,255),badge);
+        out->AddRectFilled(badgeMin,badgeMax,pausedMode?IM_COL32(92,68,40,220):IM_COL32(36,72,58,220),4);
+        out->AddText({badgeMin.x+8,badgeMin.y+4},ui::text,badge);
     }
     if(!action.empty()) attempt([&]{gameAction(action);});
     ImGui::End();
