@@ -1,5 +1,6 @@
 #include "engine/game/Simulation.hpp"
 #include "engine/physics/Physics.hpp"
+#include "engine/scripting/Native.hpp"
 #include "engine/scene/Files.hpp"
 #include "engine/terrain/Terrain.hpp"
 
@@ -838,6 +839,53 @@ void projectSettings() {
     fs::remove_all(directory, ec);
 }
 
+void nativeScripts() {
+    Assets assets;
+    assets.script("speed.hpp", "constexpr float speed = 2;\n");
+    assets.script("move.cpp", R"(
+#include <Vaelith.hpp>
+#include "speed.hpp"
+int count = 0;
+void Start() {
+    self.position = {0, 2, 0};
+    if (FindObject("Marker")) FindObject("Marker").scale = {2, 2, 2};
+}
+void Update() {
+    if (IsKeyPressed(KEY_CAPS_LOCK)) self.rotation.y = ++count;
+    if (IsKeyDown(KEY_W)) self.position.z -= speed * DeltaTime();
+}
+void FixedUpdate() { self.position.x += FixedDeltaTime(); }
+)");
+    auto first = buildNative(assets.root);
+    check(first.success && first.compiled == 1, first.output.c_str());
+    check(buildNative(assets.root).cached == 1, "unchanged native source cached");
+    assets.script("speed.hpp", "constexpr float speed = 3;\n");
+    check(buildNative(assets.root).compiled == 1, "header invalidates native build");
+    auto scene = deserialize(serialize([] {
+        Scene source;
+        source.create("Marker");
+        source.create("One").script = Script{"move.cpp"};
+        source.create("Two").script = Script{"move.cpp"};
+        return source;
+    }()));
+    Simulation game;
+    game.start(scene, assets.root);
+    Input input;
+    input.keys['W'] = true;
+    input.pressed[280] = true;
+    tick(game, 2, input);
+    for (auto name : {"One", "Two"}) {
+        const auto& transform = scene.find(name)->transform;
+        check(near(transform.position.y, 2) && near(transform.position.z, -.1f), "native transform");
+        check(near(transform.position.x, 2.f/60) && transform.rotation.y == 2, "independent script state");
+    }
+    check(scene.find("Marker")->transform.scale.x == 2, "native object lookup");
+    game.stop();
+    assets.script("move.cpp", "#include <Vaelith.hpp>\nvoid Update() { broken; }\n");
+    auto broken = buildNative(assets.root);
+    check(!broken.success && broken.output.contains("move.cpp:2:"), "native error location");
+}
+
 void gameplayDemo() {
     auto project = Project::open(resourceRoot() / "examples/GameplayDemo/GameplayDemo.vaelith");
     check(project.defaultScene == "main.scene" && project.network.port == 28100,
@@ -951,6 +999,7 @@ int main() {
         characterController(assets);
         prefabsAndPersistence(assets);
         projectSettings();
+        nativeScripts();
         gameplayDemo();
         shippedProjects();
         std::cout << "Gameplay tests passed\n";

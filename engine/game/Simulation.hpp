@@ -18,7 +18,7 @@ class Simulation {
   public:
     Simulation();
     ~Simulation();
-    void start(Scene& scene, const fs::path& assets);
+    void start(Scene& scene, const fs::path& assets, bool scriptsBuilt = false);
     void stop();
     void pause(bool paused);
     void update(float dt, const Input& input);

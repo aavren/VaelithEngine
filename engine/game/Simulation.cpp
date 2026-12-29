@@ -3,6 +3,7 @@
 #include "engine/particles/Particles.hpp"
 #include "engine/physics/Physics.hpp"
 #include "engine/scripting/Scripts.hpp"
+#include "engine/scripting/Native.hpp"
 
 #include <algorithm>
 #include <chrono>
@@ -136,7 +137,12 @@ Simulation::~Simulation() {
     stop();
 }
 
-void Simulation::start(Scene& scene, const fs::path& assets) {
+void Simulation::start(Scene& scene, const fs::path& assets, bool scriptsBuilt) {
+    if (!scriptsBuilt) {
+        auto result = buildNative(assets);
+        if (!result.success)
+            throw std::runtime_error(result.output);
+    }
     stop();
     impl->network.bind(&scene);
     auto session =
@@ -144,6 +150,7 @@ void Simulation::start(Scene& scene, const fs::path& assets) {
     session->physics.sync();
     session->audio.volumes(impl->master, impl->music, impl->effects);
     session->audio.sync();
+    session->scripts.setFixedDelta(float(session->interval));
     session->scripts.start();
     session->physics.sync();
     session->audio.sync();
@@ -173,8 +180,10 @@ void Simulation::update(float dt, const Input& input) {
 
 void Simulation::setFixedRate(int hz) {
     impl->tickRate = std::clamp(hz, 10, 240);
-    if (impl->session)
+    if (impl->session) {
         impl->session->interval = 1.0 / impl->tickRate;
+        impl->session->scripts.setFixedDelta(float(impl->session->interval));
+    }
 }
 
 void Simulation::setInputActions(std::map<std::string, std::vector<std::string>> actions) {

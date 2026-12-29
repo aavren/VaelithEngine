@@ -26,7 +26,10 @@ target_include_directories(vaelith PUBLIC "${PROJECT_SOURCE_DIR}")
 target_include_directories(vaelith SYSTEM PUBLIC "${deps}/stb" "${deps}/bullet/src"
     "${deps}/json/single_include" "${deps}/enet/include")
 target_compile_definitions(vaelith PUBLIC GLFW_INCLUDE_NONE PRIVATE VAE_ROOT="${PROJECT_SOURCE_DIR}")
-target_link_libraries(vaelith PUBLIC glad glfw glm::glm Threads::Threads assimp
+target_include_directories(vaelith PUBLIC "${PROJECT_SOURCE_DIR}/include")
+target_compile_definitions(vaelith PRIVATE VAE_CXX="${CMAKE_CXX_COMPILER}"
+    VAE_GLM="$<TARGET_PROPERTY:glm::glm,INTERFACE_INCLUDE_DIRECTORIES>")
+target_link_libraries(vaelith PUBLIC ${CMAKE_DL_LIBS} glad glfw glm::glm Threads::Threads assimp
     BulletDynamics BulletCollision LinearMath OpenAL::OpenAL PkgConfig::SNDFILE lua54 enet)
 
 function(vaelith_app name)

@@ -41,6 +41,8 @@ Options parseOptions(int argc, char** argv) {
             opts.height = number(next(), 8192);
         else if (arg == "--screenshot")
             opts.screenshot = next();
+        else if (arg == "--build-scripts")
+            opts.scriptPackage = next();
         else if (arg == "--hidden")
             opts.hidden = true;
         else if (arg == "--play")

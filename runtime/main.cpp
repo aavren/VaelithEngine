@@ -1,3 +1,4 @@
+#include "engine/scripting/Native.hpp"
 #include "engine/core/Console.hpp"
 #include "engine/game/Simulation.hpp"
 #include "engine/platform/Window.hpp"
@@ -134,6 +135,12 @@ bool containsNoCase(const std::string& text, const std::string& needle) {
 
 int run(Options options) {
     auto project = Project::open(options.project);
+    if (!options.scriptPackage.empty()) {
+        auto result = buildNative(project.root(), options.scriptPackage);
+        if (!result.output.empty())
+            std::cerr << result.output << '\n';
+        return result.success ? 0 : 1;
+    }
     auto scene = loadScene(project.start());
     Window window(project.name, options.width ? options.width : project.width,
                   options.height ? options.height : project.height, options.hidden,

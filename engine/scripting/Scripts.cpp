@@ -1,6 +1,8 @@
 #include "engine/scripting/Bindings.hpp"
 
+#include "engine/scripting/Native.hpp"
 #include <cstdlib>
+#include <variant>
 #include <stdexcept>
 #include <utility>
 
@@ -146,10 +148,36 @@ void Instance::call(const char* function, Id otherId, const std::string* uiActio
 
 namespace vae {
 
+struct Attachment {
+    std::string path;
+    std::variant<std::monostate, lua::Instance, NativeScript> instance;
+
+    Attachment(lua::Game& game, Id id, const std::string& source)
+        : path(source) {
+        if (fs::path(source).extension() == ".cpp")
+            instance.emplace<NativeScript>(game, id, source);
+        else
+            instance.emplace<lua::Instance>(game, id, source);
+    }
+
+    void call(const char* function, Id other = 0, const std::string* action = nullptr) {
+        if (auto* script = std::get_if<lua::Instance>(&instance))
+            script->call(function, other, action);
+        else
+            std::get<NativeScript>(instance).call(function, other, action);
+    }
+
+    bool capture() const {
+        if (auto* script = std::get_if<lua::Instance>(&instance))
+            return script->capture;
+        return std::get<NativeScript>(instance).capturesMouse();
+    }
+};
+
 struct Scripts::Impl {
     fs::path assets;
     lua::Game game;
-    std::map<Id, lua::Instance> instances;
+    std::map<Id, Attachment> instances;
 
     Impl(Scene& scene, const fs::path& root, Physics& physics, Audio& audio, net::Network* network,
          const std::map<std::string, std::vector<std::string>>* inputActions)
@@ -229,9 +257,12 @@ void Scripts::start() {
 }
 void Scripts::update(float dt, const Input& input) {
     impl->game.input = input;
-    impl->game.dt = dt;
+    impl->game.dt = impl->game.frameDt = dt;
     impl->start();
     impl->notify("OnUpdate");
+}
+void Scripts::setFixedDelta(float dt) {
+    impl->game.fixedDt = dt;
 }
 void Scripts::fixed(float dt) {
     impl->game.dt = dt;
@@ -278,7 +309,7 @@ void Scripts::stop() {
 }
 bool Scripts::captureMouse() const {
     for (const auto& [id, script] : impl->instances)
-        if (script.capture)
+        if (script.capture())
             return true;
     return false;
 }

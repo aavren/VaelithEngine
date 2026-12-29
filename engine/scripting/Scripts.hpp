@@ -7,7 +7,7 @@ namespace net {
 class Network;
 }
 
-// One independent Lua state per scripted entity. All callbacks run on the game thread.
+// One independent Lua state or native module per scripted entity. All callbacks run on the game thread.
 class Scripts {
   public:
     Scripts(Scene& scene, const fs::path& assets, Physics& physics, Audio& audio,
@@ -17,6 +17,7 @@ class Scripts {
     void start();
     void update(float dt, const Input& input);
     void fixed(float dt);
+    void setFixedDelta(float dt);
     void collisions(const std::vector<Collision>& events);
     void contacts(const std::vector<ContactEvent>& events);
     void ui(const std::string& action);

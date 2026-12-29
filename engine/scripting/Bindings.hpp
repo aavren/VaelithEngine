@@ -15,7 +15,7 @@ struct Game {
     net::Network* network = nullptr;
     const std::map<std::string, std::vector<std::string>>* inputActions = nullptr;
     Input input{};
-    float dt = 0;
+    float dt = 0, frameDt = 0, fixedDt = 1.f / 60;
     bool stopping = false;
     std::set<Id> destroy{};
     std::string sceneRequest{};

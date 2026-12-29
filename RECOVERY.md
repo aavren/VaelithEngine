@@ -4,7 +4,8 @@ Starting point `92689a3` on `recovery/vaelith`. The repository already contains 
 
 - [x] Verify GitHub access, review history and build the original snapshot.
 - [x] Resolve graphics baseline failure.
-- [ ] Native scripts, isolated state, callbacks, compiler cache and Linux packaging.
+- [x] Native scripts, isolated state, callbacks and compiler cache.
+- [ ] Verify native Linux packaging with converted samples.
 - [ ] Project manager, script creation, hierarchy actions and asynchronous F5.
 - [ ] Docked Code workspace, clangd, Problems and interactive verification.
 - [ ] Graphite theme, branding and desktop integration.

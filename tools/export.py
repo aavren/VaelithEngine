@@ -4,6 +4,7 @@ import argparse
 import json
 from pathlib import Path
 import shutil
+import subprocess
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -43,7 +44,10 @@ def export(project, destination, player):
         stage = Path(tmp) / 'game'
         stage.mkdir()
         shutil.copy2(player, stage / 'play')
-        shutil.copytree(assets, stage / 'assets')
+        shutil.copytree(assets, stage / 'assets', ignore=shutil.ignore_patterns('compile_commands.json'))
+        if any(assets.rglob('*.cpp')):
+            subprocess.run([player.resolve(), '--project', project, '--build-scripts',
+                            stage / '.vaelith-native'], check=True)
         metadata['assets'] = 'assets'
         (stage / 'game.vaelith').write_text(json.dumps(metadata, indent=2)+'\n')
         for folder in ['shaders', 'fonts']:
@@ -69,5 +73,5 @@ if __name__ == '__main__':
     try:
         path = export(args.project, args.destination or ROOT/'dist'/args.project.stem, args.player)
         print(f'Launch {path}')
-    except (OSError, KeyError, ValueError, TypeError) as error:
+    except (OSError, KeyError, ValueError, TypeError, subprocess.CalledProcessError) as error:
         parser.exit(1, f'Export failed. {error}\n')
