@@ -65,11 +65,11 @@ tmpdir=$(mktemp -d)
 trap 'rm -rf "$tmpdir"' EXIT INT TERM
 
 echo "Downloading ${archive_name}"
-if ! curl --fail --location --retry 3 --output "$tmpdir/archive.tar.gz" "$base/$archive_name"; then
+if ! curl --fail --location --retry 3 -H 'Cache-Control: no-cache' --output "$tmpdir/archive.tar.gz" "$base/$archive_name"; then
     echo "Could not download $base/$archive_name" >&2
     exit 1
 fi
-if ! curl --fail --location --retry 3 --output "$tmpdir/SHA256SUMS" "$base/SHA256SUMS"; then
+if ! curl --fail --location --retry 3 -H 'Cache-Control: no-cache' --output "$tmpdir/SHA256SUMS" "$base/SHA256SUMS"; then
     echo "Could not download the checksum file." >&2
     exit 1
 fi
