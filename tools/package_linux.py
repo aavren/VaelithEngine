@@ -107,7 +107,16 @@ def stage_package(stage, editor, runtime, glm):
 
 def write_wrappers(stage):
     editor = """#!/bin/sh
-root=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
+# Follow a symlink in ~/.local/bin back to the real install.
+source=$0
+while [ -L "$source" ]; do
+    link=$(readlink "$source")
+    case "$link" in
+        /*) source=$link ;;
+        *) source=$(CDPATH= cd -- "$(dirname "$source")" && pwd)/$link ;;
+    esac
+done
+root=$(CDPATH= cd -- "$(dirname "$source")/.." && pwd)
 export LD_LIBRARY_PATH="$root/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 exec "$root/bin/vaelith_editor" "$@"
 """
