@@ -8,7 +8,24 @@ Vaelith is a C++23 game engine for Linux. Build a scene, attach a C++ file to an
 
 ![Vaelith editor in the Obsidian theme, showing the Celestial Foundry scene](docs/screenshots/editor.webp)
 
-## Build and run
+## Install
+
+The current prerelease is [v0.1.0-alpha.1](https://github.com/aavren/VaelithEngine/releases/tag/v0.1.0-alpha.1). It is an alpha build tested on Arch Linux x86_64 with OpenGL 4.6. It is not a universal Linux package.
+
+Inspect the installer, then run it. It does not need sudo and does not change existing projects.
+
+```sh
+curl -fsSL -o install.sh https://github.com/aavren/VaelithEngine/releases/download/v0.1.0-alpha.1/install.sh
+less install.sh
+sh install.sh
+vaelith
+```
+
+Or download the [AppImage](https://github.com/aavren/VaelithEngine/releases/download/v0.1.0-alpha.1/VaelithEngine-0.1.0-alpha.1-linux-x86_64.AppImage), mark it executable and launch it. If FUSE is missing, run it with `--appimage-extract` and start `squashfs-root/AppRun`.
+
+Script compilation needs `g++` or `clang++`. Completion needs `clangd`, and format-on-save needs `clang-format`. On Arch Linux: `sudo pacman -S --needed base-devel clang libsndfile zlib`. The editor says so when a tool is missing.
+
+## Build from source
 
 Use an X11 or Wayland desktop with OpenGL 4.6 Core, CMake 3.25+, Python 3.12+, Ninja and a C++23 compiler. Install dependencies on Arch Linux and launch the editor from the checkout.
 
@@ -92,7 +109,7 @@ A project has a `.vaelith` file and an assets directory containing scenes, scrip
 
 ## Current limits
 
-Linux is the tested target. Windows and Vulkan are future work. Native exceptions are reported per attachment, but a crash or infinite loop can take down the host. Code supports UTF-8 files up to 2 MiB. Navigation covers project files and the public API. Connected clients use replicated state, and terrain collision loads near active cameras and bodies. Clone from `https://github.com/aavren/VaelithEngine.git`. See [verification](docs/handoffs/PROGRESS.md) and [remaining work](docs/ROADMAP.md).
+This is an alpha. Linux x86_64 is the tested target, and the published binary was tested on Arch Linux. Windows and Vulkan are future work. Other distributions were not tested. Native exceptions are reported per attachment, but a crash or infinite loop can take down the host. Code supports UTF-8 files up to 2 MiB. Navigation covers project files and the public API. Connected clients use replicated state, and terrain collision loads near active cameras and bodies. Clone from `https://github.com/aavren/VaelithEngine.git`. See [verification](docs/handoffs/PROGRESS.md) and [remaining work](docs/ROADMAP.md).
 
 ## License
 

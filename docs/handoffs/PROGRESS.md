@@ -27,6 +27,10 @@ Frequent editor flicker came from forcing the Code tab to take focus every frame
 
 The C++ namespace is `vaelith`. Lua is no longer a gameplay language. A `.lua` attachment logs a migration message and leaves the file untouched. Example scenes already used `.cpp` scripts; the old `.lua` copies were removed. Gameplay tests cover native lifecycle, contacts, character control, legacy rejection and a failed compile that does not delete the source. Format on save uses clang-format, keeps the caret, and is undoable. Completion matches case, underscores and CamelCase and replaces the typed identifier. Debug CTest passed 13/13, including the new completion tests.
 
+## Public prerelease
+
+v0.1.0-alpha.1 packages a relocatable Linux editor and player. Resource lookup no longer requires the source checkout when shaders sit beside the install root. Script compilation finds a system C++23 compiler when the build-machine compiler path is absent. The installer, AppImage and tarball are described in tools/package_linux.py and install.sh. The published binary is an Arch Linux build, not a claim of broader compatibility.
+
 ## Documentation
 
 Captured the project manager, Showcase, the Code workspace, live key completion and three playable examples from the running engine on Arch Linux with a GTX 1050 Ti. The guide script compiled and logged its collision with Ground in both the Release runtime and a standalone export. The local toolchain path passed `./build.sh test` with 12/12 tests.

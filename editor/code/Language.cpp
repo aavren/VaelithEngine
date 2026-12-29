@@ -176,6 +176,8 @@ struct Language::Worker {
             if (result != 0) {
                 close(pair[0]);
                 status("clangd unavailable");
+                warn("clangd was not found. Completion and navigation need it. "
+                     "Arch Linux: sudo pacman -S clang. Debian or Ubuntu: sudo apt install clangd.");
                 return;
             }
             status("clangd");

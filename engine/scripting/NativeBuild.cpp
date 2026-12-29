@@ -1,9 +1,11 @@
 #include "engine/scripting/Native.hpp"
 #include <algorithm>
+#include <cstdlib>
 #include <cstring>
 #include <fcntl.h>
 #include <nlohmann/json.hpp>
 #include <spawn.h>
+#include <sstream>
 #include <stdexcept>
 #include <sys/file.h>
 #include <sys/wait.h>
@@ -14,6 +16,8 @@ namespace vaelith {
 namespace {
 using Args = std::vector<std::string>;
 using json = nlohmann::json;
+std::string compilerPath();
+std::string glmInclude();
 
 struct Sources {
     fs::path root;
@@ -46,16 +50,66 @@ struct Sources {
     }
 
     Args flags() const {
-        return {VAELITH_CXX,
+        return {compilerPath(),
                 "-std=c++23",
                 "-fPIC",
                 "-fvisibility=hidden",
                 "-DVAELITH_MODULE",
                 "-I" + (resourceRoot() / "include").string(),
                 "-I" + root.string(),
-                "-I" VAELITH_GLM};
+                "-I" + glmInclude()};
     }
 };
+
+std::string searchPath(const char* name) {
+    const char* path = std::getenv("PATH");
+    if (!path)
+        return {};
+    std::stringstream stream(path);
+    std::string directory;
+    while (std::getline(stream, directory, ':')) {
+        if (directory.empty())
+            continue;
+        auto candidate = fs::path(directory) / name;
+        std::error_code ec;
+        if (fs::is_regular_file(candidate, ec))
+            return candidate.string();
+    }
+    return {};
+}
+
+std::string compilerPath() {
+    if (const char* chosen = std::getenv("VAELITH_CXX"); chosen && *chosen && fs::is_regular_file(chosen))
+        return chosen;
+    if (fs::is_regular_file(VAELITH_CXX))
+        return VAELITH_CXX;
+    if (auto found = searchPath("g++"); !found.empty())
+        return found;
+    if (auto found = searchPath("clang++"); !found.empty())
+        return found;
+    throw std::runtime_error(
+        "No C++23 compiler found. Install g++ (Arch Linux: base-devel, Debian or Ubuntu: g++) "
+        "or set VAELITH_CXX to the compiler.");
+}
+
+std::string glmInclude() {
+    auto usable = [](const fs::path& dir) {
+        std::error_code ec;
+        return fs::is_regular_file(dir / "glm" / "glm.hpp", ec);
+    };
+    if (const char* chosen = std::getenv("VAELITH_GLM"); chosen && *chosen && usable(chosen))
+        return chosen;
+    if (usable(VAELITH_GLM))
+        return VAELITH_GLM;
+    auto bundled = resourceRoot() / "include";
+    if (usable(bundled))
+        return bundled.string();
+    if (usable("/usr/include"))
+        return "/usr/include";
+    throw std::runtime_error(
+        "GLM headers were not found. Install glm (Arch Linux: glm, Debian or Ubuntu: libglm-dev) "
+        "or set VAELITH_GLM to the include directory.");
+}
 
 int compile(Args args, std::string& output) {
     std::vector<char*> argv;
@@ -108,6 +162,40 @@ struct Lock {
     ~Lock() { close(fd); }
 };
 } // namespace
+
+std::string developmentRequirements() {
+    auto onPath = [](const char* name) {
+        const char* path = std::getenv("PATH");
+        if (!path)
+            return false;
+        std::stringstream stream(path);
+        std::string directory;
+        while (std::getline(stream, directory, ':')) {
+            std::error_code ec;
+            if (!directory.empty() && fs::is_regular_file(fs::path(directory) / name, ec))
+                return true;
+        }
+        return false;
+    };
+    std::string missing;
+    auto add = [&](bool present, const char* tool, const char* hint) {
+        if (present)
+            return;
+        if (!missing.empty())
+            missing += ' ';
+        missing += tool;
+        missing += " (";
+        missing += hint;
+        missing += ").";
+    };
+    bool compiler = fs::is_regular_file(VAELITH_CXX) || onPath("g++") || onPath("clang++");
+    add(compiler, "A C++23 compiler", "Arch: base-devel, Debian/Ubuntu: g++");
+    add(onPath("clangd"), "clangd", "Arch: clang, Debian/Ubuntu: clangd");
+    add(onPath("clang-format"), "clang-format", "Arch: clang, Debian/Ubuntu: clang-format");
+    if (missing.empty())
+        return {};
+    return "Install development tools before compiling scripts. Missing " + missing;
+}
 
 fs::path modulePath(const fs::path& assets, const fs::path& source) {
     auto root = fs::canonical(assets);

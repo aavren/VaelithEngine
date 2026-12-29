@@ -1,0 +1,22 @@
+Bundled runtime libraries
+
+These shared libraries are copied into lib/ so the editor can start without the
+build machine's absolute library paths. They are not a replacement for the
+system C library, C++ runtime, OpenGL driver or window system.
+
+libglfw.so.3
+  GLFW 3, zlib license. See licenses/glfw.txt.
+  It loads the system OpenGL and X11 or Wayland libraries at runtime.
+
+libopenal.so.1
+  OpenAL Soft, LGPL-2.1-or-later.
+  Source: https://github.com/kcat/openal-soft
+  Replace this file with another build of the same SONAME if you need to.
+
+libminizip.so.1
+  minizip, zlib license. See licenses/minizip.txt when that notice is present.
+  It uses the system libz.so.1.
+
+Not bundled: glibc, libstdc++, libgcc, libsndfile, zlib, GPU drivers, X11,
+Wayland, ALSA and PulseAudio. Those stay on the system so they can match the
+installed desktop.

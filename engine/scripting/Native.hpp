@@ -14,6 +14,8 @@ struct ScriptBuild {
 fs::path modulePath(const fs::path& assets, const fs::path& source);
 void writeCompilationDatabase(const fs::path& assets);
 ScriptBuild buildNative(const fs::path& assets, const fs::path& package = {});
+// Empty when a C++23 compiler, clangd and clang-format can be found. Otherwise install guidance.
+std::string developmentRequirements();
 
 class NativeScript {
   public:

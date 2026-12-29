@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Vaelith Engine
+GenericName=Game engine
+Comment=Create and play native C++ games
+Exec=vaelith %f
+Icon=vaelith
+Terminal=false
+Categories=Development;IDE;
+MimeType=application/x-vaelith-project;
+StartupNotify=true

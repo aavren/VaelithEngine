@@ -52,12 +52,24 @@ fs::path assetPath(const fs::path& root, const fs::path& relative) {
     return file;
 }
 fs::path resourceRoot() {
-    // An exported player locates resources beside itself, even from a different working directory.
+    // A packaged editor keeps shaders beside the install root, not on the build machine.
 #if defined(__linux__)
     std::error_code ec;
     auto exe = fs::read_symlink("/proc/self/exe", ec);
-    if (!ec && fs::is_directory(exe.parent_path() / "shaders"))
-        return exe.parent_path();
+    if (!ec) {
+        auto hasShaders = [](const fs::path& dir) {
+            std::error_code ignored;
+            return fs::is_directory(dir / "shaders", ignored);
+        };
+        auto bin = exe.parent_path();
+        if (hasShaders(bin))
+            return bin;
+        if (hasShaders(bin.parent_path()))
+            return bin.parent_path();
+        auto shared = bin.parent_path() / "share" / "vaelith";
+        if (hasShaders(shared))
+            return shared;
+    }
 #endif
     return VAELITH_ROOT;
 }

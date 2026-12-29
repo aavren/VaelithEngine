@@ -1,5 +1,10 @@
 cmake_minimum_required(VERSION 3.25)
 project(Vaelith VERSION 0.1.0 LANGUAGES C CXX)
+if(UNIX AND NOT APPLE)
+    # Packaged binaries live in bin/ and load bundled libraries from ../lib.
+    set(CMAKE_BUILD_WITH_INSTALL_RPATH TRUE)
+    set(CMAKE_INSTALL_RPATH "$ORIGIN/../lib")
+endif()
 option(VAELITH_SANITIZE "Instrument Vaelith code with ASan and UBSan" OFF)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 include(cmake/Dependencies.cmake)

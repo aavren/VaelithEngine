@@ -1,0 +1,49 @@
+name: Release
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  linux:
+    name: Linux x86_64
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential cmake ninja-build pkg-config python3 curl ca-certificates \
+            librsvg2-bin \
+            libglfw3-dev libglm-dev libopenal-dev libsndfile1-dev zlib1g-dev libminizip-dev
+      - name: Configure and build
+        run: cmake -S . -B build-release -G Ninja -DCMAKE_BUILD_TYPE=Release
+      - name: Build
+        run: cmake --build build-release --parallel 2
+      - name: Non-graphical tests
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug
+          cmake --build build --parallel 2 --target completion_tests core_tests console_tests gameplay_tests
+          ctest --test-dir build --output-on-failure -R 'completion|core|console|gameplay'
+      - name: Package
+        run: python3 tools/package_linux.py --glm /usr/include/glm
+      - name: Publish prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="${GITHUB_REF_NAME}"
+          if [ "${GITHUB_EVENT_NAME}" = "workflow_dispatch" ]; then
+            tag=$(tr -d '[:space:]' < dist/VaelithEngine/VERSION)
+            tag="v${tag}"
+          fi
+          if gh release view "$tag" --json assets --jq '.assets[].name' | grep -q 'linux-x86_64.tar.gz'; then
+            echo "Release already has a tested tarball. Leaving those assets in place."
+            exit 0
+          fi
+          notes="packaging/RELEASE_NOTES.md"
+          gh release view "$tag" >/dev/null 2>&1 || \
+            gh release create "$tag" --prerelease --title "Vaelith Engine ${tag}" --notes-file "$notes"
+          gh release upload "$tag" dist/*.tar.gz dist/*.AppImage dist/SHA256SUMS install.sh uninstall.sh --clobber

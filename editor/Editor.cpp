@@ -356,6 +356,9 @@ bool Editor::frame(float dt,int frameIndex){
     if(!ImGui::IsAnyItemActive())
         ui::requestScale(prefs.scale,prefs.codeScale);
     if(frameIndex==1 && editing() && !options.codeFile.empty()) ImGui::SetWindowFocus("Code");
+    if(frameIndex==2 && !options.smoke && !options.hidden){
+        if(auto missing=developmentRequirements(); !missing.empty()) notify(missing);
+    }
     std::string modeTag=editing()?"EDIT":mode==Mode::Pause?"PAUSED":"PLAY";
     std::string title="["+modeTag+"] "+(doc.dirty()?"*":"")+doc.scene.name+"   /   "+project.name+"    |    Vaelith Editor";
     if(previousTitle!=title){
