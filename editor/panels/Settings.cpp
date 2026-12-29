@@ -257,9 +257,9 @@ void Editor::controls(){
         ImGui::TextWrapped("Ctrl-click a numeric value to type it. Ctrl-click or Shift-click entities in the hierarchy or scene view to multi-select, then duplicate or delete them together. Drag an entity onto another to parent it. Drop on the scene heading to unparent. F2 renames, Ctrl+D duplicates and Delete removes a subtree.");
         ImGui::TextWrapped("Animator Preview uses a temporary playhead with its own loop and speed controls and never edits the scene or undo history.");
         ImGui::SeparatorText("Assets");
-        ImGui::TextWrapped("Drop files or a model folder into the window to import. Drag assets to the viewport, hierarchy or a matching inspector field. Double-click a script or material to edit it.");
+        ImGui::TextWrapped("Drop files or a model folder into the window to import. Drag assets to the viewport, hierarchy or a matching inspector field. Double-click a script or material to edit it. Right-click a hierarchy item to create and attach a script.");
         ImGui::SeparatorText("Play");
-        ImGui::TextWrapped("F5 plays a copy. Click the Game view for input. Escape releases captured input or toggles pause. F6 pauses or resumes. Shift+F5 stops and restores the edit scene.");
+        ImGui::TextWrapped("F5 saves scripts, builds and plays a copy. Click the Game view for input. Escape releases captured input or toggles pause. F6 pauses or resumes. Shift+F5 stops and restores the edit scene.");
         ImGui::TextWrapped("Open Project > Multiplayer playtest to host or join another editor/runtime session while in Play mode.");
         ImGui::TextWrapped("Only run projects and scripts you trust.");
     }

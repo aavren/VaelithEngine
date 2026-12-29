@@ -2,6 +2,7 @@
 #include "editor/ui/Style.hpp"
 #include <misc/cpp/imgui_stdlib.h>
 #include <algorithm>
+#include <cstdlib>
 #include <utility>
 #include <stdexcept>
 
@@ -15,7 +16,9 @@ const char* title(FileTask task){
     case FileTask::SceneSaveAs:return "Save scene as";
     case FileTask::SceneCreate:return "Create scene";
     case FileTask::Import:return "Import asset";
-    case FileTask::Script:return "Create Lua script";
+    case FileTask::Script:return "Create C++ script";
+    case FileTask::LuaScript:return "Create Lua script";
+    case FileTask::AttachScript:return "Attach script";
     case FileTask::Material:return "Create material";
     case FileTask::Prefab:return "Save prefab";
     case FileTask::Folder:return "New folder";
@@ -26,7 +29,8 @@ fs::path extension(FileTask task){
     switch(task){
     case FileTask::ProjectOpen:return ".vaelith";
     case FileTask::SceneOpen:case FileTask::SceneSaveAs:case FileTask::SceneCreate:return ".scene";
-    case FileTask::Script:return ".lua";
+    case FileTask::Script:return ".cpp";
+    case FileTask::LuaScript:return ".lua";
     case FileTask::Material:return ".mat";
     case FileTask::Prefab:return ".prefab";
     default:return {};
@@ -38,6 +42,12 @@ bool restricted(FileTask task){
 void center(){
     ImGui::SetNextWindowPos(ImGui::GetMainViewport()->GetCenter(),ImGuiCond_Appearing,{.5f,.5f});
 }
+constexpr auto nativeTemplate=R"(#include <Vaelith.hpp>
+
+void Update() {
+    self.rotation.y += 45 * DeltaTime();
+}
+)";
 constexpr auto scriptTemplate=R"(-- This script runs once per entity. Its stable ID is available as self.
 function OnStart()
     log("Started " .. name(self))
@@ -59,6 +69,7 @@ void FileDialog::scan(const fs::path& path){
         if(file.filename().string().starts_with(".") || it->is_symlink(ec)) continue;
         if(!it->is_directory(ec)){
             if(task==FileTask::ProjectNew || task==FileTask::Folder) continue;
+            if(task==FileTask::AttachScript && file.extension()!=".cpp" && file.extension()!=".lua") continue;
             if(!extension(task).empty() && file.extension()!=extension(task)) continue;
         }
         contents.push_back(*it);
@@ -76,9 +87,9 @@ void Editor::choose(FileTask task){
     files={};files.task=task;files.open=true;
     fs::path base=browser.directory;
     if(task==FileTask::ProjectNew || task==FileTask::ProjectOpen)
-        base=project.file.parent_path().parent_path();
-    if(task==FileTask::ProjectNew)
-        base=fs::is_directory(resourceRoot()/"projects")?resourceRoot()/"projects":resourceRoot();
+        base=project.file.empty()?fs::current_path():project.file.parent_path().parent_path();
+    if(task==FileTask::ProjectNew || (task==FileTask::ProjectOpen && project.file.empty()))
+        base=getenv("HOME")?fs::path(getenv("HOME")):fs::current_path();
     if(task==FileTask::Import) base=project.file.parent_path();
     if(task==FileTask::SceneOpen) base=project.root();
     if(task==FileTask::SceneSaveAs){
@@ -89,7 +100,8 @@ void Editor::choose(FileTask task){
     if(task==FileTask::ProjectNew) files.name="My game";
     if(task==FileTask::Material) files.name="New material.mat";
     if(task==FileTask::Folder) files.name="New folder";
-    if(task==FileTask::Script) files.name="spin.lua";
+    if(task==FileTask::Script) files.name="Spin.cpp";
+    if(task==FileTask::LuaScript) files.name="spin.lua";
     if(task==FileTask::Prefab && doc.scene.find(doc.selection)) files.name=doc.scene.find(doc.selection)->name+".prefab";
     files.scan(base);
 }
@@ -109,6 +121,15 @@ void Editor::submitFile(){
     if(task==FileTask::ProjectNew) {openProject(Project::create(file,files.name).file);return;}
     if(task==FileTask::SceneOpen) {openScene(file);return;}
     if(task==FileTask::Import){import(file);return;}
+    if(task==FileTask::AttachScript){
+        auto* entity=doc.scene.find(files.attach);
+        if(!entity || !fs::is_regular_file(file) || (file.extension()!=".lua" && file.extension()!=".cpp"))
+            throw std::runtime_error("Choose a C++ or Lua script.");
+        entity->script=Script{file.lexically_relative(project.root()).generic_string()};
+        doc.changed("Attach script");
+        editAsset(file);
+        return;
+    }
     if(fs::exists(file) || fs::is_symlink(file))
         throw std::runtime_error("That name is already in use. Choose another to keep the existing file.");
     auto* entity=doc.scene.find(files.attach);
@@ -121,12 +142,17 @@ void Editor::submitFile(){
     if(task==FileTask::Material) saveMaterial(entity && entity->mesh ? entity->mesh->material:Material{},file);
     if(task==FileTask::Prefab) savePrefab(doc.scene,doc.selection,file);
     if(task==FileTask::Folder) fs::create_directory(file);
-    if(task==FileTask::Script){
-        writeText(file,scriptTemplate);
-        if(entity && entity->script){
-            entity->script->path=file.lexically_relative(project.root()).generic_string();
+    if(task==FileTask::Script || task==FileTask::LuaScript){
+        writeText(file,task==FileTask::Script?nativeTemplate:scriptTemplate);
+        if(entity){
+            entity->script=Script{file.lexically_relative(project.root()).generic_string()};
             doc.changed("Assign script");
         }
+    }
+    if(task==FileTask::Script) {
+        try { writeCompilationDatabase(project.root()); }
+        catch(const std::exception& e){warn(e.what());}
+        editAsset(file);
     }
     browser.directory=file.parent_path();
     browser.selected=file;
@@ -160,8 +186,10 @@ void Editor::fileDialog(){
     if(ui::tool(ui::Icon::Up,"Parent folder")) navigate(files.directory.parent_path());
     ImGui::EndDisabled();
     ImGui::SameLine();
-    if(ui::tool(ui::Icon::Folder,"Project assets")) navigate(project.root());
-    ImGui::SameLine();
+    if(!project.file.empty()){
+        if(ui::tool(ui::Icon::Folder,"Project assets")) navigate(project.root());
+        ImGui::SameLine();
+    }
     ImGui::SetNextItemWidth(-1);
     bool submit=false;
     if(ImGui::InputText("##directory",&files.location,ImGuiInputTextFlags_EnterReturnsTrue)){
@@ -187,7 +215,7 @@ void Editor::fileDialog(){
                 if(!folder || task==FileTask::Import) files.name=name;
                 if(ImGui::IsMouseDoubleClicked(0)) {
                     if(folder) enter=item.path();
-                    else if(task==FileTask::SceneOpen || task==FileTask::ProjectOpen || task==FileTask::Import)
+                    else if(task==FileTask::AttachScript || task==FileTask::SceneOpen || task==FileTask::ProjectOpen || task==FileTask::Import)
                         submit=true;
                 }
             }
@@ -198,7 +226,7 @@ void Editor::fileDialog(){
     ImGui::EndChild();
     if(!enter.empty()){
         navigate(enter);
-        if(task==FileTask::Import || task==FileTask::SceneOpen || task==FileTask::ProjectOpen)
+        if(task==FileTask::Import || task==FileTask::AttachScript || task==FileTask::SceneOpen || task==FileTask::ProjectOpen)
             files.name.clear();
     }
     if(ImGui::IsWindowAppearing()) ImGui::SetKeyboardFocusHere();

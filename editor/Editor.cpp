@@ -9,7 +9,11 @@
 namespace vae::editor {
 Editor::Editor(Window& appWindow,const Options& args,Preferences settings)
     :window(appWindow),options(args),prefs(std::move(settings)){
+    if(options.smoke && options.project.empty())
+        options.project=resourceRoot()/"examples/Showcase/Showcase.vaelith";
+    if(options.project.empty()) return;
     openProject(options.project);
+    if(!options.codeFile.empty()) editAsset(project.root()/options.codeFile);
     if(options.play && !options.smoke) play();
 }
 Editor::~Editor(){
@@ -41,6 +45,7 @@ void Editor::confirm(std::function<void()> action){
 }
 void Editor::requestQuit(){
     if(!editing()) stop();
+    if(code.dirty()) {panels.code=true;focusPanel="Code";report("Save or close modified scripts before quitting.");return;}
     if(asset.dirty) {
         report("Save or close the asset editor before quitting.");
         return;
@@ -48,12 +53,18 @@ void Editor::requestQuit(){
     confirm([this]{ shouldQuit=true; });
 }
 void Editor::openProject(const fs::path& file){
+    if(building()) throw std::runtime_error("Wait for the current build to finish.");
+    if(code.dirty() || asset.dirty) throw std::runtime_error("Save or close modified files before changing projects.");
     Project next=Project::open(file);
     auto text=readText(next.file);
     auto initial=loadScene(next.start());
     doc.open(std::move(initial),next.start());
     sound.reset();
     project=std::move(next);
+    code.reset(project.root());
+    try { writeCompilationDatabase(project.root()); }
+    catch(const std::exception& e){warn(e.what());}
+    asset={};
     projectText=std::move(text);
     netPort=project.network.port;
     netTickRate=project.network.tickRate;
@@ -110,6 +121,44 @@ void Editor::save(){
     });
 }
 void Editor::play(){
+    buildScripts(true);
+}
+void Editor::buildScripts(bool playAfter){
+    if(!editing() || building()) return;
+    code.saveAll();
+    const auto root=project.root();
+    playAfterBuild=playAfter;
+    if(options.smoke){
+        auto result=buildNative(root);
+        if(!result.success) throw std::runtime_error(result.output);
+        if(playAfter) startPlay();
+        return;
+    }
+    build=std::async(std::launch::async,[root]{
+        try { writeCompilationDatabase(root); }
+        catch(const std::exception& e){warn(e.what());}
+        return buildNative(root);
+    });
+}
+void Editor::finishBuild(){
+    if(!building() || build.wait_for(std::chrono::seconds(0))!=std::future_status::ready) return;
+    auto result=build.get();
+    code.buildOutput(result.output);
+    if(!result.success){
+        panels.problems=true;
+        focusPanel="Problems";
+        error(result.output);
+        notify("Build failed");
+        return;
+    }
+    if(!result.output.empty()) warn(result.output);
+    auto summary="Built "+std::to_string(result.compiled)+" scripts, reused "+std::to_string(result.cached);
+    info(summary);
+    notify(summary);
+    if(playAfterBuild && !code.dirty()) startPlay();
+    else if(playAfterBuild) notify("Scripts changed during build. Press F5 to rebuild.");
+}
+void Editor::startPlay(){
     if(!editing()) return;
     doc.commit();
     previewAnimation=false;
@@ -123,7 +172,7 @@ void Editor::play(){
     try {
         simulation.setFixedRate(project.physics.tickRate);
         simulation.setInputActions(project.inputActions);
-        simulation.start(*playing,project.root());
+        simulation.start(*playing,project.root(),true);
         simulation.volumes(prefs.master,prefs.music,prefs.effects);
         mode=Mode::Play;
         focusGame=true;
@@ -237,7 +286,7 @@ void Editor::updateSimulation(){
         simulation.stop();
         playing=std::move(destination);
         playSelection=0;
-        simulation.start(*playing,project.root());
+        simulation.start(*playing,project.root(),true);
         simulation.volumes(prefs.master,prefs.music,prefs.effects);
         if(mode==Mode::Pause) simulation.pause(true);
     }
@@ -250,6 +299,12 @@ bool Editor::frame(float dt,int frameIndex){
         glfwSetWindowShouldClose(window.handle(),GLFW_FALSE);
         requestQuit();
     }
+    if(project.file.empty()){
+        projectManager();
+        dialogs();
+        return shouldQuit;
+    }
+    attempt([this]{finishBuild();});
     if(std::exchange(reload,false)) attempt([this]{thumbnails.clear();renderer.reload();});
     for(const auto& item:window.takeDrops()){
         if(editing()) attempt([&]{import(item);});
@@ -261,6 +316,7 @@ bool Editor::frame(float dt,int frameIndex){
     profile.sceneActive=profile.gameActive=false;
     shortcuts();
     layout();
+    if(project.file.empty()) return shouldQuit;
     if(std::exchange(assetRootChanged,false)){thumbnails.clear();renderer.setAssets(project.root());}
     // Open the requested tab before drawing its contents, even if it was closed.
     if(focusPanel){ImGui::SetWindowFocus(focusPanel);focusPanel=nullptr;}
@@ -273,6 +329,8 @@ bool Editor::frame(float dt,int frameIndex){
     if(panels.hierarchy) hierarchyPanel();
     if(panels.inspector) inspectorPanel();
     if(panels.assets) assetsPanel();
+    if(panels.problems) code.problems(panels.problems);
+    if(panels.code) code.panel(panels.code);
     if(panels.console) consolePanel();
     if(panels.profiler) profilerPanel();
     if(panels.settings) projectSettings();
@@ -284,7 +342,7 @@ bool Editor::frame(float dt,int frameIndex){
     dialogs();
     if(editing() && !ImGui::IsAnyItemActive() && !ImGui::IsMouseDown(0) && !ImGuizmo::IsUsing())
         doc.commit();
-    if(frameIndex==1 && editing() && focusScene) ImGui::SetWindowFocus("Scene");
+    if(frameIndex==1 && editing() && !options.codeFile.empty()) ImGui::SetWindowFocus("Code");
     std::string modeTag=editing()?"EDIT":mode==Mode::Pause?"PAUSED":"PLAY";
     std::string title="["+modeTag+"] "+(doc.dirty()?"*":"")+doc.scene.name+"   /   "+project.name+"    |    Vaelith Editor";
     if(previousTitle!=title){

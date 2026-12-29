@@ -10,3 +10,7 @@ Added include/Vaelith.hpp, per-attachment Linux modules, compiler caching and a 
 ## Examples and export
 
 Sandbox, TwoD, Showcase and GameplayDemo now use native scripts. Added horizontal movement preserving vertical velocity. Debug CTest passed 12/12, including the two-stage GameplayDemo, Sandbox interaction, TwoD star collection and Linux export with staged C++ modules. Lua sources remain available for compatibility.
+
+## Editor and IDE
+
+Added a project manager, compact graphite workspace, hierarchy script actions, native templates, docked Code and Problems panels, clangd, asynchronous F5 and desktop integration. Verified project creation, attaching Spin.cpp, play and stop using queued ImGui input in the running editor. Verified signature help and key suggestions, accepting with Tab, saving, compiling and cache reuse. Debug, Release and ASan/UBSan each passed all 12 CTest entries. Desktop entry validation passed and GIO recognized .vaelith files.

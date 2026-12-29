@@ -19,7 +19,7 @@ Kind kind(const fs::path& file){
     if(ext==".obj"||ext==".gltf"||ext==".glb") return Kind::Model;
     if(ext==".jpg"||ext==".jpeg"||ext==".png") return Kind::Image;
     if(ext==".wav"||ext==".ogg"||ext==".flac"||ext==".aiff"||ext==".mp3") return Kind::Audio;
-    if(ext==".lua") return Kind::Script;
+    if(ext==".lua" || ext==".cpp" || ext==".hpp" || ext==".h") return Kind::Script;
     if(ext==".mat"||ext==".material") return Kind::Material;
     if(ext==".scene") return Kind::Scene;
     if(ext==".prefab") return Kind::Prefab;
@@ -34,7 +34,7 @@ Badge badge(Kind category){
     case Kind::Model:return {Icon::Cube,ui::purple,"3D model"};
     case Kind::Image:return {Icon::Sprite,ui::green,"Image"};
     case Kind::Audio:return {Icon::Audio,ui::cyan,"Audio"};
-    case Kind::Script:return {Icon::Script,ui::blue,"Lua script"};
+    case Kind::Script:return {Icon::Script,ui::blue,"Script"};
     case Kind::Material:return {Icon::Material,ui::purple,"Material"};
     case Kind::Scene:return {Icon::Scene,ui::purple,"Scene"};
     case Kind::Prefab:return {Icon::Layers,ui::blue,"Prefab"};
@@ -109,7 +109,7 @@ void Browser::scan(const fs::path& root){
     if(safe.empty() || !fs::is_directory(directory,ec)) directory=root;
     entries.clear();
     for(fs::directory_iterator it(directory,ec),end;!ec && it!=end;it.increment(ec)){
-        if(it->path().filename().string().starts_with(".") || it->is_symlink(ec)) continue;
+        if(it->path().filename()=="compile_commands.json" || it->path().filename().string().starts_with(".") || it->is_symlink(ec)) continue;
         if(!it->is_directory(ec) && !it->is_regular_file(ec)) continue;
         entries.push_back(*it);
     }
@@ -197,7 +197,7 @@ void Editor::useAsset(const fs::path& file,Id target,std::optional<glm::vec3> po
             if(!entity->audio) entity->audio.emplace();
             entity->audio->clip=path;
         }
-        if(category==Kind::Script) entity->script=Script{path};
+        if(category==Kind::Script && (file.extension()==".cpp" || file.extension()==".lua")) entity->script=Script{path};
         select(entity->id);
     }
     doc.changed("Add asset");
@@ -338,7 +338,8 @@ void Editor::assetsPanel(){
     if(ImGui::BeginPopup("Asset types")){
         if(ImGui::MenuItem("Folder...")) choose(FileTask::Folder);
         if(ImGui::MenuItem("Material...")) choose(FileTask::Material);
-        if(ImGui::MenuItem("Lua script...")) choose(FileTask::Script);
+        if(ImGui::MenuItem("C++ script...")) choose(FileTask::Script);
+        if(ImGui::MenuItem("Lua script...")) choose(FileTask::LuaScript);
         if(ImGui::MenuItem("Scene...")) choose(FileTask::SceneCreate);
         if(ImGui::MenuItem("Prefab from selected...",nullptr,false,selection()!=0)) choose(FileTask::Prefab);
         ImGui::EndPopup();
@@ -402,6 +403,13 @@ void Editor::editAsset(const fs::path& file){
     auto category=kind(file);
     if(safe.empty() || (category!=Kind::Script && category!=Kind::Material))
         throw std::runtime_error("Choose a project script or material.");
+    if(category==Kind::Script && safe.extension()!=".lua"){
+        code.open(safe);
+        panels.code=true;
+        focusPanel="Code";
+        focusScene=false;
+        return;
+    }
     AssetEditor next;
     next.file=safe;
     next.source=readText(safe);

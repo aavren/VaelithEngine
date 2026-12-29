@@ -6,6 +6,9 @@
 #include "engine/game/Simulation.hpp"
 #include "engine/audio/Audio.hpp"
 #include "engine/terrain/Terrain.hpp"
+#include "editor/code/Code.hpp"
+#include "engine/scripting/Native.hpp"
+#include <future>
 #include <imgui.h>
 #include <functional>
 #include <unordered_set>
@@ -14,7 +17,7 @@ namespace vae::editor {
 enum class Mode { Edit, Play, Pause };
 enum class Tool { Select, Translate, Rotate, Scale };
 enum class FileTask { None, ProjectOpen, ProjectNew, SceneOpen, SceneSaveAs, Import, Material, Script,
-                      SceneCreate, Prefab, Folder };
+                      SceneCreate, Prefab, Folder, AttachScript, LuaScript };
 struct Preferences {
     float speed=6, sensitivity=0.15f,scale=1;
     float moveSnap=.5f,rotateSnap=15,scaleSnap=.1f;
@@ -74,8 +77,9 @@ struct TerrainEditor {
     std::string importSource, importName="terrain_heightmap.png", exportName="terrain_export.png";
 };
 struct PanelFlags {
-    bool hierarchy=true,inspector=true,assets=true,console=true,profiler=true,scene=true,game=true;
+    bool hierarchy=true,inspector=true,assets=true,console=true,profiler=false,scene=true,game=true;
     bool graphics=false,settings=false,preferences=false,help=false,multiplayer=false,terrain=false;
+    bool code=true, problems=true;
 };
 class Editor {
 public:
@@ -153,7 +157,15 @@ private:
     void resetScene();
     void save();
     void requestQuit();
+    Code code;
+    std::future<ScriptBuild> build;
+    bool playAfterBuild=false;
+    bool building() const { return build.valid(); }
+    void buildScripts(bool playAfter);
+    void finishBuild();
     void play();
+    void startPlay();
+    void projectManager();
     void pause();
     void stop();
     void captureGame(bool enabled);

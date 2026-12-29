@@ -4,18 +4,22 @@
 #include <string_view>
 
 namespace vae::editor::ui {
-inline constexpr ImU32 purple = IM_COL32(178,150,255,255);
-inline constexpr ImU32 green = IM_COL32(114,216,169,255);
-inline constexpr ImU32 orange = IM_COL32(242,189,111,255);
-inline constexpr ImU32 red = IM_COL32(252,128,141,255);
-inline constexpr ImU32 blue = IM_COL32(120,186,255,255);
-inline constexpr ImU32 cyan = IM_COL32(104,211,214,255);
-inline constexpr ImU32 text = IM_COL32(225,226,235,255);
-inline constexpr ImU32 muted = IM_COL32(151,154,172,255);
-inline constexpr ImU32 rule = IM_COL32(57,58,71,255);
-inline constexpr ImU32 panel = IM_COL32(32,33,42,255);
-inline constexpr ImU32 base = IM_COL32(24,25,32,255);
-inline constexpr ImU32 selection = IM_COL32(73,57,116,255);
+inline constexpr ImU32 accent = IM_COL32(111,171,174,255);
+inline constexpr ImU32 purple = accent;
+inline constexpr ImU32 green = IM_COL32(128,179,149,255);
+inline constexpr ImU32 orange = IM_COL32(205,167,119,255);
+inline constexpr ImU32 red = IM_COL32(225,126,126,255);
+inline constexpr ImU32 blue = IM_COL32(133,164,189,255);
+inline constexpr ImU32 cyan = accent;
+inline constexpr ImU32 text = IM_COL32(198,206,208,255);
+inline constexpr ImU32 muted = IM_COL32(143,155,158,255);
+inline constexpr ImU32 rule = IM_COL32(48,56,59,255);
+inline constexpr ImU32 panel = IM_COL32(25,29,32,255);
+inline constexpr ImU32 base = IM_COL32(16,18,20,255);
+inline constexpr ImU32 control = IM_COL32(37,43,46,255);
+inline constexpr ImU32 hover = IM_COL32(53,63,66,255);
+inline constexpr ImU32 selection = IM_COL32(53,102,107,255);
+inline constexpr ImU32 selectionHover = IM_COL32(66,119,123,255);
 extern ImFont* heading;
 extern ImFont* mono;
 void applyStyle(float scale = 1.0f);

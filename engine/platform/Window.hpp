@@ -3,7 +3,7 @@
 struct GLFWwindow;
 namespace vae {
 struct Options {
-    fs::path project, screenshot, scriptPackage;
+    fs::path project, screenshot, scriptPackage, codeFile;
     std::string client;
     int frames = 0, width = 0, height = 0, port = 27200, tickRate = 30;
     bool hidden = false, play = false, smoke = false, noVsync = false, console = false, profiler = false,

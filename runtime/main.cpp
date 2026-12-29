@@ -87,7 +87,7 @@ struct Measurements {
         std::cout << std::fixed << std::setprecision(3) << "Runtime " << size.x << "x" << size.y << " | "
                   << frames << " measured frames | " << frames / seconds << " FPS | "
                   << 1000 * seconds / frames << " ms/frame | CPU " << cpu / frames << " ms | physics "
-                  << physics / frames << " ms | Lua " << scripts / frames << " ms";
+                  << physics / frames << " ms | Scripts " << scripts / frames << " ms";
         if (gpuSamples)
             std::cout << " | GPU scene " << gpu / gpuSamples << " ms";
         std::cout << " | scene draws " << double(draws) / frames << " | triangles "
@@ -134,6 +134,10 @@ bool containsNoCase(const std::string& text, const std::string& needle) {
 }
 
 int run(Options options) {
+    if (options.project.empty()) {
+        auto packaged = resourceRoot() / "game.vaelith";
+        options.project = fs::exists(packaged) ? packaged : resourceRoot() / "examples/Showcase/Showcase.vaelith";
+    }
     auto project = Project::open(options.project);
     if (!options.scriptPackage.empty()) {
         auto result = buildNative(project.root(), options.scriptPackage);
@@ -142,7 +146,7 @@ int run(Options options) {
         return result.success ? 0 : 1;
     }
     auto scene = loadScene(project.start());
-    Window window(project.name, options.width ? options.width : project.width,
+    Window window(project.name + " | Vaelith", options.width ? options.width : project.width,
                   options.height ? options.height : project.height, options.hidden,
                   project.vsync && !options.noVsync);
     Renderer renderer;
@@ -251,7 +255,7 @@ int run(Options options) {
         const double fps = metrics.emaFrame > 0 ? 1000.0 / metrics.emaFrame : 0;
         result.push_back(std::format("Performance   {:.0f} FPS   {:.2f} ms", fps, metrics.emaFrame));
         result.push_back(std::format("CPU {:.2f} ms   GPU scene {:.2f} ms", metrics.emaCpu, metrics.emaGpu));
-        result.push_back(std::format("Physics {:.3f} ms   Lua {:.3f} ms", metrics.emaPhysics, metrics.emaScripts));
+        result.push_back(std::format("Physics {:.3f} ms   Scripts {:.3f} ms", metrics.emaPhysics, metrics.emaScripts));
         result.push_back(std::format("Draws {}   Triangles {}", metrics.lastRender.draws,
                                      metrics.lastRender.triangles));
         result.push_back(std::format("Culled {}   Assets {}   Entities {}", metrics.lastRender.culled,

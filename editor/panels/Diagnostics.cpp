@@ -294,7 +294,7 @@ void Editor::profilerPanel(){
         if(!editing()){
             auto stats=simulation.stats();
             row("Physics",std::format("{:.3f} ms",stats.physicsMs));
-            row("Lua",std::format("{:.3f} ms",stats.scriptMs));
+            row("Scripts",std::format("{:.3f} ms",stats.scriptMs));
             row("Network",std::format("{:.3f} ms",stats.networkMs));
             row("Audio",std::format("{:.3f} ms",stats.audioMs));
             row("Particles",std::format("{}  /  {:.3f} ms",simulation.particles().size(),stats.particlesMs));
@@ -318,7 +318,7 @@ void Editor::profilerPanel(){
         row("Sprites / tilemaps",std::format("{} / {}",sprites,tilemaps));
         row("Cameras / lights",std::format("{} / {}",cameras,lights));
         row("Rigidbodies / colliders",std::format("{} / {}",bodies,colliders));
-        row("Lua scripts",std::to_string(scripts));
+        row("Scripts",std::to_string(scripts));
         row("Animators",std::to_string(animators));
         row("Emitters / UI",std::format("{} / {}",emitters,uiWidgets));
         row("Terrain",std::to_string(terrains));

@@ -269,6 +269,15 @@ void Editor::hierarchyPanel(){
                 if(doc.scene.reparent(id,0)) doc.changed("Unparent");
                 else notify("Cannot remove parent without shear");
             };
+            if(ImGui::BeginMenu("Add component")){
+                inspector.filter.clear();
+                addComponent(entity);
+                ImGui::EndMenu();
+            }
+            if(ImGui::MenuItem("Create and attach C++ script...")) {choose(FileTask::Script);files.attach=id;}
+            if(ImGui::MenuItem("Attach existing script...")) {choose(FileTask::AttachScript);files.attach=id;}
+            if(entity.script && !entity.script->path.empty() && ImGui::MenuItem("Open script"))
+                attempt([&]{editAsset(assetPath(project.root(),entity.script->path));});
             if(ImGui::MenuItem("Save as prefab...")) choose(FileTask::Prefab);
             ImGui::Separator();
             if(ImGui::MenuItem("Delete subtree","Delete")) pending=[this]{removeSelected();};

@@ -251,10 +251,11 @@ void Editor::inspect(Entity& entity){
         if(section("Audio listener",Icon::Audio,&keep)) ImGui::TextWrapped("Uses this entity's world pose.");
         if(!keep){entity.listener=false;f.changed=true;}
     }
-    component("Lua script",Icon::Script,entity.script,[&](Script& s){
+    component("Script",Icon::Script,entity.script,[&](Script& s){
         f.path("Source",s.path);
         if(!s.path.empty() && ImGui::Button("Edit script")) attempt([&]{editAsset(assetPath(root,s.path));});
-        if(s.path.empty() && ImGui::Button("New script...")) {choose(FileTask::Script);files.attach=entity.id;}
+        if(ImGui::Button("New C++ script...")) {choose(FileTask::Script);files.attach=entity.id;}
+        if(ImGui::Button("Attach existing...")) {choose(FileTask::AttachScript);files.attach=entity.id;}
     });
     component("Particle emitter",Icon::Particle,entity.emitter,[&](ParticleEmitter& e){
         f.choice("Shape",e.shape,"Point\0Box\0Sphere\0");
@@ -418,7 +419,7 @@ void Editor::addComponent(Entity& entity){
             doc.changed("Add audio listener");
         }
     }
-    option("Lua script",entity.script);option("Particle emitter",entity.emitter);option("Animator",entity.animator);
+    option("Script",entity.script);option("Particle emitter",entity.emitter);option("Animator",entity.animator);
     option("Network identity",entity.network);
     option("Terrain",entity.terrain);option("Game UI",entity.ui);
     if(!found) ui::caption("No matching components");

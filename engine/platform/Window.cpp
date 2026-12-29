@@ -4,6 +4,7 @@
 #include <charconv>
 #include <glad/gl.h>
 #include <iostream>
+#include <stb_image.h>
 #include <stb_image_write.h>
 #include <stdexcept>
 #include <utility>
@@ -41,6 +42,8 @@ Options parseOptions(int argc, char** argv) {
             opts.height = number(next(), 8192);
         else if (arg == "--screenshot")
             opts.screenshot = next();
+        else if (arg == "--code")
+            opts.codeFile = next();
         else if (arg == "--build-scripts")
             opts.scriptPackage = next();
         else if (arg == "--hidden")
@@ -82,11 +85,7 @@ Options parseOptions(int argc, char** argv) {
         else
             throw std::runtime_error("Unknown argument " + arg + ". Try --help.");
     }
-    if (opts.project.empty()) {
-        auto packaged = resourceRoot() / "game.vaelith";
-        opts.project =
-            fs::exists(packaged) ? packaged : resourceRoot() / "examples/Showcase/Showcase.vaelith";
-    }
+
     return opts;
 }
 Window::Window(std::string title, int width, int height, bool hidden, bool vsync) {
@@ -104,6 +103,15 @@ Window::Window(std::string title, int width, int height, bool hidden, bool vsync
         window = glfwCreateWindow(width, height, title.c_str(), nullptr, nullptr);
         if (!window)
             throw std::runtime_error("Cannot create an OpenGL 4.6 Core window. Check GPU support and log.");
+        if (glfwGetPlatform() == GLFW_PLATFORM_X11) {
+            GLFWimage icon{};
+            auto file = resourceRoot() / "docs/vaelith.png";
+            icon.pixels = stbi_load(file.c_str(), &icon.width, &icon.height, nullptr, 4);
+            if (icon.pixels) {
+                glfwSetWindowIcon(window, 1, &icon);
+                stbi_image_free(icon.pixels);
+            }
+        }
         glfwMakeContextCurrent(window);
         if (!gladLoadGL(glfwGetProcAddress) || !GLAD_GL_VERSION_4_6)
             throw std::runtime_error("OpenGL 4.6 function loading failed");

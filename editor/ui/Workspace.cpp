@@ -14,17 +14,19 @@ void defaultLayout(ImGuiID id,ImVec2 size){
     ImGui::DockBuilderAddNode(id,ImGuiDockNodeFlags_DockSpace);
     ImGui::DockBuilderSetNodeSize(id,size);
     ImGuiID main=id,right,left,bottom;
-    auto inspector=std::clamp(size.x*.232f,280.f,410.f);
-    auto hierarchy=std::clamp(size.x*.175f,198.f,310.f);
+    auto inspector=std::clamp(size.x*.215f,264.f,376.f);
+    auto hierarchy=std::clamp(size.x*.16f,184.f,272.f);
     ImGui::DockBuilderSplitNode(main,ImGuiDir_Right,std::min(inspector/size.x,.34f),&right,&main);
-    ImGui::DockBuilderSplitNode(main,ImGuiDir_Down,std::clamp(244.f/size.y,.22f,.33f),&bottom,&main);
+    ImGui::DockBuilderSplitNode(main,ImGuiDir_Down,std::clamp(210.f/size.y,.215f,.32f),&bottom,&main);
     ImGui::DockBuilderSplitNode(main,ImGuiDir_Left,std::min(hierarchy/std::max(size.x-inspector,1.f),.35f),&left,&main);
     ImGui::DockBuilderDockWindow("Hierarchy",left);
     ImGui::DockBuilderDockWindow("Scene",main);
     ImGui::DockBuilderDockWindow("Game",main);
+    ImGui::DockBuilderDockWindow("Code",main);
     ImGui::DockBuilderDockWindow("Inspector",right);
     ImGui::DockBuilderDockWindow("Assets",bottom);
     ImGui::DockBuilderDockWindow("Console",bottom);
+    ImGui::DockBuilderDockWindow("Problems",bottom);
     ImGui::DockBuilderDockWindow("Profiler",bottom);
     ImGui::DockBuilderFinish(id);
 }
@@ -42,6 +44,16 @@ void Editor::layout(){
             if(editing()) focusScene=true;else focusGame=true;
         }
         resetLayout=false;
+    } else if(ImGui::GetFrameCount()==1){
+        // Add the new tabs to existing layouts without moving the user's panels.
+        auto dockBeside=[](const char* name,const char* sibling){
+            if(ImGui::FindWindowSettingsByID(ImHashStr(name))) return;
+            auto* previous=ImGui::FindWindowSettingsByID(ImHashStr(sibling));
+            if(previous && previous->DockId && ImGui::DockBuilderGetNode(previous->DockId))
+                ImGui::DockBuilderDockWindow(name,previous->DockId);
+        };
+        dockBeside("Code","Scene");
+        dockBeside("Problems","Assets");
     }
     ImGui::DockSpaceOverViewport(id,viewport);
 }
@@ -54,25 +66,43 @@ void Editor::panelsMenu(){
     };
     panel("Scene",panels.scene);
     panel("Game",panels.game);
+    panel("Code",panels.code);
     panel("Hierarchy",panels.hierarchy);
     panel("Inspector",panels.inspector);
     panel("Assets",panels.assets);
     panel("Console",panels.console);
+    panel("Problems",panels.problems);
     panel("Profiler",panels.profiler);
     panel("Terrain",panels.terrain);
     ImGui::Separator();
     if(ImGui::MenuItem("Reset layout")) resetLayout=true;
 }
 void Editor::menuBar(){
-    ImGui::PushStyleVar(ImGuiStyleVar_FramePadding,{8,6});
+    ImGui::PushStyleVar(ImGuiStyleVar_FramePadding,{7,4});
     if(ImGui::BeginMainMenuBar()){
-        ui::icon(Icon::Mark,ui::purple,21);
+        ui::icon(Icon::Mark,ui::accent,18);
         ImGui::PushFont(ui::heading);
         ImGui::TextUnformatted("Vaelith");
         ImGui::PopFont();
         ImGui::Dummy({8,0});
         if(ImGui::BeginMenu("File")){
             ImGui::BeginDisabled(!editing());
+            if(ImGui::MenuItem("Project manager")){
+                confirm([this]{
+                    if(building() || code.dirty() || asset.dirty)
+                        throw std::runtime_error("Finish the build and save open files before switching projects.");
+                    code.reset({});
+                    asset={};
+                    project={};
+                    doc={};
+                    browser={};
+                    thumbnails.clear();
+                    sound.reset();
+                    previewAnimation=false;
+                    panels={};
+                    focusPanel=nullptr;
+                });
+            }
             if(ImGui::MenuItem("New project...","Ctrl+Shift+N")) confirm([this]{choose(FileTask::ProjectNew);});
             if(ImGui::MenuItem("Open project...","Ctrl+Shift+O")) confirm([this]{choose(FileTask::ProjectOpen);});
             if(ImGui::BeginMenu("Recent projects",!prefs.recent.empty())){
@@ -85,7 +115,7 @@ void Editor::menuBar(){
                 ImGui::EndMenu();
             }
             if(ImGui::BeginMenu("Examples")){
-                for(auto name:{"Showcase","Sandbox","TwoD"}){
+                for(auto name:{"Showcase","Sandbox","TwoD","GameplayDemo","Multiplayer"}){
                     fs::path file=resourceRoot()/"examples"/name/(std::string(name)+".vaelith");
                     if(fs::is_regular_file(file) && ImGui::MenuItem(name))
                         confirm([this,file]{openProject(file);});
@@ -142,7 +172,9 @@ void Editor::menuBar(){
             if(ImGui::MenuItem("Project settings...",nullptr,false,editing())) {draft=project;panels.settings=true;}
             if(ImGui::MenuItem("Graphics settings...")) panels.graphics=true;
             ImGui::Separator();
-            if(ImGui::MenuItem("Play","F5",false,editing())) attempt([this]{play();});
+            if(ImGui::MenuItem("Build scripts",nullptr,false,editing() && !building()))
+                attempt([this]{buildScripts(false);});
+            if(ImGui::MenuItem("Play","F5",false,editing() && !building())) attempt([this]{play();});
             if(ImGui::MenuItem(mode==Mode::Pause?"Resume":"Pause","F6",false,!editing())) pause();
             if(ImGui::MenuItem("Stop","Shift+F5",false,!editing())) stop();
             ImGui::Separator();
@@ -166,31 +198,38 @@ void Editor::menuBar(){
     ImGui::PopStyleVar();
 }
 void Editor::toolbar(){
-    float h=std::max(28.f,ImGui::GetFrameHeight());
-    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding,{9,6});
+    float h=std::max(25.f,ImGui::GetFrameHeight());
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding,{8,4});
     ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize,0);
     ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing,{3,3});
-    if(ImGui::BeginViewportSideBar("##editor tools",nullptr,ImGuiDir_Up,h+12,strip)){
+    if(ImGui::BeginViewportSideBar("##editor tools",nullptr,ImGuiDir_Up,h+8,strip)){
         auto same=[](){ImGui::SameLine();};
         auto divider=[&](){same();ui::separator();same();};
         float width=ImGui::GetWindowWidth();
+        const float playWidth=ImGui::CalcTextSize("Play").x+h+12;
+        const float buildWidth=ImGui::CalcTextSize("Build").x+18;
+        const float center=(width-(playWidth+2*h+buildWidth+9))*.5f;
         ImGui::BeginDisabled(!editing());
-        ImGui::BeginDisabled(!doc.canUndo());
-        if(ui::tool(Icon::Undo,"Undo   Ctrl+Z",false,ui::text,h)) doc.undo();
-        ImGui::EndDisabled();
-        same();
-        ImGui::BeginDisabled(!doc.canRedo());
-        if(ui::tool(Icon::Redo,"Redo   Ctrl+Y",false,ui::text,h)) doc.redo();
-        ImGui::EndDisabled();
-        divider();
+        if(center>8*h+60){
+            ImGui::BeginDisabled(!doc.canUndo());
+            if(ui::tool(Icon::Undo,"Undo   Ctrl+Z",false,ui::text,h)) doc.undo();
+            ImGui::EndDisabled();
+            same();
+            ImGui::BeginDisabled(!doc.canRedo());
+            if(ui::tool(Icon::Redo,"Redo   Ctrl+Y",false,ui::text,h)) doc.redo();
+            ImGui::EndDisabled();
+            divider();
+        }
         auto button=[&](Tool action,Icon icon,const char* label){
             if(ui::tool(icon,label,tool==action,ui::text,h)) tool=action;
         };
-        button(Tool::Select,Icon::Cursor,"Select   Q");same();
-        button(Tool::Translate,Icon::Move,"Move   W");same();
-        button(Tool::Rotate,Icon::Rotate,"Rotate   E");same();
-        button(Tool::Scale,Icon::Scale,"Scale   R");
-        if(width>740){
+        if(center>4*h+24){
+            button(Tool::Select,Icon::Cursor,"Select   Q");same();
+            button(Tool::Translate,Icon::Move,"Move   W");same();
+            button(Tool::Rotate,Icon::Rotate,"Rotate   E");same();
+            button(Tool::Scale,Icon::Scale,"Scale   R");
+        }
+        if(center>8*h+115){
             divider();
             if(ImGui::Button(prefs.local?"Local":"World",{62,h})) prefs.local=!prefs.local;
             ui::hint("Switch local and world axes   L");
@@ -206,26 +245,32 @@ void Editor::toolbar(){
             }
         }
         ImGui::EndDisabled();
-        float playWidth=editing()?92.f:138.f;
-        ImGui::SameLine(std::max(ImGui::GetCursorPosX()+8,(width-playWidth)*.5f));
-        auto location=ImGui::GetCursorScreenPos();
-        if(editing()){
-            if(ui::primary("    Play",{playWidth,h})) attempt([this]{play();});
-            ui::draw(Icon::Play,{location.x+21,location.y+h*.5f},14);
-            ui::hint("Play a copy of the scene   F5");
-        } else {
-            if(ui::primary(mode==Mode::Pause?"    Resume":"    Pause",{99,h})) pause();
-            ui::draw(mode==Mode::Pause?Icon::Play:Icon::Pause,{location.x+16,location.y+h*.5f},14);
-            ui::hint("Pause or resume   F6");
-            same();
-            if(ui::tool(Icon::Stop,"Stop and restore the edit scene   Shift+F5",false,ui::red,h)) stop();
-        }
-        if(width>650){
+        if(center>4*h+24) ImGui::SameLine(center);
+        else ImGui::SetCursorPosX(std::max(8.f,center));
+        ImGui::BeginDisabled(!editing() || building());
+        if(ui::primary("    Play",{playWidth,h})) attempt([this]{play();});
+        auto location=ImGui::GetItemRectMin();
+        ui::draw(Icon::Play,{location.x+14,location.y+h*.5f},13,editing() && !building()?ui::text:ui::muted);
+        ui::hint("Build and play a copy of the scene   F5");
+        ImGui::EndDisabled();
+        same();
+        ImGui::BeginDisabled(editing());
+        if(ui::tool(mode==Mode::Pause?Icon::Play:Icon::Pause,
+                    mode==Mode::Pause?"Resume   F6":"Pause   F6",mode==Mode::Pause,ui::text,h)) pause();
+        same();
+        if(ui::tool(Icon::Stop,"Stop and restore the edit scene   Shift+F5",false,ui::red,h)) stop();
+        ImGui::EndDisabled();
+        same();
+        ImGui::BeginDisabled(!editing() || building());
+        if(ImGui::Button("Build",{buildWidth,h})) attempt([this]{buildScripts(false);});
+        ui::hint("Build C++ scripts");
+        ImGui::EndDisabled();
+        if(center>2*h+90){
             auto label=scene().name+(doc.dirty()?" *":"");
-            float labelWidth=std::clamp(ImGui::CalcTextSize(label.c_str()).x,20.f,std::min(260.f,width*.25f));
+            float labelWidth=std::clamp(ImGui::CalcTextSize(label.c_str()).x,20.f,std::min(260.f,center-2*h-68));
             ImGui::SameLine(width-(h*2+labelWidth+51));
             auto p=ImGui::GetCursorScreenPos();
-            ui::draw(Icon::Scene,{p.x+9,p.y+h*.5f},17,ui::purple);
+            ui::draw(Icon::Scene,{p.x+9,p.y+h*.5f},17,ui::muted);
             ui::elide(label,{p.x+24,p.y+(h-ImGui::GetTextLineHeight())*.5f},labelWidth);
             ImGui::Dummy({labelWidth+30,h});
             same();
@@ -247,16 +292,16 @@ void Editor::statusBar(){
     if(ImGui::BeginViewportSideBar("##editor status",nullptr,ImGuiDir_Down,ImGui::GetTextLineHeight()+8,strip)){
         auto p=ImGui::GetCursorScreenPos();
         ImGui::GetWindowDrawList()->AddCircleFilled({p.x+4,p.y+ImGui::GetTextLineHeight()*.5f},3.5f,
-            editing()?ui::purple:mode==Mode::Pause?ui::orange:ui::green);
+            building()?ui::accent:editing()?ui::muted:mode==Mode::Pause?ui::orange:ui::green);
         ImGui::SetCursorPosX(26);
-        ImGui::TextUnformatted(editing()?"Edit mode":mode==Mode::Pause?"Paused":"Playing");
+        ImGui::TextUnformatted(building()?"Building":editing()?"Edit mode":mode==Mode::Pause?"Paused":"Playing");
         ImGui::SameLine(120);
         float width=ImGui::GetWindowWidth();
         auto detail=std::format("{} entities     |     {:.0f} FPS     {:.2f} ms",scene().entities.size(),
             ImGui::GetIO().Framerate,1000.f/std::max(1.f,ImGui::GetIO().Framerate));
         float start=width-ImGui::CalcTextSize(detail.c_str()).x-15;
         if(start>145){
-            const char* message=capture?"Esc releases mouse":!editing()?"F6 pause or resume     Shift+F5 stop":
+            const char* message=building()?"Compiling C++ scripts":capture?"Esc releases mouse":!editing()?"F6 pause or resume     Shift+F5 stop":
                 look?"W A S D fly     Q E vertical     Shift accelerate":
                 ImGui::GetTime()-messageTime<3 ? notice.c_str() :
                 "RMB fly     MMB pan     F frame selection";
@@ -272,14 +317,14 @@ void Editor::statusBar(){
 void Editor::shortcuts(){
     auto& io=ImGui::GetIO();
     auto pressed=[](ImGuiKey key){return ImGui::IsKeyPressed(key,false);};
-    if(ImGui::IsPopupOpen(nullptr,ImGuiPopupFlags_AnyPopupId|ImGuiPopupFlags_AnyPopupLevel) || io.WantTextInput)
-        return;
-    if(pressed(ImGuiKey_F1)) panels.help=!panels.help;
+    if(ImGui::IsPopupOpen(nullptr,ImGuiPopupFlags_AnyPopupId|ImGuiPopupFlags_AnyPopupLevel)) return;
     if(pressed(ImGuiKey_F5)){
-        if(io.KeyShift){if(!editing()) stop();}
-        else if(editing()) attempt([this]{play();});
+        if(io.KeyShift){if(building()) playAfterBuild=false;else if(!editing()) stop();}
+        else if(editing() && !building()) attempt([this]{play();});
         else if(mode==Mode::Pause) pause();
     }
+    if(io.WantTextInput) return;
+    if(pressed(ImGuiKey_F1)) panels.help=!panels.help;
     if(!editing()){
         if(pressed(ImGuiKey_F6)) pause();
         if(pressed(ImGuiKey_Escape)){

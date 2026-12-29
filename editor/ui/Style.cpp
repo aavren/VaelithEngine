@@ -21,38 +21,38 @@ ImFont* font(const fs::path& file, float size, ImFont* fallback) {
 }
 void applyStyle(float scale) {
     auto& io=ImGui::GetIO();
-    auto regular=font(resourceRoot()/"fonts/NotoSans-Regular.ttf",19*scale,nullptr);
+    auto regular=font(resourceRoot()/"fonts/NotoSans-Regular.ttf",16*scale,nullptr);
     if (!regular)
-        regular=font("/usr/share/fonts/noto/NotoSans-Regular.ttf",19*scale,nullptr);
+        regular=font("/usr/share/fonts/noto/NotoSans-Regular.ttf",16*scale,nullptr);
     if (!regular)
         regular=io.Fonts->AddFontDefault();
     io.FontDefault=regular;
-    heading=font("/usr/share/fonts/noto/NotoSans-Bold.ttf",19*scale,regular);
-    mono=font("/usr/share/fonts/noto/NotoSansMono-Regular.ttf",17*scale,regular);
+    heading=font("/usr/share/fonts/noto/NotoSans-Bold.ttf",16*scale,regular);
+    mono=font("/usr/share/fonts/noto/NotoSansMono-Regular.ttf",15*scale,regular);
     auto& s=ImGui::GetStyle();
     ImGui::StyleColorsDark();
-    s.WindowPadding={11,10};
-    s.FramePadding={7,4};
-    s.ItemSpacing={7,6};
-    s.ItemInnerSpacing={5,4};
+    s.WindowPadding={8,7};
+    s.FramePadding={6,3};
+    s.ItemSpacing={6,4};
+    s.ItemInnerSpacing={4,3};
     s.IndentSpacing=17;
-    s.CellPadding={5,4};
-    s.WindowRounding=5;
-    s.FrameRounding=4;
-    s.PopupRounding=6;
-    s.ChildRounding=4;
-    s.GrabRounding=4;
-    s.TabRounding=3;
+    s.CellPadding={5,3};
+    s.WindowRounding=2;
+    s.FrameRounding=2;
+    s.PopupRounding=2;
+    s.ChildRounding=2;
+    s.GrabRounding=2;
+    s.TabRounding=2;
     s.TabBarBorderSize=1;
     s.TabBarOverlineSize=2;
     s.WindowBorderSize=1;
     s.PopupBorderSize=1;
     s.FrameBorderSize=0;
-    s.ScrollbarSize=11;
-    s.ScrollbarRounding=6;
-    s.DockingSeparatorSize=4;
+    s.ScrollbarSize=10;
+    s.ScrollbarRounding=2;
+    s.DockingSeparatorSize=3;
     s.WindowMenuButtonPosition=ImGuiDir_None;
-    s.SeparatorTextPadding={4,4};
+    s.SeparatorTextPadding={4,3};
     s.SeparatorTextBorderSize=1;
     s.HoverDelayNormal=0.35f;
     s.ScaleAllSizes(scale);
@@ -63,43 +63,47 @@ void applyStyle(float scale) {
     color(ImGuiCol_ChildBg,IM_COL32(0,0,0,0));
     color(ImGuiCol_TitleBg,base);
     color(ImGuiCol_TitleBgCollapsed,base);
-    color(ImGuiCol_TitleBgActive,IM_COL32(43,42,56,255));
-    color(ImGuiCol_Border,IM_COL32(51,52,64,255));
+    color(ImGuiCol_TitleBgActive,control);
+    color(ImGuiCol_Border,rule);
     color(ImGuiCol_BorderShadow,0);
-    color(ImGuiCol_FrameBg,IM_COL32(24,25,33,255));
-    color(ImGuiCol_FrameBgHovered,IM_COL32(48,48,63,255));
-    color(ImGuiCol_FrameBgActive,IM_COL32(64,54,93,255));
-    color(ImGuiCol_CheckMark,purple);
-    color(ImGuiCol_SliderGrab,purple);
-    color(ImGuiCol_SliderGrabActive,IM_COL32(205,183,255,255));
-    color(ImGuiCol_PopupBg,IM_COL32(39,40,51,255));
+    color(ImGuiCol_FrameBg,control);
+    color(ImGuiCol_FrameBgHovered,hover);
+    color(ImGuiCol_FrameBgActive,selection);
+    color(ImGuiCol_CheckMark,accent);
+    color(ImGuiCol_SliderGrab,accent);
+    color(ImGuiCol_SliderGrabActive,text);
+    color(ImGuiCol_PopupBg,control);
     color(ImGuiCol_MenuBarBg,base);
-    color(ImGuiCol_Button,IM_COL32(47,48,61,255));
-    color(ImGuiCol_ButtonHovered,IM_COL32(66,62,86,255));
+    color(ImGuiCol_Button,control);
+    color(ImGuiCol_ButtonHovered,hover);
     color(ImGuiCol_ButtonActive,selection);
-    color(ImGuiCol_Header,IM_COL32(48,47,63,255));
-    color(ImGuiCol_HeaderHovered,IM_COL32(61,56,81,255));
+    color(ImGuiCol_Header,control);
+    color(ImGuiCol_HeaderHovered,hover);
     color(ImGuiCol_HeaderActive,selection);
     color(ImGuiCol_Separator,rule);
-    color(ImGuiCol_SeparatorHovered,purple);
-    color(ImGuiCol_SeparatorActive,purple);
+    color(ImGuiCol_SeparatorHovered,accent);
+    color(ImGuiCol_SeparatorActive,accent);
     color(ImGuiCol_Tab,base);
     color(ImGuiCol_TabDimmed,base);
-    color(ImGuiCol_TabHovered,IM_COL32(57,54,75,255));
+    color(ImGuiCol_TabHovered,hover);
     color(ImGuiCol_TabSelected,panel);
     color(ImGuiCol_TabDimmedSelected,panel);
-    color(ImGuiCol_TabSelectedOverline,purple);
-    color(ImGuiCol_TabDimmedSelectedOverline,IM_COL32(104,86,150,255));
+    color(ImGuiCol_TabSelectedOverline,accent);
+    color(ImGuiCol_TabDimmedSelectedOverline,selection);
     color(ImGuiCol_DockingEmptyBg,base);
-    color(ImGuiCol_DockingPreview,IM_COL32(151,112,239,125));
-    color(ImGuiCol_DragDropTarget,purple);
+    color(ImGuiCol_DockingPreview,IM_COL32(66,119,123,150));
+    color(ImGuiCol_DragDropTarget,accent);
     color(ImGuiCol_TextSelectedBg,selection);
     color(ImGuiCol_ResizeGrip,0);
-    color(ImGuiCol_ResizeGripHovered,purple);
-    color(ImGuiCol_ResizeGripActive,purple);
-    color(ImGuiCol_NavCursor,purple);
+    color(ImGuiCol_ResizeGripHovered,accent);
+    color(ImGuiCol_ResizeGripActive,accent);
+    color(ImGuiCol_NavCursor,accent);
     color(ImGuiCol_ScrollbarBg,IM_COL32(0,0,0,0));
-    color(ImGuiCol_ScrollbarGrab,IM_COL32(64,65,79,255));
+    color(ImGuiCol_ScrollbarGrab,IM_COL32(66,76,80,255));
+    color(ImGuiCol_ScrollbarGrabHovered,IM_COL32(89,101,104,255));
+    color(ImGuiCol_ScrollbarGrabActive,muted);
+    color(ImGuiCol_PlotLines,accent);
+    color(ImGuiCol_PlotHistogram,accent);
 }
 void icon(Icon image, ImU32 color,float size) {
     auto pos=ImGui::GetCursorScreenPos();
@@ -118,18 +122,19 @@ bool tool(Icon image, const char* tooltip,bool active,ImU32 color,float side) {
     bool disabled=ImGui::GetStyle().Alpha<0.9f;
     if(active || hovered || ImGui::IsItemActive())
         ImGui::GetWindowDrawList()->AddRectFilled(p,{p.x+side,p.y+side},
-            active ? selection : (ImGui::IsItemActive() ? rule : IM_COL32(54,55,69,255)),5);
+            active ? selection : (ImGui::IsItemActive() ? rule : hover),2);
     draw(image,{p.x+side/2,p.y+side/2},std::min(side*0.62f,19.0f),
-        disabled?IM_COL32(97,100,118,255): active?IM_COL32(213,195,255,255):color);
+        disabled?IM_COL32(86,96,98,255): active?IM_COL32(239,247,247,255):color);
     hint(tooltip);
     return pressed;
 }
 bool primary(const char* label, ImVec2 size) {
-    ImGui::PushStyleColor(ImGuiCol_Button,IM_COL32(110,76,192,255));
-    ImGui::PushStyleColor(ImGuiCol_ButtonHovered,IM_COL32(129,91,222,255));
-    ImGui::PushStyleColor(ImGuiCol_ButtonActive,IM_COL32(93,61,173,255));
+    ImGui::PushStyleColor(ImGuiCol_Text,IM_COL32(239,247,247,255));
+    ImGui::PushStyleColor(ImGuiCol_Button,selection);
+    ImGui::PushStyleColor(ImGuiCol_ButtonHovered,selectionHover);
+    ImGui::PushStyleColor(ImGuiCol_ButtonActive,IM_COL32(42,84,89,255));
     bool pressed=ImGui::Button(label,size);
-    ImGui::PopStyleColor(3);
+    ImGui::PopStyleColor(4);
     return pressed;
 }
 void separator(float height) {
@@ -192,6 +197,6 @@ ImU32 entityTint(const Entity& e) {
     if(e.camera || e.audio) return blue;
     if(e.sprite || e.terrain || e.tilemap) return green;
     if(e.emitter || e.script || e.ui) return cyan;
-    return e.mesh ? purple : muted;
+    return e.mesh ? text : muted;
 }
 }

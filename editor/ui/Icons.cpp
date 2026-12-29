@@ -16,11 +16,9 @@ void draw(Icon image, ImVec2 center, float size, ImU32 color) {
     auto tri=[&](float x,float y,float a,float b,float u,float v){out->AddTriangleFilled(p(x,y),p(a,b),p(u,v),color);};
     switch(image) {
     case Icon::Mark:
-        tri(0,2,6,2,10,19);
-        tri(0,2,10,19,7,5);
-        tri(8,12,15,2,20,2);
-        tri(8,12,20,2,10,19);
-        out->AddTriangleFilled(p(8,2),p(13,2),p(9.5f,7),IM_COL32(229,219,255,255));
+        solid(0,0,20,20);
+        out->AddQuadFilled(p(2,3),p(6,3),p(12,17),p(8,17),base);
+        out->AddQuadFilled(p(14,3),p(18,3),p(13,15),p(11,10),base);
         break;
     case Icon::Cursor:
         tri(3,2,17,10,7,16);
