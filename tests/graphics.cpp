@@ -459,11 +459,10 @@ void advanced(Renderer& renderer,RenderTarget& target,const fs::path& path){
             if(target.pick(x,y)==cube.id){cx=x;cy=y;sampled=true;}
     require(sampled,"Cube not pickable");
     scene.graphics.objectCullDistance=1.0f;
-    {
-        auto st=renderer.render(target,scene,view);
-        std::cerr<<"cull stats draws="<<st.draws<<" culled="<<st.culled<<" pick="<<target.pick(cx,cy)<<" cube="<<cube.id<<" cull="<<scene.graphics.objectCullDistance<<"\n";
-    }
-    require(target.pick(cx,cy)==0,"Object cull distance kept distant cube");
+    const auto cullStats = renderer.render(target, scene, view);
+    require(cullStats.culled > 0, "Distance culling did not count the cube");
+    // The ground can still cover this pixel after the cube is removed.
+    require(target.pick(cx,cy) != cube.id, "Object cull distance kept distant cube");
     scene.graphics.objectCullDistance=0;
     frame();
     require(target.pick(cx,cy)==cube.id,"Resetting cull distance did not restore cube");
@@ -501,33 +500,31 @@ void advanced(Renderer& renderer,RenderTarget& target,const fs::path& path){
     terrain.color={0.2f,0.6f,0.2f};
     terrain.layer1Texture="ao_white.png";
     terrain.layer1Color={1,0,0};
-    terrain.scatterModel="quartz.obj";
+    fs::copy_file(resourceRoot()/"examples/Showcase/assets/quartz.obj", path/"quartz.obj");
     terrain.scatterDensity=2;
     terrain.scatterScale=0.4f;
     const auto eye=glm::vec3(0,4,6);
     const auto terrainView=View{glm::lookAt(eye,glm::vec3(0,0,0),glm::vec3(0,1,0)),
         glm::perspective(glm::radians(55.f),480.f/270.f,0.1f,100.f),eye};
-    auto settle=[&](){
-        const auto until=std::chrono::steady_clock::now()+std::chrono::seconds(4);
-        do{
-            auto stats=renderer.render(target,landscape,terrainView);
-            if(stats.draws>1 && target.pick(240,180)==ground.id)
-                return stats;
+    auto settle = [&](std::uint64_t minimumTriangles) {
+        const auto until = std::chrono::steady_clock::now() + std::chrono::seconds(4);
+        RenderStats best{};
+        do {
+            auto stats = renderer.render(target, landscape, terrainView);
+            if (target.pick(240,180) == ground.id && stats.triangles > best.triangles)
+                best = stats;
+            // A radius of one streams nine chunks, including those outside the frustum.
+            const int diameter = terrain.distance * 2 + 1;
+            if (stats.draws + stats.culled >= diameter * diameter + 1 && best.triangles >= minimumTriangles)
+                return best;
             std::this_thread::yield();
-        }while(std::chrono::steady_clock::now()<until);
-        throw std::runtime_error("Scattered terrain did not stream");
+        } while (std::chrono::steady_clock::now() < until);
+        throw std::runtime_error("Terrain did not stream: " + std::to_string(best.triangles));
     };
-    auto withScatter=settle();
-    terrain.scatterModel.clear();
-    RenderStats noScatter{};
-    const auto until=std::chrono::steady_clock::now()+std::chrono::seconds(4);
-    do{
-        noScatter=renderer.render(target,landscape,terrainView);
-        if(target.pick(240,180)==ground.id && noScatter.triangles+60<withScatter.triangles)
-            break;
-        std::this_thread::yield();
-    }while(std::chrono::steady_clock::now()<until);
-    require(withScatter.triangles>noScatter.triangles+30,"Terrain scatter did not add rendered instances");
+    auto plain = settle(1);
+    terrain.scatterModel = "quartz.obj";
+    auto scattered = settle(plain.triangles + 31);
+    require(scattered.triangles > plain.triangles + 30, "Terrain scatter did not add rendered instances");
 }
 
 void shaderRecovery(const fs::path& scratch){
@@ -566,6 +563,7 @@ int main() try{
         animation(renderer,target);
         terrain(renderer,target);
         advanced(renderer,target,scratch.path);
+        renderer.setAssets(showcase);
         glfwSetWindowSize(window.handle(),512,320);
         window.poll();
         auto size=window.size();
